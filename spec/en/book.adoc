@@ -1,4 +1,4 @@
-= Specification title
+= FPSOT integrations specification
 :doctype: book
 :toc:
 
