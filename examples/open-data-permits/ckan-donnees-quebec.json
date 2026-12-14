@@ -2,12 +2,12 @@
   "name": "vexemple-permis-construction",
   "owner_org": "ville-exemple",
   "title": "Permis de construction, de transformation et de démolition",
-  "notes": "Une ligne par permis et emplacement visé, sans nom de personne physique; les points sont généralisés au tronçon de rue pour les habitations (PRM-101, PRM-103). Export déclaré sous PRM-100, version 2026-12-11.",
+  "notes": "Une ligne par permis et emplacement visé, sans nom de personne physique; les points sont généralisés au tronçon de rue pour les habitations (PRM-101 à PRM-103). Export déclaré sous PRM-100, version 2026-12-11.",
   "tag_string": "permis,construction,urbanisme",
   "license_id": "cc-by",
   "update_frequency": "daily",
-  "language": "FR_EN",
-  "ext_spatial": "ville-quebec",
+  "language": "FR",
+  "ext_spatial": "autre",
   "extras_organisation_principale": "ville-exemple",
   "inv_access_level": "open",
   "extras": [
@@ -21,7 +21,7 @@
     },
     {
       "key": "fpsot_conforms_to",
-      "value": "https://fpsot.org/spec/permits/PRM-101"
+      "value": "https://fpsot.org/spec/permits/PRM-100"
     }
   ],
   "resources": [
@@ -37,5 +37,6 @@
       "format": "JSON",
       "resource_type": "donnees"
     }
-  ]
+  ],
+  "author": "Guichet des données ouvertes de la Ville Exemple"
 }

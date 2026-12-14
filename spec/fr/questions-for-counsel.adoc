@@ -41,8 +41,6 @@ La liste de licences du portail fédéral nomme la licence CC BY du Québec à c
 . *Les modalités du gestionnaire des données.* L’article 12.20 de la loi québécoise permet de confier un mandat de publication.
 Les modalités de ce mandat lient les organismes publics.
 Ces modalités lient-elles une municipalité qui publie sur son propre portail?
-INT-096 met les champs de déclaration en correspondance avec les modalités que l’article nomme.
-Ce sont la qualité, les formats, la documentation et la conformité.
 
 == Consultations
 
@@ -54,10 +52,10 @@ La question est de savoir si le texte lui-même peut identifier une personne.
 == Licences des produits
 
 . *La clause réseau.* Un organisme modifie un produit sous AGPL-3.0 et l’offre par un réseau derrière un adaptateur.
-Quelles obligations la clause réseau place-t-elle sur cet organisme?
+Quelles obligations l’article 13 de la licence place-t-il sur cet organisme?
+Un organisme qui intègre le code d’un produit y est-il soumis?
 Un adaptateur qui n’appelle que l’{abbr-api-first} d’un produit non modifié y échappe-t-il?
-INT-019 note la clause et n’affirme rien sur sa portée.
-C’est une question de licence, signalée comme telle.
+INT-019 n’affirme rien sur la portée de la clause, qui est une question de licence.
 
 == Références
 

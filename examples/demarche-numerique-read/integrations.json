@@ -119,10 +119,14 @@
       "formVersion": "rev-2026-11-20",
       "mappedStatus": "active",
       "readAt": "2026-12-08T09:00:00Z",
-      "elementCount": 6,
-      "mappedCount": 5,
+      "elementCount": 3,
+      "mappedCount": 2,
       "unsupportedElements": [
         "CarteChampDescriptor"
+      ],
+      "productRequired": [
+        "champ101",
+        "champ102"
       ]
     }
   ],
@@ -196,7 +200,18 @@
       },
       "fileRef": "019b1000-0000-7000-8000-000000000404",
       "productState": "en_instruction",
-      "mappedFileState": "in-review"
+      "mappedFileState": "in-review",
+      "receivedAt": "2026-12-07T16:40:00Z",
+      "answerMap": [
+        {
+          "questionId": "champ101",
+          "productId": "Q2hhbXAtMTAx"
+        },
+        {
+          "questionId": "champ102",
+          "productId": "Q2hhbXAtMTAy"
+        }
+      ]
     }
   ]
 }

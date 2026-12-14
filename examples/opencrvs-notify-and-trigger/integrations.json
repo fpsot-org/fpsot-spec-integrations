@@ -27,11 +27,30 @@
       "profile": "opencrvs-trigger-receiver",
       "direction": "inbound",
       "pinRef": "opencrvs-countryconfig",
+      "credentialKind": "none",
+      "callbackVerification": "mutual-tls",
+      "forwardableKeys": [
+        "eventId",
+        "actionId",
+        "type",
+        "trackingId"
+      ],
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The receiver runs inside the country configuration and forwards the ids of an action to the FPSOT service over mutual TLS; it keeps nothing and holds no OpenCRVS client."
+    },
+    {
+      "code": "crvs-reader",
+      "target": "civil-registration",
+      "profile": "opencrvs-reader",
+      "direction": "read",
+      "pinRef": "opencrvs-core",
       "credentialKind": "oauth-client-credentials",
-      "credentialRef": "secret-store://opencrvs/confirm-client",
+      "credentialRef": "secret-store://opencrvs/reader-client",
       "scopes": [
-        "record.action.accept[event=birth]",
-        "record.action.reject[event=birth]",
         "record.read[event=birth]"
       ],
       "callbackVerification": "none",
@@ -40,7 +59,27 @@
         "fr"
       ],
       "lossyTransform": false,
-      "systemOfRecordNote": "The filing of the FPSOT register is sealed by the FPSOT service after the re-read; the trigger payload is forwarded by ids only."
+      "systemOfRecordNote": "The reader reads the event again before the FPSOT service acts and seals the filing of the FPSOT register from that read."
+    },
+    {
+      "code": "crvs-confirmer",
+      "target": "civil-registration",
+      "profile": "opencrvs-confirmer",
+      "direction": "outbound",
+      "pinRef": "opencrvs-core",
+      "credentialKind": "oauth-client-credentials",
+      "credentialRef": "secret-store://opencrvs/confirm-client",
+      "scopes": [
+        "record.action.accept[event=birth]",
+        "record.action.reject[event=birth]"
+      ],
+      "callbackVerification": "none",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The confirmer accepts or rejects a paused action with a client that holds nothing else; the decision it carries is the one the FPSOT service recorded."
     }
   ],
   "exchanges": [
@@ -96,7 +135,7 @@
     },
     {
       "id": "019b1000-0000-7000-8000-000000000605",
-      "adapterCode": "crvs-trigger-receiver",
+      "adapterCode": "crvs-reader",
       "kind": "re-read",
       "at": "2026-12-06T09:30:01Z",
       "endpoint": "/api/events/events/{eventId}",
@@ -113,7 +152,7 @@
     },
     {
       "id": "019b1000-0000-7000-8000-000000000606",
-      "adapterCode": "crvs-trigger-receiver",
+      "adapterCode": "crvs-confirmer",
       "kind": "action-confirmed",
       "at": "2026-12-06T09:30:02Z",
       "endpoint": "POST accept with the dedicated client",

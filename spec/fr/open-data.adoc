@@ -66,7 +66,8 @@ Le dernier instant de déclaration ou d’enregistrement DOIT devenir `dcat:vers
 Le grain et la méthode de généralisation DOIVENT paraître dans `dct:description`.
 La propriété `dct:conformsTo` DOIT pointer vers la règle qui déclare l’exportation.
 
-PRM-100 déclare une exportation de permis, SRQ-084 une exportation de requêtes de service et REG-084 une vue publique.
+PRM-100 déclare une exportation de permis et SRQ-084 une exportation de requêtes de service.
+REG-070 avec REG-080 déclare la vue publique d’un registre.
 Chacune donne les champs de cette règle sous son propre nom.
 La table de correspondance de `adapters/open-data/frequency-crosswalk.yaml` donne le code du portail à côté de l’{abbr-uri}.
 
@@ -78,29 +79,41 @@ Une version de règles de décision DOIT devenir un jeu de données par type de 
 Sa `dcat:version` égale la version.
 
 [[INT-094]]
-*INT-094.* Un jeu de données NE DOIT PAS nommer une personne physique, selon PRM-101 et SRQ-084.
-Seule la vue publique déclarée d’un registre est une donnée ouverte, selon REG-084.
-Un extrait de registre NE DOIT PAS devenir un jeu de données.
-Le point de contact d’un jeu de données DOIT être un rôle ou un guichet de l’organisme, jamais une personne.
+*INT-094.* Un jeu de données NE DOIT PAS nommer une personne physique, selon PRM-102 et SRQ-080.
+Seuls les champs de la catégorie `public` de REG-070 sont des données ouvertes.
+Ils sortent par un mode de recherche que le registre déclare selon REG-080 et REG-083.
+Un extrait de REG-084 NE DOIT PAS devenir un jeu de données.
+Le point de contact, l’auteur et le responsable d’un jeu de données DOIVENT chacun être un rôle de l’organisme.
+L’adaptateur déclare ces noms de rôle, et aucune personne ne paraît.
 
 [[INT-095]]
 *INT-095.* Une poussée DOIT lire le schéma du portail par `scheming_dataset_schema_show` et le jeu de données par `package_show` avant d’écrire.
 Elle DOIT écrire par `package_create` une fois, puis par `package_patch` et `resource_patch` pour les champs qu’elle possède.
 Elle NE DOIT PAS appeler `package_update` ni `resource_update`.
-Son jeton DOIT appartenir à l’organisme comme organisation du portail, sans droit plus large, selon INT-014.
+Son jeton DOIT appartenir à un utilisateur dédié du portail, selon INT-014.
+
+Cet utilisateur est un éditeur de l’organisme sur le portail et rien d’autre, jamais un administrateur système.
 Un adaptateur est conforme pour un portail quand `package_create` avec sa correspondance déclarée réussit contre ce schéma.
 Aucune retouche manuelle ne peut l’aider.
 
 `package_update` abandonne chaque champ qu’il n’envoie pas.
 Un schéma de portail tient des champs que l’adaptateur ne possède pas, comme des indicateurs d’approbation.
+Un jeton CKAN appartient à un utilisateur et porte tous les droits de cet utilisateur.
+L’utilisateur, non le jeton, est la frontière.
 
 [[INT-096]]
 *INT-096.* Une poussée DOIT suivre le profil de portail de `adapters/open-data/portals.yaml`.
 Le profil donne les champs requis, l’identifiant de licence et les codes de fréquence.
 Elle DOIT prendre le code de fréquence dans la table de correspondance.
-Elle DOIT porter l’{abbr-uri} de fréquence à côté, dans un extra.
+Elle DOIT porter l’{abbr-uri} de fréquence à côté.
+L’{abbr-uri} va dans un extra quand le schéma du portail en accepte un, et dans la description sinon.
+
 Elle NE DOIT PAS deviner un code que la table laisse vide.
 Les trois profils de cette version sont `open-canada`, `donnees-quebec` et `montreal`.
+Un adaptateur NE DOIT PAS revendiquer `ckan-push` pour `open-canada` dans cette version.
+Ce profil n’est qu’une correspondance, puisque le portail public n’accepte aucune écriture et que personne n’a lu son registre.
+
+Si les deux portails québécois acceptent un extra libre n’a pas été lu [à vérifier].
 
 Une ville québécoise publie sur son propre portail, et Données Québec agrège avec le même identifiant de jeu de données.
 Cette synchronisation n’est pas documentée publiquement, de sorte que la page n’en dit pas plus.
@@ -121,12 +134,12 @@ Données Québec et Montréal prennent `language` à `FR` ou `FR_EN`.
 [cols="2,1,3",options="header"]
 |===
 |Enregistrement ou acte |Règle |Ce que fait l’adaptateur
-|La déclaration d’exportation des permis |PRM-100, PRM-101 |Un jeu de données, IRI de licence, {abbr-uri} de fréquence, `asOf` comme date de modification, aucune personne physique.
-|L’exportation des requêtes de service |SRQ-084 |Même chose, avec la norme de Données Québec nommée où le profil la met en correspondance.
-|La vue publique d’un registre |REG-084 |Un jeu de données de la seule vue déclarée; aucun extrait.
+|La déclaration d’exportation des permis |PRM-100, PRM-102 |Un jeu de données, IRI de licence, {abbr-uri} de fréquence, `asOf` comme date de modification, aucune personne physique.
+|L’exportation des requêtes de service |SRQ-084, SRQ-080 |Même chose, avec la norme de Données Québec nommée où le profil la met en correspondance.
+|La vue publique d’un registre |REG-070, REG-080, REG-083 |Un jeu de données des champs publics par un mode de recherche déclaré; aucun extrait de REG-084.
 |Versions de schémas de concepts |VOC-035 |`dcat:version` d’`owl:versionInfo`; un fichier de correspondance selon VOC-041.
-|Versions de règles de décision |DEC-037 |Un jeu de données par type de décision avec la version comme version.
-|Poussée |INT-012, INT-014 |Lecture avant écriture, correction seulement, un jeton par organisation de portail.
+|Versions de règles de décision |DEC-038 |Un jeu de données par type de décision avec la version comme version.
+|Poussée |INT-012, INT-014 |Lecture avant écriture, correction seulement, le jeton d’un utilisateur éditeur dédié.
 |===
 
 == Remarques de conformité
@@ -156,7 +169,10 @@ Un flux qui respecte INT-091 est ce qu’un tel moissonneur lit.
 == Lacunes connues
 
 * Aucune règle de la {abbr-fpsot} ne dit encore comment décrire une exportation en DCAT.
-PRM-100, SRQ-084, REG-084, VOC-035 et les versions de décisions devraient pointer vers cette page dans leur prochaine version mineure.
+PRM-100, SRQ-084, REG-080, VOC-035 et DEC-038 devraient pointer vers cette page dans leur prochaine version mineure.
+* Si Données Québec et Montréal acceptent un extra libre sur un jeu de données n’a pas été lu [à vérifier].
+* Le code `bimonthly` de Données Québec porte le libellé français « Bimensuel », deux fois par mois.
+La table de correspondance laisse cette cellule vide pour le concept européen de tous les deux mois.
 * La directive fédérale sur le gouvernement ouvert a répondu 403 [à vérifier].
 La politique sur les services et le numérique aussi [à vérifier].
 * Les pages des lignes directrices de Données Québec sur les dispositions générales ont expiré [à vérifier].
@@ -172,8 +188,8 @@ Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont a
 
 === Références informatives
 
-* link:https://docs.ckan.org/en/latest/api/index.html[CKAN documentation: API guide], CKAN, 2.12, lu le 2026-12-12. link:https://web.archive.org/web/20261106162602/https://docs.ckan.org/en/latest/api/index.html[Copie archivée du 2026-11-06, antérieure au texte lu]
-* link:https://docs.ckan.org/en/latest/maintaining/releases.html[CKAN documentation: Releases], CKAN, lu le 2026-12-12. link:https://web.archive.org/web/20261106132320/https://docs.ckan.org/en/latest/maintaining/releases.html[Copie archivée du 2026-11-06, antérieure au texte lu]
+* link:https://docs.ckan.org/en/2.12/api/index.html[CKAN documentation: API guide], CKAN, 2.12, lu le 2026-12-12. link:https://web.archive.org/web/20261206152554/https://docs.ckan.org/en/2.12/api/index.html[Copie archivée du 2026-12-06, antérieure au texte lu]
+* link:https://docs.ckan.org/en/2.12/maintaining/releases.html[CKAN documentation: Releases], CKAN, 2.12, lu le 2026-12-12. link:https://web.archive.org/web/20261113145049/https://docs.ckan.org/en/2.12/maintaining/releases.html[Copie archivée du 2026-11-13, antérieure au texte lu]
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/endpoints.md[docs/endpoints.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/profiles.md[docs/profiles.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/harvester.md[docs/harvester.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
@@ -184,7 +200,7 @@ Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont a
 * link:https://semiceu.github.io/DCAT-AP/releases/3.0.0/[DCAT-AP 3.0.0], SEMIC Recommendation, 2024-06-14, lu le 2026-12-12. link:https://web.archive.org/web/20261205051236/https://semiceu.github.io/DCAT-AP/releases/3.0.0/[Copie archivée du 2026-12-05, antérieure au texte lu]
 * link:https://semiceu.github.io/DCAT-AP/releases/3.0.1/[DCAT-AP 3.0.1], SEMIC Recommendation, 2025-10-27, lu le 2026-12-12. link:https://web.archive.org/web/20261014154544/https://semiceu.github.io/DCAT-AP/releases/3.0.1/[Copie archivée du 2026-10-14, antérieure au texte lu]
 * link:http://publications.europa.eu/resource/authority/frequency[Frequency named authority list], Office des publications de l’Union européenne, version 20261209-0, lu le 2026-12-12. link:https://web.archive.org/web/20260511092652/http://publications.europa.eu/resource/authority/frequency[Copie archivée du 2026-05-11, antérieure à la version lue]
-* link:https://www.hydra-cg.com/spec/latest/core/[Hydra Core Vocabulary], Hydra W3C Community Group, lu le 2026-12-12. link:https://web.archive.org/web/20261208171305/https://www.hydra-cg.com/spec/latest/core/[Copie archivée du 2026-12-08, antérieure au texte lu]
+* link:https://www.hydra-cg.com/spec/latest/core/[Hydra Core Vocabulary], Hydra W3C Community Group, seule forme publiée du document, lu le 2026-12-12. link:https://web.archive.org/web/20261208171305/https://www.hydra-cg.com/spec/latest/core/[Copie archivée du 2026-12-08, antérieure au texte lu]
 * link:https://resources.data.gov/resources/dcat-us3/[DCAT-US Schema v3.0], resources.data.gov, lu le 2026-12-12. link:https://web.archive.org/web/20261202184549/https://resources.data.gov/resources/dcat-us3/[Copie archivée du 2026-12-02, antérieure au texte lu]
 * link:https://open.canada.ca/data/en/api/3/action/status_show[status_show du Portail du gouvernement ouvert], Gouvernement du Canada, lu le 2026-12-12. link:https://web.archive.org/web/20261214021713/https://open.canada.ca/data/en/api/3/action/status_show[Copie archivée]
 * link:https://open.canada.ca/data/en/api/3/action/license_list[license_list du Portail du gouvernement ouvert], Gouvernement du Canada, lu le 2026-12-12. link:https://web.archive.org/web/20261214021733/https://open.canada.ca/data/en/api/3/action/license_list[Copie archivée]
@@ -196,7 +212,7 @@ Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont a
 * link:https://donnees.montreal.ca/api/3/action/status_show[status_show du portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20261214021808/https://donnees.montreal.ca/api/3/action/status_show[Copie archivée]
 * link:https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[scheming_dataset_schema_show du portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20261214021826/https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[Copie archivée]
 * link:https://donnees.montreal.ca/pages/notre-demarche[Notre démarche, portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20260807232019/https://donnees.montreal.ca/pages/notre-demarche[Copie archivée du 2026-08-07, antérieure au texte lu]
-* link:https://udata.readthedocs.io/en/stable/harvesting/[udata documentation: Harvesting], data.gouv.fr, v17.32.2, lu le 2026-12-12. link:https://web.archive.org/web/20250316133518/https://udata.readthedocs.io/en/stable/harvesting/[Copie archivée du 2025-03-16, antérieure au texte lu]
+* link:https://udata.readthedocs.io/en/v17.32.2/harvesting/[udata documentation: Harvesting], data.gouv.fr, v17.32.2, lu le 2026-12-12. link:https://web.archive.org/web/20261214033348/https://udata.readthedocs.io/en/v17.32.2/harvesting/[Copie archivée]
 * link:https://github.com/opendatateam/udata/releases/tag/v17.32.2[udata v17.32.2, version], data.gouv.fr, 2026-12-07, lu le 2026-12-12. link:https://web.archive.org/web/20261214022519/https://github.com/opendatateam/udata/releases/tag/v17.32.2[Copie archivée]
 
 == Historique du document

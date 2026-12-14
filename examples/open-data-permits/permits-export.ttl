@@ -23,7 +23,7 @@
     dcat:contactPoint <https://permis.ville-exemple.example/open-data/contact> ;
     dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/DAILY> ;
     dct:license <http://creativecommons.org/licenses/by/4.0/> ;
-    dct:conformsTo <https://fpsot.org/spec/permits/PRM-101> ;
+    dct:conformsTo <https://fpsot.org/spec/permits/PRM-100> ;
     dct:language <http://publications.europa.eu/resource/authority/language/FRA>, <http://publications.europa.eu/resource/authority/language/ENG> ;
     dcat:version "2026-12-11" ;
     dct:issued "2026-06-01"^^xsd:date ;
@@ -41,7 +41,7 @@
 <https://www.iana.org/assignments/media-types/text/csv> a dct:MediaType .
 <https://www.iana.org/assignments/media-types/application/json> a dct:MediaType .
 <http://creativecommons.org/licenses/by/4.0/> a dct:LicenseDocument .
-<https://fpsot.org/spec/permits/PRM-101> a dct:Standard .
+<https://fpsot.org/spec/permits/PRM-100> a dct:Standard .
 
 <https://permis.ville-exemple.example/open-data/contact> a vcard:Kind ;
     vcard:fn "Open data desk of the Example City" ;

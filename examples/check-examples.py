@@ -20,25 +20,38 @@ It runs three kinds of checks, and reports every failure with the rule it breaks
   integrations model that ranges over one of them (INT-004).
 - Integrity: no file names MD5 or SHA-1 as an algorithm, and a product field named md5 or checksum
   is kept as an opaque string only (INT-044); links and telephone numbers are synthetic; no event
-  holds a name, a status description or a personalisation value.
+  holds a name, a status description or a personalization value; an exchange stores the keys and
+  kinds of a personalization, never its values (INT-023).
 - Structural checks of the rules: every adapter names a pin of its target file that is complete
   (INT-011); a callback changes no state and is followed by a re-read of the same object before any
   mapped value is applied (INT-012, INT-025, INT-053, INT-074, INT-082); a bearer token is compared
   in constant time and a body signature is checked over the raw body within its window (INT-012,
   INT-053); the idempotency handle is present on each send (INT-013); one credential serves one
-  direction, and an OpenCRVS notifier never holds record.action.accept or record.action.reject
-  (INT-014, INT-073); a personalisation value is never a URL off the declared domains, a file or an
-  answer key (INT-023); a product status is stored beside the mapped value, the mapped value is the
+  direction, a credential reference is present unless the kind is none, a confirming OpenCRVS client
+  holds no other scope and a notifier never holds record.action.accept or record.action.reject, and an
+  ODK read adapter never holds an app-user key (INT-014, INT-060, INT-073); a personalization key
+  carries a reference, a date, a label or a link on a declared domain, never an answer or a file
+  (INT-023); a product status is stored beside the mapped value, the mapped value is the
   one of the mapping table and is a value of the FPSOT enumeration, and status_description is never
-  the status (INT-016, INT-022); a GC Forms submission is confirmed within its window (INT-043); a
+  the status (INT-016, INT-022); a FEE value is mapped only from a disbursement transaction read,
+  never from a registry search or an acknowledgment, and no acknowledgment word maps onto a finished
+  FEE status (INT-083); a GC Forms submission is read and sealed within the read window, confirmed
+  within the confirmation window and never before the read (INT-043); the received instant of a
+  submission is the instant of the product and the answer map pairs each question id with one
+  product id (INT-042, INT-054, INT-062); a re-read follows its callback in time (INT-012); a
   renderer injects Ajv2020 with strict false and ajv-formats for a 2020-12 schema (INT-030); a
-  lossy transform declares its unsupported list (INT-033, INT-045, INT-051, INT-061); a read form
-  version is published or active, never a draft read as published (INT-040, INT-060); a benefits
+  lossy transform declares its unsupported list, names as many dropped elements as the counts say,
+  maps as many properties as the schema holds and keeps the required flags of the product (INT-033,
+  INT-045, INT-051, INT-061); a read form version is published or active, never a draft read as
+  published (INT-040, INT-060); a benefits
   adapter declares its signature profile and its JWKS address (INT-081); a dataset carries a
-  frequency authority URI, a license IRI, one distribution per format, no natural person, both
-  language tags where the portal is bilingual, and a push calls package_patch and never
-  package_update (INT-092 to INT-097); a consultation read holds no author identity and the adapter
-  never creates a space (INT-101, INT-102); the English and French features match.
+  frequency authority URI, a license IRI, one distribution per format, a contact point, author or
+  maintainer that is a declared role name of the body and never a person, both language tags where
+  the portal is bilingual, and a push calls package_patch and never package_update with the token of
+  a dedicated editor user, never a sysadmin (INT-092 to INT-097); a trigger receiver forwards only its
+  declared keys and a consultation adapter reads back only its declared fields, with at least one
+  count, and never creates a space (INT-072, INT-101 to INT-103); the English and French features
+  match.
 """
 import glob
 import json
@@ -55,8 +68,10 @@ WEAK_DIGEST = re.compile(r"(?i)(md5|sha-?1)(?![0-9])")
 SYNTHETIC_HOST = re.compile(r"(^|\.)(example\.(org|com|net)|[a-z0-9-]+\.example)$")
 HTTP_URL = re.compile(r"https?://([^/\s]+)")
 PHONE = re.compile(r"\b(\+?1[ -]?)?\(?[0-9]{3}\)?[ -]?[0-9]{3}[ -]?[0-9]{4}\b")
-AUTHOR_KEY = re.compile(r"(?i)(^|[^a-z])(author|nickname|email|name|nom|user|avatar)($|[^a-z])")
-PERSON_KEYS = re.compile(r"(?i)(fullName|firstName|lastName|givenName|familyName|holderName|ownerName|applicantName|informant|mother\.name|father\.name)")
+FINISHED_FEE = {"success", "failed", "cancelled", "error"}
+ACK_WORDS = {"rcvd", "pdng", "succ"}
+TXN_STATUS = re.compile(r"disburse.*txn/status")
+PERSON_FIELDS = re.compile(r"(?i)^(author|maintainer|contact|contact_name|author_name)$")
 STATUS_DESCRIPTION_WORDS = {"In transit", "Delivered", "Blocked", "No such number", "No such address", "Content or inbox issue",
                             "Carrier issue", "Tech issue", "Attachment has virus", "Pending", "Sent", "Failed", "Created"}
 SHARED_NAMES = {"ProfileDefaults", "ProfileSource", "Verification", "JurisdictionCode", "MonthDay"}
@@ -71,6 +86,7 @@ DESTRUCTIVE_ACTIONS = {"package_update", "resource_update"}
 SPACE_MUTATIONS = re.compile(r"(?i)create(ParticipatoryProcess|Assembly|Initiative|Conference|Component|Space)")
 BILINGUAL_PORTALS = {"open-canada"}
 SYNTHETIC_PERSONS = ("Prénom Exemple", "Jane Example", "Jean Exemple", "Marie Exemple")
+VCARD_FN = re.compile(r"vcard:fn\s+\"([^\"]*)\"")
 
 failures = []
 
@@ -286,6 +302,8 @@ def check_adapters(model, root):
                 seen.add(row.get("productStatus"))
                 if row.get("productStatus") in STATUS_DESCRIPTION_WORDS:
                     fail(where, f"mapping {m.get('code')} maps the display text {row.get('productStatus')!r}: status_description is never the status", "INT-022")
+                if m.get("fpsotEnumeration") == "PaymentStatus" and row.get("productStatus") in ACK_WORDS and row.get("fpsotValue") in FINISHED_FEE:
+                    fail(where, f"mapping {m.get('code')} maps the acknowledgment word {row.get('productStatus')} onto the finished FEE status {row.get('fpsotValue')}: an acknowledgment is not a payment outcome", "INT-083, FEE-042")
             mappings[m.get("code")] = m
     path = os.path.join(root, "adapters", "open-data", "portals.yaml")
     where = os.path.relpath(path, root)
@@ -409,10 +427,23 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
             if ref in creds and creds[ref] != key:
                 fail(where, f"adapter {a['code']} shares the credential {ref} with another direction or target: one credential per direction and per target", "INT-014")
             creds[ref] = key
+        if a.get("credentialKind") != "none" and not ref:
+            fail(where, f"adapter {a['code']} names no credential reference", "INT-014")
         if a.get("profile") == "opencrvs-notifier" and any(CONFIRMING_SCOPES.search(s) for s in a.get("scopes") or []):
             fail(where, f"adapter {a['code']} is a notifier and holds record.action.accept or record.action.reject: one client per direction", "INT-073")
-        if a.get("profile") == "opencrvs-trigger-receiver" and not any(CONFIRMING_SCOPES.search(s) for s in a.get("scopes") or []):
+        scopes = a.get("scopes") or []
+        if any(CONFIRMING_SCOPES.search(s) for s in scopes) and any(not CONFIRMING_SCOPES.search(s) for s in scopes):
+            fail(where, f"adapter {a['code']} holds a confirming scope beside another scope: the confirming client holds nothing else", "INT-072, INT-073")
+        if a.get("profile") == "opencrvs-confirmer" and not any(CONFIRMING_SCOPES.search(s) for s in scopes):
             fail(where, f"adapter {a['code']} confirms actions and holds no record.action scope", "INT-072")
+        if a.get("profile") == "opencrvs-trigger-receiver" and a.get("callbackVerification") in (None, "none"):
+            fail(where, f"adapter {a['code']} receives triggers with no verification of the forward", "INT-072")
+        if a.get("profile") == "opencrvs-trigger-receiver" and not a.get("forwardableKeys"):
+            fail(where, f"adapter {a['code']} declares no forwardable keys", "INT-072")
+        if a.get("target") == "odk" and a.get("credentialKind") == "app-user-key":
+            fail(where, f"adapter {a['code']} reads forms with an app user key, which reaches the form list and the submission endpoint only", "INT-060")
+        if a.get("target") == "consultations" and a.get("direction") == "read" and not a.get("readableFields"):
+            fail(where, f"adapter {a['code']} declares no readable fields", "INT-102")
         if a.get("lossyTransform") and not a.get("unsupportedFeatures"):
             fail(where, f"adapter {a['code']} transforms with loss and declares no unsupported list", "INT-061")
         if a.get("target") == "benefits" and a.get("direction") in ("outbound", "inbound"):
@@ -447,6 +478,8 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                     fail(where, f"callback {e['id']} is followed by no re-read of its object", "INT-012")
                 elif later[0].get("providerObjectId", later[0].get("idempotencyKey")) != e.get("providerObjectId", e.get("idempotencyKey")):
                     fail(where, f"callback {e['id']} and its re-read name different objects", "INT-012")
+                elif instant(later[0]["at"]) <= instant(e["at"]):
+                    fail(where, f"callback {e['id']} has a re-read dated before or at the callback: the read follows the hint", "INT-012")
                 v, d = e.get("verification"), e.get("verificationDetail") or {}
                 if v == "bearer-token" and d.get("constantTimeCompare") is not True:
                     fail(where, f"callback {e['id']} compared its bearer token without a constant-time compare", "INT-012, INT-025")
@@ -463,9 +496,12 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 later = [x for x in ordered if x.get("reReadOf") == e["id"] and x["kind"] == "re-read"]
                 if not later:
                     fail(where, f"trigger {e['id']} was acted on without a re-read of the event", "INT-074")
+                elif instant(later[0]["at"]) <= instant(e["at"]):
+                    fail(where, f"trigger {e['id']} has a re-read dated before or at the trigger", "INT-074")
+                allowed = set(a.get("forwardableKeys") or [])
                 for k in e.get("forwardedKeys") or []:
-                    if k in ("declaration", "annotation") or PERSON_KEYS.search(k):
-                        fail(where, f"trigger {e['id']} forwarded {k}: only ids and codes travel", "INT-074")
+                    if k not in allowed:
+                        fail(where, f"trigger {e['id']} forwarded {k}, which is not a declared forwardable key: only the ids of INT-072 travel", "INT-072, INT-074")
         if kind == "callback-rejected":
             if e.get("stateChanged"):
                 fail(where, f"rejected callback {e['id']} changed a state", "INT-012")
@@ -482,28 +518,35 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(where, f"exchange {e['id']} carries the product status {ps!r}, which the mapping does not know", "INT-016")
             elif rows and rows[ps]["fpsotValue"] != e["mappedValue"]:
                 fail(where, f"exchange {e['id']} maps {ps} onto {e['mappedValue']}, while the table gives {rows[ps]['fpsotValue']}", "INT-016")
-            if a.get("target") == "benefits" and mapping:
-                values = (model.enums[mapping["fpsotEnumeration"]].get("permissible_values") or {})
+            if a.get("target") == "benefits":
+                values = (model.enums[mapping["fpsotEnumeration"]].get("permissible_values") or {}) if mapping else {}
                 if e["mappedValue"] not in values:
                     fail(where, f"exchange {e['id']} replaced a FEE status by {e['mappedValue']}", "INT-083")
+                if kind != "re-read" or not TXN_STATUS.search(e.get("endpoint", "")):
+                    fail(where, f"exchange {e['id']} sets a payment status from {e.get('endpoint')}: only a disbursement transaction status read maps onto FEE", "INT-083")
+        if a.get("target") == "benefits" and e.get("mappedValue") is None and kind == "re-read" and not TXN_STATUS.search(e.get("endpoint", "")) and e.get("recordRef") and (mappings.get(a.get("statusMappingRef")) or {}).get("fpsotEnumeration") == "PaymentStatus":
+            fail(where, f"exchange {e['id']} applies a registry read to a fee order record", "INT-083")
         if e.get("productStatus") in STATUS_DESCRIPTION_WORDS:
             fail(where, f"exchange {e['id']} stores the display text {e['productStatus']!r} as the status", "INT-022")
         for p in e.get("personalisation") or []:
-            v = str(p.get("value", ""))
-            hosts = HTTP_URL.findall(v)
-            for host in hosts:
-                if host not in (a.get("allowedLinkDomains") or []):
-                    fail(where, f"send {e['id']} carries a URL to {host} in personalisation {p['key']}: only a full link on a domain of the body", "INT-023, APP-086")
-            if v.startswith("{") or "file" in p.get("key", "").lower() or "base64" in v.lower():
-                fail(where, f"send {e['id']} carries a file in personalisation {p['key']}", "INT-023, APP-085")
-            if re.search(r"(?i)(answer|reponse|réponse)", p.get("key", "")):
-                fail(where, f"send {e['id']} carries an answer in personalisation {p['key']}", "INT-023, APP-085")
+            if "value" in p:
+                fail(where, f"send {e['id']} stores the value of personalization {p['key']}: an exchange keeps keys, kinds and digests only", "INT-023")
+            if p.get("kind") == "link":
+                if not p.get("linkDomain"):
+                    fail(where, f"send {e['id']} carries a link in personalization {p['key']} with no domain", "INT-023, APP-086")
+                elif p["linkDomain"] not in (a.get("allowedLinkDomains") or []):
+                    fail(where, f"send {e['id']} carries a URL to {p['linkDomain']} in personalization {p['key']}: only a full link on a domain of the body", "INT-023, APP-086")
+            if p.get("kind") not in ("reference", "date", "link", "label"):
+                fail(where, f"send {e['id']} carries a {p.get('kind')} in personalization {p['key']}: an answer or a file never travels", "INT-023, APP-085")
+            if re.search(r"(?i)(answer|reponse|réponse|file|fichier|attachment)", p.get("key", "")):
+                fail(where, f"send {e['id']} carries an answer or a file in personalization {p['key']}", "INT-023, APP-085")
         if kind == "proposal-posted" and SPACE_MUTATIONS.search(e.get("endpoint", "")):
             fail(where, f"exchange {e['id']} creates a space: the adapter posts proposals into an admin-created process only", "INT-101")
         if kind == "contribution-read":
+            allowed = set(a.get("readableFields") or [])
             for k in e.get("forwardedKeys") or []:
-                if AUTHOR_KEY.search(k):
-                    fail(where, f"exchange {e['id']} read back {k}: no author identity leaves the platform", "INT-102")
+                if k not in allowed:
+                    fail(where, f"exchange {e['id']} read back {k}, which is not a declared readable field: no author identity leaves the platform", "INT-102")
         if kind == "dataset-published" and e.get("endpoint") in DESTRUCTIVE_ACTIONS:
             fail(where, f"exchange {e['id']} called {e['endpoint']}, which drops the fields it does not send", "INT-095")
 
@@ -527,38 +570,79 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
             fail(where, f"the notification {n['id']} holds {n.get('deliveryStatus')} while its last read mapped {r.get('mappedStatus')}", "INT-021, APP-087")
 
     # Form reads and submission reads (INT-040 to INT-062).
+    def mapping_for(a, enum):
+        m = mappings.get(a.get("statusMappingRef")) or {}
+        if m.get("fpsotEnumeration") == enum:
+            return m
+        return next((x for x in mappings.values() if x.get("target") == a.get("target") and x.get("fpsotEnumeration") == enum), {})
+
     for fr in doc.get("formReads") or []:
         a = adapters.get(fr["adapterCode"]) or {}
-        mapping = mappings.get(a.get("statusMappingRef")) or {}
+        mapping = mapping_for(a, "FormStatus")
         rows = {x["productStatus"]: x for x in mapping.get("rows") or []}
         if fr.get("productVersionStatus") in ("DRAFT", "draft") and fr.get("mappedStatus") == "active":
             fail(where, f"form read {fr['id']} reads a draft version as published", "INT-040, INT-060")
-        if rows and fr.get("productVersionStatus") in rows and rows[fr["productVersionStatus"]]["fpsotValue"] != fr.get("mappedStatus"):
+        if rows and fr.get("productVersionStatus") not in rows:
+            fail(where, f"form read {fr['id']} holds the version status {fr.get('productVersionStatus')!r}, which the mapping does not know", "INT-016")
+        elif rows and rows[fr["productVersionStatus"]]["fpsotValue"] != fr.get("mappedStatus"):
             fail(where, f"form read {fr['id']} maps {fr['productVersionStatus']} onto {fr.get('mappedStatus')}, while the table gives {rows[fr['productVersionStatus']]['fpsotValue']}", "INT-016")
         if fr.get("elementCount") is not None and fr.get("mappedCount") is not None and fr["mappedCount"] < fr["elementCount"]:
-            if not fr.get("unsupportedElements"):
-                fail(where, f"form read {fr['id']} dropped {fr['elementCount'] - fr['mappedCount']} elements and names none of them", "INT-045, INT-051, INT-061")
+            dropped = fr["elementCount"] - fr["mappedCount"]
+            if len(fr.get("unsupportedElements") or []) != dropped:
+                fail(where, f"form read {fr['id']} dropped {dropped} elements and names {len(fr.get('unsupportedElements') or [])} of them: each dropped field is named", "INT-045, INT-051, INT-061")
             if not a.get("lossyTransform"):
                 fail(where, f"form read {fr['id']} dropped elements while its adapter declares no lossy transform", "INT-061")
         forms = [f for f in doc.get("formDefinitions") or [] if f["url"] == fr.get("formUrl") and f["version"] == fr.get("formVersion")]
         if not forms:
             fail(where, f"form read {fr['id']} produced no FormDefinition {fr.get('formUrl')}|{fr.get('formVersion')}", "INT-040, APP-020")
+        else:
+            schema = forms[0].get("schema") or {}
+            props = list((schema.get("properties") or {}).keys())
+            if fr.get("mappedCount") is not None and fr["mappedCount"] != len(props):
+                fail(where, f"form read {fr['id']} says {fr['mappedCount']} mapped elements while the schema holds {len(props)} properties", "INT-040, INT-051, INT-060")
+            if fr.get("productRequired") is None:
+                fail(where, f"form read {fr['id']} keeps no required flags of the product", "INT-040, INT-051, INT-060")
+            elif sorted(fr["productRequired"]) != sorted(schema.get("required") or []):
+                fail(where, f"form read {fr['id']} dropped or added a required flag: the schema requires {sorted(schema.get('required') or [])} while the product requires {sorted(fr['productRequired'])}", "INT-040, INT-051, INT-060, APP-023")
+            qids = {q["id"] for q in forms[0].get("questions") or []}
+            for sr in doc.get("submissionReads") or []:
+                if sr["adapterCode"] != fr["adapterCode"]:
+                    continue
+                amap = sr.get("answerMap") or []
+                if not amap:
+                    fail(where, f"submission read {sr['id']} pairs no question id with its product id", "INT-040, INT-051, INT-060")
+                    continue
+                q = [m["questionId"] for m in amap]
+                pids = [m["productId"] for m in amap]
+                if len(set(q)) != len(q) or len(set(pids)) != len(pids):
+                    fail(where, f"submission read {sr['id']} maps two product ids onto one question id, or one product id twice: the derivation is not one to one", "INT-040, INT-051, INT-060")
+                if set(q) != qids or set(pids) != set(sr.get("answerKeys") or []):
+                    fail(where, f"submission read {sr['id']} pairs ids that are not the questions of the form and the answer keys sealed", "INT-040, INT-051, INT-060")
     for sr in doc.get("submissionReads") or []:
         a = adapters.get(sr["adapterCode"]) or {}
+        if not sr.get("receivedAt"):
+            fail(where, f"submission read {sr['id']} records no received instant", "INT-042, INT-054, INT-062, APP-041")
+        elif sr["receivedAt"] != sr.get("createdAtProduct"):
+            fail(where, f"submission read {sr['id']} takes a received instant other than the instant of the product", "INT-042, INT-054, INT-062, APP-041")
         if a.get("target") == "gc-forms":
+            read_window = duration(sr.get("readWindow") or "P30D")
+            if instant(sr["readAt"]) - instant(sr["createdAtProduct"]) > read_window:
+                fail(where, f"submission read {sr['id']} was first read after the read window of {sr.get('readWindow') or 'P30D'}", "INT-043")
             if not sr.get("confirmedAt"):
                 fail(where, f"submission read {sr['id']} was never confirmed to the product", "INT-043")
             else:
                 window = duration(sr.get("confirmWindow") or "P45D")
                 if instant(sr["confirmedAt"]) - instant(sr["createdAtProduct"]) > window:
                     fail(where, f"submission read {sr['id']} was confirmed after the window of {sr.get('confirmWindow') or 'P45D'}", "INT-043")
+                if instant(sr["confirmedAt"]) < instant(sr["readAt"]):
+                    fail(where, f"submission read {sr['id']} was confirmed before it was read and sealed", "INT-043")
         if (sr.get("integrity") or {}).get("algorithm") != "SHA-256":
             fail(where, f"submission read {sr['id']} uses {(sr.get('integrity') or {}).get('algorithm')} as its integrity algorithm", "INT-044, APP-062")
         for pf in sr.get("productFields") or []:
             if pf.get("name", "").lower().endswith(("md5", "checksum")) and pf.get("value") == (sr.get("integrity") or {}).get("value"):
                 fail(where, f"submission read {sr['id']} uses the product field {pf['name']} as its integrity check", "INT-044")
         if sr.get("mappedFileState"):
-            mapping = mappings.get(a.get("statusMappingRef")) or {}
+            mapping = mapping_for(a, "FileState")
             rows = {x["productStatus"]: x for x in mapping.get("rows") or []}
             if not sr.get("productState"):
                 fail(where, f"submission read {sr['id']} holds a mapped state with no product state beside it", "INT-016, INT-052")
@@ -596,6 +680,8 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
         if len(set(dp.get("distributionFormats") or [])) != len(dp.get("distributionFormats") or []):
             fail(where, f"dataset {dp['id']} gives one format twice: one distribution per format", "INT-092")
         if dp.get("mode") == "ckan-push":
+            if dp.get("portalUserRole") != "editor":
+                fail(where, f"dataset {dp['id']} is pushed with a {dp.get('portalUserRole')} token: the token of a dedicated editor user of the organization, never a sysadmin", "INT-095")
             portal = portals.get(dp.get("portalProfileRef"))
             if portal is None:
                 fail(where, f"dataset {dp['id']} is pushed to no known portal", "INT-096")
@@ -614,7 +700,7 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(where, f"dataset {dp['id']} patches without a package_show first", "INT-095")
             if dp.get("payloadFile"):
                 payload = load(os.path.join(folder, dp["payloadFile"]))
-                check_ckan_payload(payload, dp, portal or {}, os.path.relpath(os.path.join(folder, dp["payloadFile"]), root))
+                check_ckan_payload(payload, dp, portal or {}, os.path.relpath(os.path.join(folder, dp["payloadFile"]), root), adapters.get(dp["adapterCode"]) or {})
         if dp.get("turtleFile"):
             tpath = os.path.join(folder, dp["turtleFile"])
             with open(tpath, encoding="utf-8") as f:
@@ -630,19 +716,28 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(twhere, "no @fr literal", "INT-097")
             if "en" in (dp.get("languages") or []) and '"@en' not in ttl:
                 fail(twhere, "no @en literal", "INT-097")
+            roles = set((adapters.get(dp["adapterCode"]) or {}).get("roleNames") or [])
+            fns = VCARD_FN.findall(ttl)
+            if not fns:
+                fail(twhere, "the dataset has no contact point with a vcard:fn", "INT-094")
+            for fn in fns:
+                if fn not in roles:
+                    fail(twhere, f"the contact point {fn!r} is not a declared role name of the body: a contact point is a role or a desk, never a person", "INT-094, PRM-102")
             for person in SYNTHETIC_PERSONS:
                 if person in ttl:
-                    fail(twhere, f"names {person}, a natural person, in a distribution", "INT-094, PRM-101")
-            if re.search(r"(?i)vcard:(fn|hasEmail)\s+[\"<][^\"<>]*(prenom|prénom|jane|jean|marie)", ttl):
-                fail(twhere, "the contact point names a natural person", "INT-094")
+                    fail(twhere, f"names {person}, a natural person, in a distribution", "INT-094, PRM-102")
 
     # Contribution reads (INT-102, INT-103).
     for cr in doc.get("contributionReads") or []:
+        a = adapters.get(cr["adapterCode"]) or {}
+        allowed = set(a.get("readableFields") or [])
         for k in cr.get("fieldsRead") or []:
-            if AUTHOR_KEY.search(k):
-                fail(where, f"contribution read {cr['id']} read back {k}: no author identity leaves the platform", "INT-102")
+            if k not in allowed:
+                fail(where, f"contribution read {cr['id']} read back {k}, which is not a declared readable field: no author identity leaves the platform", "INT-102")
         if not cr.get("platformIds"):
             fail(where, f"contribution read {cr['id']} records no platform id on the FPSOT record", "INT-103")
+        if not any(cr.get(k) is not None for k in ("proposalCount", "commentCount", "supportCount")):
+            fail(where, f"contribution read {cr['id']} copies no count or result onto the FPSOT record", "INT-103, INT-010")
 
     # Events.
     for epath in sorted(glob.glob(os.path.join(folder, "events", "*.json"))):
@@ -666,15 +761,18 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
             fail(ewhere, "names an exchange that the example does not hold", "INT-004")
 
 
-def check_ckan_payload(payload, dp, portal, where):
+def check_ckan_payload(payload, dp, portal, where, adapter):
+    roles = set(adapter.get("roleNames") or [])
     for k, v in payload.items():
-        if AUTHOR_KEY.search(k) and k not in ("author", "author_email", "maintainer_email", "name", "name_translated"):
-            pass
+        if PERSON_FIELDS.match(k) and str(v) not in roles:
+            fail(where, f"the field {k} holds {v!r}, which is not a declared role name of the body: an author, maintainer or contact is a role, never a person", "INT-094, PRM-102")
     for person in SYNTHETIC_PERSONS:
         if person in json.dumps(payload, ensure_ascii=False):
-            fail(where, f"names {person}, a natural person, in a pushed dataset", "INT-094, PRM-101")
-    if "author" in payload and re.search(r"(?i)(prénom|prenom|jane|jean|marie)", str(payload["author"])):
-        fail(where, "the author field names a natural person", "INT-094")
+            fail(where, f"names {person}, a natural person, in a pushed dataset", "INT-094, PRM-102")
+    for field in ("notes", "title"):
+        v = payload.get(field)
+        if isinstance(v, str) and re.search(r"(?i)\b(contact|courriel|email|tel|tél)\s*:", v):
+            fail(where, f"the field {field} holds a contact line: a contact is a role name in its own field, never free text", "INT-094")
     code = portal.get("code")
     if code == "open-canada":
         for field in ("title_translated", "notes_translated"):

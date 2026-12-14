@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Community-Spec-1.0
 # The mapping of the civil-registration page (INT-016, INT-076): the action types of an OpenCRVS
-# event, as the router of the pinned commit names them, onto the file states of APP-030 for the
-# application file that the notifier opened. The filing that each action becomes in an FPSOT
-# register is text of the page, not a value of this table. The adapter stores the action type
-# beside the mapped state and never replaces it.
+# event, as packages/commons/src/events/ActionType.ts of the pinned commit names them, onto the file
+# states of APP-030 for the application file that the notifier opened. The filing that each action
+# becomes in an FPSOT register is text of the page, not a value of this table. The adapter stores the
+# action type beside the mapped state and never replaces it. ARCHIVE has no APP-030 state and stays
+# unmapped: the file keeps its state and the action type beside it (gap of the table, listed on the
+# page). Each row whose APP meaning is narrower than the product word says so in its note.
 statusMappings:
   - code: opencrvs-action-to-filing
     target: civil-registration
@@ -16,5 +18,4 @@ statusMappings:
       - {productStatus: DECLARE, fpsotValue: in-review}
       - {productStatus: VALIDATE, fpsotValue: in-review}
       - {productStatus: REGISTER, fpsotValue: decided, note: "The registration is a filing of the register and a decision record; the APP file is decided."}
-      - {productStatus: REJECT, fpsotValue: decided, note: "The decision record carries the outcome refused."}
-      - {productStatus: ARCHIVE, fpsotValue: closed}
+      - {productStatus: REJECT, fpsotValue: information-requested, reRead: true, note: "The pinned source names the action REJECT_DECLARATION with a built-in rejection reason and the event statuses hold no rejected value, so a rejected declaration is not final. Whether the product returns it to the declarant for updates, as version 1 did, was not confirmed in the pinned configuration [unverified]; the adapter reads the event again before it opens a request for information."}

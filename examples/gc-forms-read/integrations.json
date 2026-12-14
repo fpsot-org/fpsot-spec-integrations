@@ -142,6 +142,10 @@
       "mappedCount": 3,
       "unsupportedElements": [
         "richText"
+      ],
+      "productRequired": [
+        "e1",
+        "e2"
       ]
     }
   ],
@@ -174,7 +178,23 @@
           "value": "9e107d9d372bb6826bd81d3542a419d6"
         }
       ],
-      "fileRef": "019b1000-0000-7000-8000-000000000303"
+      "fileRef": "019b1000-0000-7000-8000-000000000303",
+      "readWindow": "P30D",
+      "receivedAt": "2026-12-02T18:21:05Z",
+      "answerMap": [
+        {
+          "questionId": "e1",
+          "productId": "1"
+        },
+        {
+          "questionId": "e2",
+          "productId": "2"
+        },
+        {
+          "questionId": "e3",
+          "productId": "3"
+        }
+      ]
     }
   ],
   "exchanges": [

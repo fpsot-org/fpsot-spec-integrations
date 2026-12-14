@@ -12,7 +12,7 @@ The term base already holds *provider adapter* (« adaptateur de fournisseur »)
 2. **adapter → « adaptateur »**. The term base has *provider adapter* « adaptateur de fournisseur » for the fees specification. This specification uses the bare term for an adapter of any target and says so in INT-001; the fees term stays the payment case of it. To confirm.
 3. **integration target → « cible d’intégration »**, the outside product or interface that a page covers (INT-002). The pages shorten it to « cible » once the full form appeared. To confirm.
 4. **pin → « épingle »**, the record of product, tag, full commit, date read and license that binds a page (INT-011). The GDT gives *épingler* for the software sense of *pin*. The pages write « version épinglée » for the section title and « épingle » for the record. The lead may prefer « version épinglée » throughout; **decision for the lead**.
-5. **callback → « rappel (webhook) »**, the HTTP message that a product sends to the adapter (INT-012). The term base translates the fees term *provider notification* as « avis du fournisseur »; this specification needs the generic word for the mechanism, and keeps « webhook » in parentheses at the first use of a page. To confirm.
+5. **callback → « appel de retour (webhook) »**, the HTTP message that a product sends to the adapter (INT-012). « Rappel » was set aside because the notify page uses it for the reminders of APP-084 (« rappel d’échéance »), and one French word for two notions would collide inside one page. The GDT returned no record for the HTTP sense on 2026-12-13; « appel de retour » follows the usual rendering of *callback* in programming. The term base translates the fees term *provider notification* as « avis du fournisseur »; this specification needs the generic word for the mechanism, and keeps « webhook » in parentheses at the first use of a page. The FR label of the scheme `callback-verifications` is « Vérifications des appels de retour ». To confirm.
 6. **personalisation → « personnalisation »**, the key and value map of a Notify message (INT-023). The English keeps the spelling of the product field `personalisation`, which the US spelling check skips as code. To confirm.
 7. **renderer → « moteur de rendu »**, a front-end component that lays out a form and exchanges nothing with a product (INT-030). To confirm.
 8. **form owner → « propriétaire du formulaire »**, a product that authors and stores forms and exposes them read-only (INT-040, INT-050, INT-060). To confirm.
@@ -27,7 +27,7 @@ The term base already holds *provider adapter* (« adaptateur de fournisseur »)
 17. **participatory process → « processus participatif »**. Sourced in the French locale of Decidim.
 18. **proposal → « proposition »**, the item that an adapter posts into a Decidim component (INT-101). To confirm.
 19. **civil registration → « état civil »**. Sourced in the name of the Directeur de l’état civil. The page title is « État civil ».
-20. **disbursement → « versement »**, a payer-side payment of a benefit (INT-083). To confirm. The French mapping table of Démarche Numérique leaves a second question for the French review: whether `sans_suite` maps better onto `closed` or onto `withdrawn` (INT-052).
+20. **disbursement → « versement »**, a payer-side payment of a benefit (INT-083). To confirm. The mapping table of Démarche Numérique maps `sans_suite` onto `withdrawn` of APP-030, a narrower meaning than the product word, which also covers an inadmissible, abandoned or duplicate dossier; the French review and the owners of the applications specification decide whether APP-030 needs a value for a file closed without a decision on the merits (INT-052).
 21. **social registry → « registre social »**, the DCI registry type that OpenSPP serves (INT-084). To confirm.
 22. **action trigger → « déclencheur d’action »**, the hook of the OpenCRVS country configuration (INT-072). To confirm.
 23. **country configuration → « configuration nationale »**, the repository that an OpenCRVS deployment forks (INT-070). To confirm.
@@ -38,6 +38,11 @@ The term base already holds *provider adapter* (« adaptateur de fournisseur »)
 28. **Class names.** The model names its records `AdapterDeclaration`, `TargetPin`, `StatusMapping`, `IntegrationExchange`, `IntegrationLanguageTag` and `IntegrationRuleId`, since the imported applications and fees models define `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay` differently and the decisions model defines `LanguageTag`. The model never ranges a slot over those names.
 29. **Concept scheme dates.** The Turtle sources of the four schemes carry `dct:modified` 2026-12-13 and `dct:publisher` <https://fpsot.org/>; the release should set the date of the tag. `adapter-directions`, `callback-verifications` and `adapter-modes` are closed lists; `refresh-frequencies` is an open seed with mappings onto the EU frequency list (VOC-037, VOC-041).
 30. **Conformance class names.** The classes read `adapter for <target>` and `renderer for json-forms` in English in both languages, as code identifiers (INT-002). The lead may prefer a French form for the French pages.
+31. **commit → « commit »**, the forty-character identifier of a pin (INT-011). The French pages keep the English word, as the writing and documentation specifications do for Git terms; the GDT entry for the Git sense was not checked. To confirm.
+32. **mutual TLS → « TLS mutuel »**, the callback verification in which both ends present a certificate (INT-072); the concept `mutual-tls` of the scheme `callback-verifications`. To confirm.
+33. **overlay → « surcouche »**, the file of the body, keyed by element id, descriptor id or field name, that gives the purpose, the profiles and the collection notice that a form owner does not hold (INT-040, INT-051, INT-060). To confirm.
+34. **reader → « lecteur »** and **confirmer → « confirmateur »**, the third and fourth OpenCRVS adapters beside the notifier and the trigger receiver (INT-073, INT-074). To confirm.
+35. **locale → « paramètres régionaux »**, the language setting of a Decidim instance (INT-103), after the OQLF usage; the French pages no longer write « locale ». To confirm.
 
 ```yaml
   - id: integration-note
@@ -63,7 +68,7 @@ The term base already holds *provider adapter* (« adaptateur de fournisseur »)
   - id: callback
     kind: term
     en: {full: "callback", definition: "An HTTP message that a product sends to an adapter to signal a change, often called a webhook; a hint that the adapter verifies and follows with a read of the object."}
-    fr: {full: "rappel", definition: "Message HTTP qu’un produit envoie à un adaptateur pour signaler un changement, souvent appelé webhook; indice que l’adaptateur vérifie et fait suivre d’une relecture de l’objet."}
+    fr: {full: "appel de retour", definition: "Message HTTP qu’un produit envoie à un adaptateur pour signaler un changement, souvent appelé webhook; indice que l’adaptateur vérifie et fait suivre d’une relecture de l’objet."}
     source: {name: "FPSOT integrations specification, INT-012; the fees specification's provider notification is the signed payment case; French form to confirm, see decision 5", url: "https://github.com/fpsot-org/fpsot-spec-integrations", checked: "2026-12-13"}
   - id: renderer
     kind: term

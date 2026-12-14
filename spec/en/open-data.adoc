@@ -66,7 +66,7 @@ The last filing or record instant MUST become `dcat:version` or `dct:issued` of 
 The grain and the generalization method MUST appear in `dct:description`.
 The property `dct:conformsTo` MUST point at the rule that declares the export.
 
-PRM-100 declares a permits export, SRQ-084 a service request export and REG-084 a public view.
+PRM-100 declares a permits export, SRQ-084 a service request export and REG-070 with REG-080 the public view of a register.
 Each gives the fields of this rule under its own name.
 The crosswalk of `adapters/open-data/frequency-crosswalk.yaml` gives the portal code beside the {abbr-uri}.
 
@@ -77,28 +77,40 @@ Its `dct:conformsTo` names the {abbr-skos-first} namespace, and its `dcat:versio
 A decision rule release MUST become one dataset per decision type with `dcat:version` equal to the release.
 
 [[INT-094]]
-*INT-094.* A dataset MUST NOT name a natural person, under PRM-101 and SRQ-084.
-Only the declared public view of a register is open data, under REG-084.
-A registry extract MUST NOT become a dataset.
-The contact point of a dataset MUST be a role or a desk of the body, never a person.
+*INT-094.* A dataset MUST NOT name a natural person, under PRM-102 and SRQ-080.
+Only the fields of the class `public` of REG-070 are open data.
+They leave through a search mode that the register declares under REG-080 and REG-083.
+An extract of REG-084 MUST NOT become a dataset.
+The contact point, the author and the maintainer of a dataset MUST each be a role of the body.
+The adapter declares those role names, and no person appears.
 
 [[INT-095]]
 *INT-095.* A push MUST read the schema of the portal with `scheming_dataset_schema_show` and the dataset with `package_show` before it writes.
 It MUST write with `package_create` once, then `package_patch` and `resource_patch` for the fields it owns.
 It MUST NOT call `package_update` or `resource_update`.
-Its token MUST belong to the body as a portal organization, with no wider rights, under INT-014.
+Its token MUST belong to a dedicated portal user, under INT-014.
+
+That user is an editor of the body on the portal and nothing else, never a sysadmin.
 An adapter is conformant for a portal when `package_create` with its declared mapping succeeds against that schema.
 No manual edit may help it.
 
 `package_update` drops every field it does not send.
 A portal schema holds fields that the adapter does not own, such as approval flags.
+A CKAN token belongs to a user and carries all the rights of that user.
+The user, not the token, is the boundary.
 
 [[INT-096]]
 *INT-096.* A push MUST follow the portal profile of `adapters/open-data/portals.yaml`.
 The profile gives the required fields, the license id and the frequency codes.
-It MUST take the frequency code from the crosswalk and MUST carry the frequency {abbr-uri} beside it in an extra.
+It MUST take the frequency code from the crosswalk and MUST carry the frequency {abbr-uri} beside it.
+The {abbr-uri} goes in an extra where the schema of the portal accepts one, and in the description otherwise.
+
 It MUST NOT guess a code that the crosswalk leaves empty.
 The three profiles of this release are `open-canada`, `donnees-quebec` and `montreal`.
+An adapter MUST NOT claim `ckan-push` for `open-canada` in this release.
+That profile is a mapping only, since the public portal accepts no write and nobody read its registry.
+
+Whether the two Québec portals accept a free extra was not read [unverified].
 
 A Québec city publishes on its own portal, and Données Québec aggregates with the same dataset identifier.
 That synchronization is not documented publicly, so the page says nothing more about it.
@@ -119,12 +131,12 @@ Données Québec and Montréal take `language` as `FR` or `FR_EN`.
 [cols="2,1,3",options="header"]
 |===
 |Record or act |Rule |What the adapter does
-|The permits export declaration |PRM-100, PRM-101 |One dataset, license IRI, frequency {abbr-uri}, `asOf` as modified, no natural person.
-|The service request export |SRQ-084 |Same, with the standard of Données Québec named where the profile maps it.
-|The public view of a register |REG-084 |A dataset of the declared view only; no extract.
+|The permits export declaration |PRM-100, PRM-102 |One dataset, license IRI, frequency {abbr-uri}, `asOf` as modified, no natural person.
+|The service request export |SRQ-084, SRQ-080 |Same, with the standard of Données Québec named where the profile maps it.
+|The public view of a register |REG-070, REG-080, REG-083 |A dataset of the public fields through a declared search mode; no extract of REG-084.
 |Concept scheme releases |VOC-035 |`dcat:version` from `owl:versionInfo`; a mapping file under VOC-041.
-|Decision rule releases |DEC-037 |One dataset per decision type with the release as version.
-|Push |INT-012, INT-014 |Read before write, patch only, one token per portal organization.
+|Decision rule releases |DEC-038 |One dataset per decision type with the release as version.
+|Push |INT-012, INT-014 |Read before write, patch only, the token of a dedicated editor user.
 |===
 
 == Conformance remarks
@@ -153,7 +165,10 @@ A feed that meets INT-091 is what such a harvester reads.
 == Known gaps
 
 * No {abbr-fpsot} rule yet says how to describe an export as DCAT.
-PRM-100, SRQ-084, REG-084, VOC-035 and the decision releases should point at this page in their next minor.
+PRM-100, SRQ-084, REG-080, VOC-035 and DEC-038 should point at this page in their next minor.
+* Whether Données Québec and Montréal accept a free extra on a dataset was not read [unverified].
+* The Données Québec code `bimonthly` carries the French label « Bimensuel », twice a month.
+The crosswalk leaves that cell empty for the EU concept of every two months.
 * The federal directive on open government and the policy on service and digital answered 403 [unverified].
 * The guidelines pages of Données Québec on general provisions and the municipal framework policy timed out [unverified].
 * The 2018 orientations of Québec and the policy PDF of Montréal were not read [unverified].
@@ -166,8 +181,8 @@ The refresh values `as-needed`, `irregular` and `not-planned` have none and wait
 
 === Informative
 
-* link:https://docs.ckan.org/en/latest/api/index.html[CKAN documentation: API guide], CKAN, 2.12, read 2026-12-12. link:https://web.archive.org/web/20261106162602/https://docs.ckan.org/en/latest/api/index.html[Archived copy of 2026-11-06, older than the text read]
-* link:https://docs.ckan.org/en/latest/maintaining/releases.html[CKAN documentation: Releases], CKAN, read 2026-12-12. link:https://web.archive.org/web/20261106132320/https://docs.ckan.org/en/latest/maintaining/releases.html[Archived copy of 2026-11-06, older than the text read]
+* link:https://docs.ckan.org/en/2.12/api/index.html[CKAN documentation: API guide], CKAN, 2.12, read 2026-12-12. link:https://web.archive.org/web/20261206152554/https://docs.ckan.org/en/2.12/api/index.html[Archived copy of 2026-12-06, older than the text read]
+* link:https://docs.ckan.org/en/2.12/maintaining/releases.html[CKAN documentation: Releases], CKAN, 2.12, read 2026-12-12. link:https://web.archive.org/web/20261113145049/https://docs.ckan.org/en/2.12/maintaining/releases.html[Archived copy of 2026-11-13, older than the text read]
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/endpoints.md[docs/endpoints.md of ckanext-dcat], CKAN, tag v2.4.6, commit ea6cc58, read 2026-12-12.
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/profiles.md[docs/profiles.md of ckanext-dcat], CKAN, tag v2.4.6, commit ea6cc58, read 2026-12-12.
 * link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/harvester.md[docs/harvester.md of ckanext-dcat], CKAN, tag v2.4.6, commit ea6cc58, read 2026-12-12.
@@ -178,7 +193,7 @@ The refresh values `as-needed`, `irregular` and `not-planned` have none and wait
 * link:https://semiceu.github.io/DCAT-AP/releases/3.0.0/[DCAT-AP 3.0.0], SEMIC Recommendation, 2024-06-14, read 2026-12-12. link:https://web.archive.org/web/20261205051236/https://semiceu.github.io/DCAT-AP/releases/3.0.0/[Archived copy of 2026-12-05, older than the text read]
 * link:https://semiceu.github.io/DCAT-AP/releases/3.0.1/[DCAT-AP 3.0.1], SEMIC Recommendation, 2025-10-27, read 2026-12-12. link:https://web.archive.org/web/20261014154544/https://semiceu.github.io/DCAT-AP/releases/3.0.1/[Archived copy of 2026-10-14, older than the text read]
 * link:http://publications.europa.eu/resource/authority/frequency[Frequency named authority list], Publications Office of the European Union, release 20261209-0, read 2026-12-12. link:https://web.archive.org/web/20260511092652/http://publications.europa.eu/resource/authority/frequency[Archived copy of 2026-05-11, older than the release read]
-* link:https://www.hydra-cg.com/spec/latest/core/[Hydra Core Vocabulary], Hydra W3C Community Group, read 2026-12-12. link:https://web.archive.org/web/20261208171305/https://www.hydra-cg.com/spec/latest/core/[Archived copy of 2026-12-08, older than the text read]
+* link:https://www.hydra-cg.com/spec/latest/core/[Hydra Core Vocabulary], Hydra W3C Community Group, the only published form of the document, read 2026-12-12. link:https://web.archive.org/web/20261208171305/https://www.hydra-cg.com/spec/latest/core/[Archived copy of 2026-12-08, older than the text read]
 * link:https://resources.data.gov/resources/dcat-us3/[DCAT-US Schema v3.0], resources.data.gov, read 2026-12-12. link:https://web.archive.org/web/20261202184549/https://resources.data.gov/resources/dcat-us3/[Archived copy of 2026-12-02, older than the text read]
 * link:https://open.canada.ca/data/en/api/3/action/status_show[status_show of the Open Government Portal], Government of Canada, read 2026-12-12. link:https://web.archive.org/web/20261214021713/https://open.canada.ca/data/en/api/3/action/status_show[Archived copy]
 * link:https://open.canada.ca/data/en/api/3/action/license_list[license_list of the Open Government Portal], Government of Canada, read 2026-12-12. link:https://web.archive.org/web/20261214021733/https://open.canada.ca/data/en/api/3/action/license_list[Archived copy]
@@ -190,7 +205,7 @@ The refresh values `as-needed`, `irregular` and `not-planned` have none and wait
 * link:https://donnees.montreal.ca/api/3/action/status_show[status_show of the open data portal of Montréal], Ville de Montréal, read 2026-12-12. link:https://web.archive.org/web/20261214021808/https://donnees.montreal.ca/api/3/action/status_show[Archived copy]
 * link:https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[scheming_dataset_schema_show of the open data portal of Montréal], Ville de Montréal, read 2026-12-12. link:https://web.archive.org/web/20261214021826/https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[Archived copy]
 * link:https://donnees.montreal.ca/pages/notre-demarche[Notre démarche, open data portal of Montréal], Ville de Montréal, read 2026-12-12. link:https://web.archive.org/web/20260807232019/https://donnees.montreal.ca/pages/notre-demarche[Archived copy of 2026-08-07, older than the text read]
-* link:https://udata.readthedocs.io/en/stable/harvesting/[udata documentation: Harvesting], data.gouv.fr, v17.32.2, read 2026-12-12. link:https://web.archive.org/web/20250316133518/https://udata.readthedocs.io/en/stable/harvesting/[Archived copy of 2025-03-16, older than the text read]
+* link:https://udata.readthedocs.io/en/v17.32.2/harvesting/[udata documentation: Harvesting], data.gouv.fr, v17.32.2, read 2026-12-12. link:https://web.archive.org/web/20261214033348/https://udata.readthedocs.io/en/v17.32.2/harvesting/[Archived copy]
 * link:https://github.com/opendatateam/udata/releases/tag/v17.32.2[udata v17.32.2, release], data.gouv.fr, 2026-12-07, read 2026-12-12. link:https://web.archive.org/web/20261214022519/https://github.com/opendatateam/udata/releases/tag/v17.32.2[Archived copy]
 
 == Document history

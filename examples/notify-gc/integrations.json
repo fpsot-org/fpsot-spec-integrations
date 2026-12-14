@@ -51,15 +51,19 @@
       "personalisation": [
         {
           "key": "reference",
-          "value": "7K2M-9QPX-4"
+          "kind": "reference",
+          "valueDigest": "30a45541db84e8c97062f4061119fdd471456aa75416df9f7734d368827340b2"
         },
         {
           "key": "deadline",
-          "value": "2026-12-24"
+          "kind": "date",
+          "valueDigest": "f02c3d16039faf434242a4079d9c984e8cb7f7d5d88c4986aca03bd89c38cce6"
         },
         {
           "key": "link",
-          "value": "https://demandes.ville-exemple.example/suivi"
+          "kind": "link",
+          "linkDomain": "demandes.ville-exemple.example",
+          "valueDigest": "9d888d74b0b31a16aba454b15408e73daec47dd2d19d9f1042a06d54d1fae416"
         }
       ]
     },

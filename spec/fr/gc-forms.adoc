@@ -40,12 +40,19 @@ Le schéma DOIT prendre `required` de l’indicateur `validation.required` de l�
 L’adaptateur DOIT mettre le statut de version en correspondance par `adapters/gc-forms-status-mapping.yaml`.
 `DRAFT` devient `draft`, `PUBLISHED` devient `active` et `SUPERSEDED` devient `retired`.
 Il DOIT garder le `versionNumber` comme version de la définition de formulaire.
+L’adaptateur DOIT dériver les identifiants un à un.
+Il DOIT garder l’appariement de chaque identifiant de question avec son identifiant d’élément.
+
+Le produit ne tient ni finalité ni profil pour une question, ni avis de collecte.
+L’organisme DOIT tenir une surcouche indexée par identifiant d’élément.
+La surcouche fournit la `purpose` d’APP-023, les `profiles` et l’avis de collecte de la définition de formulaire.
+L’adaptateur DOIT refuser une version de formulaire qui tient un élément absent de la surcouche.
 
 Une version remplacée sert encore les réponses déposées sur elle.
 C’est le sens de `retired` dans APP-021.
 
 [[INT-041]]
-*INT-041.* L’adaptateur DOIT s’authentifier avec une clé privée qui vit dans un coffre de secrets, selon SEC-020 à SEC-024.
+*INT-041.* L’adaptateur DOIT s’authentifier avec une clé privée qui vit dans un coffre de secrets, selon SEC-020, SEC-022 et SEC-023.
 Il DOIT demander un nouveau jeton d’accès au moins toutes les trente minutes.
 Il NE DOIT PAS garder en cache un jeton au-delà de sa vie.
 Une clé DOIT servir un formulaire ou un groupe de formulaires d’un organisme, selon INT-014.
@@ -53,7 +60,12 @@ Une clé DOIT servir un formulaire ou un groupe de formulaires d’un organisme,
 [[INT-042]]
 *INT-042.* L’adaptateur DOIT déchiffrer l’enveloppe d’une réponse avec sa clé privée.
 Il DOIT lire les `answers` par identifiant d’élément.
-Il DOIT sceller les réponses selon LOG-010 comme réponses d’un dossier de demande, selon APP-020 et APP-021.
+Il DOIT sceller les réponses comme version de dossier selon APP-037, avec un reçu selon APP-040 à APP-042.
+Le scellement prend un format de LOG-010.
+
+L’instant de réception du reçu DOIT être le `createdAt` de la réponse chez le produit, selon APP-041.
+L’instant de la lecture reste à côté.
+L’adaptateur DOIT envoyer l’accusé de réception qu’APP-043 demande, sauf si l’organisme consigne que le produit en a envoyé un.
 Il DOIT consigner la `version` de la réponse comme version de formulaire du dossier.
 Il DOIT calculer une empreinte SHA-256 de chaque pièce jointe qu’il télécharge, selon APP-062.
 
@@ -62,13 +74,13 @@ Le lien de téléchargement d’une pièce jointe vit dix secondes.
 L’adaptateur télécharge d’abord et scelle une fois.
 
 [[INT-043]]
-*INT-043.* L’adaptateur DOIT interroger `GET /forms/{formID}/submission/new`, puisque le produit n’offre aucun rappel.
-Il DOIT confirmer chaque réponse par `PUT .../confirm/{confirmationCode}` dans la fenêtre du produit.
-Cette fenêtre est de quarante-cinq jours à compter de la réception à la version épinglée.
-Une réponse reste lisible trente jours.
+*INT-043.* L’adaptateur DOIT interroger `GET /forms/{formID}/submission/new`, puisque le produit n’offre aucun appel de retour.
+Il DOIT lire et sceller chaque réponse dans les trente jours de sa réception chez le produit.
+C’est la fenêtre pendant laquelle le produit la garde lisible.
+Il DOIT confirmer chaque réponse par `PUT .../confirm/{confirmationCode}` dans les quarante-cinq jours de cette réception, et seulement après l’avoir scellée.
 Il DOIT signaler une réponse qu’il ne peut pas lire par `POST .../problem` au lieu de la confirmer.
 
-L’adaptateur DOIT confirmer seulement après avoir scellé les réponses.
+Après trente jours la réponse peut déjà avoir disparu, et le compte peut subir des restrictions.
 Une confirmation avant le scellement laisse le produit retirer une réponse que le service de la {abbr-fpsot} n’a jamais gardée.
 
 [[INT-044]]
@@ -96,17 +108,19 @@ L’adaptateur déclare ce qu’il connaît et garde ce qu’il ne connaît pas.
 |La définition de formulaire |APP-020 |Version de gabarit vers `FormDefinition` avec un schéma 2020-12 généré.
 |Statuts de version |APP-021 |`DRAFT`, `PUBLISHED` et `SUPERSEDED` vers `draft`, `active` et `retired`.
 |Libellés dans chaque langue |APP-025 |`titleEn` et `titleFr` comme libellés.
-|La soumission scellée |APP-020, LOG-010 |Réponses par identifiant d’élément, scellées avant la confirmation.
+|La soumission scellée |APP-037, APP-040 à APP-042, LOG-010 |Une version de dossier et un reçu avec l’instant de réception du produit, scellés avant la confirmation.
+|L’accusé de réception |APP-043 |Envoyé par l’adaptateur sauf si l’organisme consigne que le produit en a envoyé un.
+|Finalité, profils et avis de collecte |APP-023, APP-025 |De la surcouche de l’organisme, indexée par identifiant d’élément.
 |Empreintes |APP-062 |SHA-256 seulement; `md5` et `checksum` opaques.
-|La lecture avant tout changement |INT-012 |Aucun rappel n’existe; l’interrogation est la lecture.
-|Justificatifs |SEC-020 à SEC-024, INT-014 |Clé privée dans un coffre de secrets, une par formulaire ou par organisme.
+|La lecture avant tout changement |INT-012 |Aucun appel de retour n’existe; l’interrogation est la lecture.
+|Justificatifs |SEC-020, SEC-022, SEC-023, INT-014 |Clé privée dans un coffre de secrets, une par formulaire ou par organisme.
 |===
 
 == Remarques de conformité
 
 Un test peut créer un formulaire brouillon dans un compte de test et lire son gabarit.
 Il peut soumettre une réponse, la lire par l’{abbr-api} et comparer les réponses scellées.
-Il peut laisser une réponse non confirmée et attendre que la vérification échoue à la fenêtre.
+Il peut lire une réponse après trente jours, ou la confirmer après quarante-cinq, et attendre que la vérification échoue.
 L’exemple `examples/gc-forms-read/` montre la lecture du gabarit, la lecture de la réponse, l’empreinte et la confirmation.
 
 == Note juridictionnelle

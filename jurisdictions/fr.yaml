@@ -10,7 +10,7 @@ rows:
     status: looser
     source: {title: "Cible, documentation de Démarche Numérique", date: "2026-12-12", url: "https://doc.demarches-simplifiees.fr/cible", archive: "https://web.archive.org/web/20260722141135/https://doc.demarches-simplifiees.fr/cible"}
     last_checked: "2026-12-12"
-  - id: INT-019
+  - id: INT-003
     text: {en: "The platform is developed, hosted and maintained by the interministerial digital directorate; the documentation states that all data is hosted in France at one cloud provider in a qualified environment, with an availability claim of 99.99 percent.", fr: "La plateforme est développée, hébergée et maintenue par la direction interministérielle du numérique; la documentation déclare que toutes les données sont hébergées en France chez un fournisseur infonuagique, dans un environnement qualifié, avec une disponibilité annoncée de 99,99 pour cent."}
     status: same
     source: {title: "Aspects techniques et juridiques, documentation de Démarche Numérique", date: "2026-12-12", url: "https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/aspects-techniques-et-juridiques", archive: "https://web.archive.org/web/20260413020440/https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/aspects-techniques-et-juridiques"}
@@ -18,7 +18,7 @@ rows:
   - id: INT-092
     text: {en: "data.gouv.fr runs udata, which is built around harvesting: six backends, none enabled by default, with the DCAT backend recommended; a harvested source must return RDF, pages through Hydra, and maps dct:title, dcat:distribution and dct:license onto the catalogue. The national catalogue is itself served as Turtle.", fr: "data.gouv.fr fonctionne avec udata, construit autour du moissonnage : six moteurs, aucun activé par défaut, le moteur DCAT étant recommandé; une source moissonnée doit retourner du RDF, se paginer avec Hydra, et ses dct:title, dcat:distribution et dct:license sont mis en correspondance avec le catalogue. Le catalogue national est lui-même servi en Turtle."}
     status: looser
-    source: {title: "Harvesting, udata documentation", version: "stable, udata v17.32.2", date: "2026-12-12", url: "https://udata.readthedocs.io/en/stable/harvesting/", archive: "https://web.archive.org/web/20250316133518/https://udata.readthedocs.io/en/stable/harvesting/"}
+    source: {title: "Harvesting, udata documentation", version: "v17.32.2", date: "2026-12-12", url: "https://udata.readthedocs.io/en/v17.32.2/harvesting/", archive: "https://web.archive.org/web/20261214033348/https://udata.readthedocs.io/en/v17.32.2/harvesting/"}
     last_checked: "2026-12-12"
   - id: INT-100
     text: {en: "Cap Collectif is a commercial hosted consultation platform whose source repository is published under AGPL-3.0; it is not a target of this release, and no French public body was read as a Decidim or Consul Democracy deployment.", fr: "Cap Collectif est une plateforme de consultation hébergée et commerciale dont le dépôt source est publié sous AGPL-3.0; elle n’est pas une cible de cette version, et aucun organisme public français n’a été lu comme déploiement de Decidim ou de Consul Democracy."}

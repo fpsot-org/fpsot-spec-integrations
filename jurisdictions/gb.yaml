@@ -9,7 +9,7 @@ rows:
     status: stricter
     source: {title: "Who can use Notify, GOV.UK Notify", date: "2026-12-12", url: "https://www.notifications.service.gov.uk/features/who-can-use-notify", archive: "https://web.archive.org/web/20260802115839/https://www.notifications.service.gov.uk/features/who-can-use-notify"}
     last_checked: "2026-12-12"
-  - id: INT-019
+  - id: INT-003
     text: {en: "The service runs in data centres in the United Kingdom and Ireland with sub-processors in the United Kingdom and the European Economic Area; message content and recipient details are deleted after seven days by default, and a live service may choose between three and ninety days.", fr: "Le service tourne dans des centres de données au Royaume-Uni et en Irlande avec des sous-traitants au Royaume-Uni et dans l’Espace économique européen; le contenu des messages et les coordonnées des destinataires sont supprimés après sept jours par défaut, et un service en production peut choisir entre trois et quatre-vingt-dix jours."}
     status: looser
     source: {title: "Data retention period, GOV.UK Notify", date: "2026-12-12", url: "https://www.notifications.service.gov.uk/using-notify/data-retention-period", archive: "https://web.archive.org/web/20260808010500/https://www.notifications.service.gov.uk/using-notify/data-retention-period"}

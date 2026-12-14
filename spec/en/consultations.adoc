@@ -32,13 +32,13 @@ The default rate limit is one hundred requests a minute per address.
 
 Consul Democracy serves a read-only GraphQL {abbr-api} at `/graphql`.
 It gives twenty-five items a page at a depth of eight, with types that each instance defines.
-The network clause of AGPL-3.0 concerns a body that embeds the code of either product, under INT-019.
+Both licenses have a network-use clause, and question 7 for counsel asks who it reaches.
 
 == Adapter contract
 
 [[INT-100]]
 *INT-100.* An adapter MUST follow the pin of Decidim and its GraphQL {abbr-api} at `/api`.
-Machine writes MUST use the credentials of `/api/sign_in`, kept in a secret store under SEC-020 to SEC-024.
+Machine writes MUST use the credentials of `/api/sign_in`, kept in a secret store under SEC-020, SEC-022 and SEC-023.
 Participant-facing reads MUST use an OAuth application with PKCE and the scope `api:read`, never the machine credentials, under INT-014.
 Public reads MAY use the unauthenticated {abbr-api}.
 The adapter MUST stay under the rate limit of the instance.
@@ -50,7 +50,9 @@ A read with them is one credential for two jobs.
 *INT-101.* A consultation under DEC-040 or CAS-083 MUST map onto a participatory process that an administrator created.
 That process MUST hold a proposals component.
 The adapter MUST post proposals into that component and MUST NOT create a space, a process or a component.
-Each posted proposal MUST carry an idempotency key of the adapter, under INT-013.
+The adapter MUST hold an idempotency key for each proposal it posts, under INT-013.
+It MUST store the proposal id that the platform returns.
+Before any resend, it MUST search the component for that stored id, since the mutation carries no idempotency field.
 
 The mutations of the pinned release act inside components.
 A process holds the dates, the phases and the rules that the administrator set.
@@ -67,7 +69,7 @@ The adapter drops them before anything reaches the {abbr-fpsot-first} record.
 *INT-103.* The adapter MUST record the ids of the process, the component and each proposal.
 They go on the decision or case record it serves.
 The {abbr-fpsot} record MUST hold a copy of the counts and the published results, under INT-010.
-The instance MUST have both the `fr-CA` and the `en` locales present, under INT-017.
+The instance MUST have a French and an English locale present, such as `fr-CA` and `en`, under INT-017.
 An adapter for Consul Democracy MUST read only, through the public GraphQL {abbr-api} of the pin.
 It MUST hand a proposal off out of band.
 
@@ -82,13 +84,14 @@ The contract pins the fields that the adapter reads, not a version of the types.
 |The consultation |DEC-040, CAS-083 |A process with a proposals component, named on the record by its ids.
 |The results |INT-010 |Counts and published text copied onto the record.
 |Contributions |CAS-076 |An exhibit of the record where the body relies on them, as published text with no author.
-|Credentials |INT-014, SEC-020 to SEC-024 |Machine credentials for writes, OAuth for participant reads.
-|Idempotency |INT-013 |One key per posted proposal.
+|Credentials |INT-014, SEC-020, SEC-022, SEC-023 |Machine credentials for writes, OAuth for participant reads.
+|Idempotency |INT-013 |One key per posted proposal, held by the adapter, with a search of the component before a resend.
 |===
 
 == Conformance remarks
 
-A test can post a proposal twice with one key and expect one proposal.
+A test can post a proposal, lose the answer and run the resend with the same key.
+It expects the search to find the stored id and one proposal.
 It can read a proposal and expect no author field in the record.
 It can try a space mutation and expect the check to refuse the declaration.
 The example `examples/decidim-proposals/` shows a posted proposal and a read of counts and text.
@@ -113,6 +116,8 @@ None is a target of this release.
 * Nobody read the file list of the nightly export and its anonymization rules [unverified].
 * The feature pages of Consul Democracy beyond the GraphQL and update pages were not reached.
 * The governance page of Decidim returned 404.
+* The documentation of Decidim has no versioned address for its API pages.
+The references point at the `develop` pages with dated archived copies.
 
 == References
 

@@ -16,8 +16,8 @@
     skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
 
 <https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature> a skos:Concept ;
-    skos:definition "A signature over the raw body of the callback, checked in constant time before any parsing."@en,
-        "Signature sur le corps brut du rappel, vérifiée en temps constant avant toute analyse."@fr ;
+    skos:definition "A signature over the body or the message of the callback, checked as the declared profile defines it, in constant time."@en,
+        "Signature sur le corps ou le message de l’appel de retour, vérifiée comme le définit le profil déclaré, en temps constant."@fr ;
     skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
     skos:notation "body-signature" ;
     skos:prefLabel "Body signature"@en,
@@ -26,16 +26,25 @@
 
 <https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list> a skos:Concept ;
     skos:definition "The source address of the callback is on the list that the product publishes, checked beside another verification."@en,
-        "L’adresse source du rappel figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."@fr ;
+        "L’adresse source de l’appel de retour figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."@fr ;
     skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
     skos:notation "ip-allow-list" ;
     skos:prefLabel "IP allow-list"@en,
         "Liste d’adresses IP autorisées"@fr ;
     skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
 
+<https://fpsot.org/vocabularies/callback-verifications/concepts/mutual-tls> a skos:Concept ;
+    skos:definition "The sender presents a client certificate that the adapter verifies, as between a country configuration and the FPSOT service."@en,
+        "L’émetteur présente un certificat client que l’adaptateur vérifie, comme entre une configuration nationale et le service FPSOT."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
+    skos:notation "mutual-tls" ;
+    skos:prefLabel "Mutual TLS"@en,
+        "TLS mutuel"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
+
 <https://fpsot.org/vocabularies/callback-verifications/concepts/none> a skos:Concept ;
     skos:definition "The product offers no callback, or the adapter ignores callbacks and polls the product."@en,
-        "Le produit n’offre aucun rappel, ou l’adaptateur ignore les rappels et interroge le produit."@fr ;
+        "Le produit n’offre aucun appel de retour, ou l’adaptateur ignore les appels de retour et interroge le produit."@fr ;
     skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
     skos:notation "none" ;
     skos:prefLabel "None"@en,
@@ -48,12 +57,13 @@
     dct:publisher <https://fpsot.org/> ;
     owl:versionInfo "0.1.0" ;
     skos:definition "How an adapter verifies a callback before it reads the object again at the product (INT-012). Closed list."@en,
-        "Comment un adaptateur vérifie un rappel avant de relire l’objet chez le produit (INT-012). Liste fermée."@fr ;
+        "Comment un adaptateur vérifie un appel de retour avant de relire l’objet chez le produit (INT-012). Liste fermée."@fr ;
     skos:hasTopConcept <https://fpsot.org/vocabularies/callback-verifications/concepts/bearer-token>,
         <https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature>,
         <https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list>,
+        <https://fpsot.org/vocabularies/callback-verifications/concepts/mutual-tls>,
         <https://fpsot.org/vocabularies/callback-verifications/concepts/none> ;
     skos:prefLabel "Callback verifications"@en,
-        "Vérifications des rappels"@fr ;
+        "Vérifications des appels de retour"@fr ;
     skos:scopeNote "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."@en,
         "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."@fr .

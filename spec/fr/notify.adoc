@@ -8,7 +8,7 @@ GC Notify prend une clé statique dans un en-tête `ApiKey-v1`.
 GOV.UK Notify prend un jeton porteur signé en HS256 qui vit trente secondes.
 Seul GOV.UK Notify imprime des lettres, et seul GC Notify offre l’envoi en lot et `scheduled_for`.
 
-Aucun des deux ne signe ses rappels.
+Aucun des deux ne signe ses appels de retour (webhooks).
 Chacun place un jeton porteur statique dans l’en-tête `Authorization` et rien de plus.
 Aucun des deux ne garde un message au-delà de sa fenêtre de conservation.
 Cette page fixe un adaptateur avec deux profils, `gc` et `govuk`.
@@ -62,7 +62,7 @@ L’adaptateur DOIT employer la plus courte valeur jusqu’à ce que l’éditeu
 *INT-021.* L’adaptateur DOIT détenir le canal que le demandeur a choisi et l’enregistrement de notification d’APP-087.
 Il DOIT consigner chaque envoi au dossier avec son genre, son canal, son instant et son état de livraison.
 Il DOIT stocker l’`id` que le fournisseur retourne au moment de l’envoi, à côté de l’enregistrement.
-Le fournisseur NE DOIT PAS être le seul détenteur de l’enregistrement, selon INT-010.
+Il NE DOIT PAS laisser le fournisseur seul détenteur de l’enregistrement, selon INT-010.
 
 Le fournisseur oublie le message après sa fenêtre de conservation.
 Les devoirs d’accès et de protection des renseignements restent à l’organisme émetteur, comme le disent les données juridictionnelles.
@@ -71,15 +71,26 @@ Les devoirs d’accès et de protection des renseignements restent à l’organi
 *INT-022.* L’adaptateur DOIT mettre l’état du fournisseur en correspondance avec le `DeliveryStatus` d’APP-087 par la table de `adapters/notify-status-mapping.yaml`.
 Il DOIT stocker l’état du fournisseur à côté de la valeur mise en correspondance, selon INT-016.
 Il DOIT relire plus tard chaque état que la table marque pour une relecture.
+Un adaptateur `govuk` qui envoie des lettres DOIT aussi appliquer les lignes des lettres.
 
 [cols="1,1,2",options="header"]
 |===
-|État du fournisseur |Valeur APP-087 |Note
+|État du fournisseur, courriels et messages texte, les deux profils |Valeur APP-087 |Note
 |`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Relire plus tard.
 |`sent` |`pending` |État machine `sent-unconfirmed` à côté. GOV.UK Notify le donne pour un numéro international sans autre donnée.
 |`delivered` |`delivered` |
 |`permanent-failure`, `technical-failure`, `virus-scan-failed` |`failed` |Consigner l’échec selon APP-087.
 |`temporary-failure` |`pending` |Le fournisseur réessaie. Relire dans la fenêtre de conservation.
+|===
+
+[cols="1,1,2",options="header"]
+|===
+|État du fournisseur, lettres, profil `govuk` seulement |Valeur APP-087 |Note
+|`accepted` |`pending` |Le fournisseur a accepté la lettre pour impression. Relire plus tard.
+|`received` |`pending` |L’imprimeur a reçu la lettre; le destinataire n’est pas confirmé. État machine `received` à côté.
+|`cancelled` |`failed` |Annulée avant impression; rien n’a été posté.
+|`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Consigner l’échec selon APP-087.
+|`pending-virus-check` |`pending` |Lettres précomposées. Relire plus tard.
 |===
 
 APP-087 n’a pas de valeur `sent-unconfirmed`.
@@ -88,30 +99,33 @@ Les lacunes connues énumèrent la demande à la spécification sur les demandes
 
 [[INT-023]]
 *INT-023.* L’adaptateur NE DOIT PAS mettre une réponse, un fichier ou une {abbr-url-first} dans `personalisation`.
+Il DOIT consigner de chaque clé seulement son genre et, pour un lien, son domaine.
+Les genres sont la référence, la date, le libellé et le lien, et l’adaptateur ne consigne jamais la valeur.
 La seule {abbr-url} permise est un lien complet sur un domaine de l’organisme, selon APP-086.
 L’adaptateur DOIT refuser la fonction de fichier joint des deux services.
 Il NE DOIT PAS envoyer le contenu d’une décision, ses motifs ou des renseignements personnels, selon APP-085.
 
 Les deux services acceptent un fichier dans une valeur de personnalisation.
-GC Notify le joint ou le lie, et GOV.UK Notify le lie avec une étape de confirmation.
+GC Notify le joint ou en donne un lien.
+GOV.UK Notify en donne un lien avec une étape de confirmation.
 Aucune des deux voies ne respecte APP-085.
 Le gabarit dit que quelque chose a changé et où regarder.
 
 [[INT-024]]
 *INT-024.* L’adaptateur DOIT envoyer chaque message avec une `reference` qui lui appartient et qui ne tient aucun renseignement personnel.
-Après un délai dépassé, il DOIT appeler `GET /v2/notifications?reference=` avant tout renvoi.
+Après l’expiration du délai, il DOIT appeler `GET /v2/notifications?reference=` avant tout renvoi.
 Il DOIT renvoyer seulement quand la référence n’a aucun message chez le fournisseur.
 Aucun des deux services ne documente la déduplication, de sorte que l’adaptateur en est responsable selon INT-013.
 
 [[INT-025]]
-*INT-025.* L’adaptateur DOIT accepter un rappel seulement après une comparaison en temps constant du jeton porteur.
+*INT-025.* L’adaptateur DOIT accepter un appel de retour seulement après une comparaison en temps constant du jeton porteur.
 Il DOIT ensuite appeler `GET /v2/notifications/{id}` et fixer l’état à partir de cette lecture, selon INT-012.
-Un rappel NE DOIT PAS fixer un état par lui-même.
+Un appel de retour NE DOIT PAS fixer un état par lui-même.
 L’adaptateur DOIT stocker le `status` machine et DOIT traiter `status_description` comme un texte d’affichage.
 Il NE DOIT PAS stocker `status_description` comme état.
 
-GC Notify envoie plusieurs rappels pour un message, comme une livraison puis un rebond.
-Il réessaie un rappel échoué six fois sur vingt-cinq minutes et attend une réponse en une seconde.
+GC Notify envoie plusieurs appels de retour pour un message, comme une livraison puis un rebond.
+Il réessaie un appel de retour échoué six fois sur vingt-cinq minutes et attend une réponse en une seconde.
 GOV.UK Notify réessaie toutes les cinq minutes jusqu’à cinq fois.
 L’adaptateur répond vite et lit plus tard.
 
@@ -135,18 +149,18 @@ Sous `gc`, la poste passe par un autre fournisseur ou par l’organisme lui-mêm
 |Aucun contenu, réponse ou pièce jointe |APP-085 |Filtre `personalisation` et refuse les fichiers joints.
 |Liens de domaine complet |APP-086 |Permet un lien complet sur un domaine de l’organisme.
 |Rappels d’échéance |APP-084 |Les planifie lui-même.
-|Rappels (webhooks) |INT-012, FEE-071 |Compare le jeton, relit le message, puis fixe l’état.
-|Secrets |SEC-020 à SEC-024 |Garde la clé d’API et le jeton de rappel dans un coffre de secrets, avec rotation.
+|Appels de retour (webhooks) |INT-012, FEE-071 |Compare le jeton, relit le message, puis fixe l’état.
+|Secrets |SEC-020, SEC-022, SEC-023 |Garde la clé d’API et le jeton d’appel de retour dans un coffre de secrets, avec un responsable et une période de rotation.
 |===
 
 == Remarques de conformité
 
 Une suite de tests peut envoyer avec une clé de test de l’un ou l’autre service.
 Une telle clé ne livre rien et ne compte rien.
-Elle peut rejouer un rappel avec un mauvais jeton et attendre un rejet.
-Elle peut rejouer un rappel avec le bon jeton et attendre aucun changement d’état avant la lecture.
+Elle peut rejouer un appel de retour avec un mauvais jeton et attendre un rejet.
+Elle peut rejouer un appel de retour avec le bon jeton et attendre aucun changement d’état avant la lecture.
 Elle peut tenir un message en `temporary-failure` et attendre une relecture ultérieure.
-L’exemple `examples/notify-gc/` montre l’envoi, le rappel, la lecture, la correspondance et la vérification de référence.
+L’exemple `examples/notify-gc/` montre l’envoi, l’appel de retour, la lecture, la correspondance et la vérification de référence.
 
 == Note juridictionnelle
 
@@ -160,7 +174,7 @@ Les questions 1 et 2 pour les conseillers juridiques portent sur un organisme qu
 
 L’Australie a retiré Notify.gov.au en juillet 2021.
 La plateforme reposait sur le produit libre du Royaume-Uni.
-Les États-Unis ont archivé le dépôt de Notify.gov le 2026-08-20.
+Les États-Unis ont archivé le dépôt de Notify.gov, dont le dernier commit date du 2026-08-20.
 Aucun des deux n’est une cible de cette version.
 
 == Lacunes connues

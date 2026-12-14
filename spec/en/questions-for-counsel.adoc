@@ -40,7 +40,6 @@ The license list of the federal portal names the Québec CC BY license beside it
 . *The modalities of the data manager.* Article 12.20 of the Québec act lets the data manager mandate a publication.
 The modalities of that mandate bind public bodies.
 Do those modalities bind a municipality that publishes on its own portal?
-INT-096 maps the declaration fields onto the quality, format, documentation and conformance modalities that the article names.
 
 == Consultations
 
@@ -52,10 +51,10 @@ The question is whether the text itself can identify a person.
 == Licenses of the products
 
 . *The network clause.* A body modifies a product under AGPL-3.0 and offers it over a network behind an adapter.
-Which obligations does the network clause place on that body?
-Does an adapter that only calls the {abbr-api-first} of an unmodified product escape them?
-INT-019 notes the clause and claims nothing about its reach.
-This is a licensing question, flagged as such.
+Which obligations does section 13 of the license place on that body?
+Does a body that embeds the code of a product fall under it?
+Does an adapter that only calls the {abbr-api-first} of an unmodified product escape it?
+INT-019 claims nothing about the reach of the clause, which is a licensing question.
 
 == References
 

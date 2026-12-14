@@ -32,13 +32,14 @@ La limite de débit par défaut est de cent requêtes par minute et par adresse.
 
 Consul Democracy sert une {abbr-api} GraphQL en lecture seule à `/graphql`.
 Elle donne vingt-cinq éléments par page à une profondeur de huit, avec des types que chaque instance définit.
-La clause réseau d’AGPL-3.0 concerne un organisme qui intègre le code de l’un ou l’autre produit, selon INT-019.
+Les deux licences ont une clause d’usage en réseau.
+La question 7 pour les conseillers juridiques demande qui elle atteint.
 
 == Contrat d’adaptateur
 
 [[INT-100]]
 *INT-100.* Un adaptateur DOIT suivre l’épingle de Decidim et son {abbr-api} GraphQL à `/api`.
-Les écritures machine DOIVENT employer les justificatifs de `/api/sign_in`, gardés dans un coffre de secrets selon SEC-020 à SEC-024.
+Les écritures machine DOIVENT employer les justificatifs de `/api/sign_in`, gardés dans un coffre de secrets selon SEC-020, SEC-022 et SEC-023.
 Les lectures destinées aux participants DOIVENT employer une application OAuth avec PKCE et la portée `api:read`.
 Elles NE DOIVENT PAS employer les justificatifs machine, selon INT-014.
 Les lectures publiques PEUVENT employer l’{abbr-api} sans authentification.
@@ -51,7 +52,9 @@ Une lecture avec eux est un justificatif pour deux tâches.
 *INT-101.* Une consultation selon DEC-040 ou CAS-083 DOIT correspondre à un processus participatif qu’un administrateur a créé.
 Ce processus DOIT tenir un composant de propositions.
 L’adaptateur DOIT publier les propositions dans ce composant et NE DOIT PAS créer d’espace, de processus ni de composant.
-Chaque proposition publiée DOIT porter une clé d’idempotence de l’adaptateur, selon INT-013.
+L’adaptateur DOIT détenir une clé d’idempotence pour chaque proposition qu’il publie, selon INT-013.
+Il DOIT stocker l’identifiant de proposition que la plateforme retourne.
+Avant tout renvoi, il DOIT chercher cet identifiant stocké dans le composant, puisque la mutation ne porte aucun champ d’idempotence.
 
 Les mutations de la version épinglée agissent dans les composants.
 Un processus tient les dates, les phases et les règles que l’administrateur a fixées.
@@ -69,7 +72,7 @@ L’adaptateur les retire avant que quoi que ce soit n’atteigne l’enregistre
 *INT-103.* L’adaptateur DOIT consigner les identifiants du processus, du composant et de chaque proposition.
 Ils vont sur l’enregistrement de décision ou d’affaire qu’il sert.
 L’enregistrement de la {abbr-fpsot} DOIT tenir une copie des nombres et des résultats publiés, selon INT-010.
-L’instance DOIT avoir les locales `fr-CA` et `en` présentes, selon INT-017.
+L’instance DOIT avoir des paramètres régionaux français et anglais présents, tels que `fr-CA` et `en`, selon INT-017.
 Un adaptateur pour Consul Democracy DOIT lire seulement, par l’{abbr-api} GraphQL publique de l’épingle.
 Il DOIT remettre une proposition hors ligne.
 
@@ -84,13 +87,14 @@ Le contrat épingle les champs que l’adaptateur lit, non une version des types
 |La consultation |DEC-040, CAS-083 |Un processus avec un composant de propositions, nommé sur l’enregistrement par ses identifiants.
 |Les résultats |INT-010 |Nombres et texte publié copiés sur l’enregistrement.
 |Contributions |CAS-076 |Une pièce de l’enregistrement quand l’organisme s’y appuie, comme texte publié sans auteur.
-|Justificatifs |INT-014, SEC-020 à SEC-024 |Justificatifs machine pour les écritures, OAuth pour les lectures des participants.
-|Idempotence |INT-013 |Une clé par proposition publiée.
+|Justificatifs |INT-014, SEC-020, SEC-022, SEC-023 |Justificatifs machine pour les écritures, OAuth pour les lectures des participants.
+|Idempotence |INT-013 |Une clé par proposition publiée, détenue par l’adaptateur, avec une recherche du composant avant un renvoi.
 |===
 
 == Remarques de conformité
 
-Un test peut publier une proposition deux fois avec une clé et attendre une seule proposition.
+Un test peut publier une proposition, perdre la réponse et exécuter le renvoi avec la même clé.
+Il attend que la recherche trouve l’identifiant stocké et une seule proposition.
 Il peut lire une proposition et attendre aucun champ d’auteur dans l’enregistrement.
 Il peut tenter une mutation d’espace et attendre que la vérification refuse la déclaration.
 L’exemple `examples/decidim-proposals/` montre une proposition publiée et une lecture de nombres et de texte.
@@ -114,8 +118,10 @@ Aucune n’est une cible de cette version.
 * Une instance publique a donné les noms exacts des mutations de la version épinglée.
 Aucune seconde instance ne les a confirmés.
 * Personne n’a lu la liste des fichiers de l’exportation nocturne ni ses règles d’anonymisation [à vérifier].
-* Les pages de fonctions de Consul Democracy n’ont pas été atteintes, hormis les pages GraphQL et de mise à jour.
+* Les pages des fonctionnalités de Consul Democracy n’ont pas été atteintes, hormis les pages GraphQL et de mise à jour.
 * La page de gouvernance de Decidim a retourné 404.
+* La documentation de Decidim n’a aucune adresse versionnée pour ses pages d’API.
+Les références pointent vers les pages `develop` avec des copies archivées datées.
 
 == Références
 

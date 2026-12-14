@@ -13,7 +13,11 @@
         "fr"
       ],
       "lossyTransform": false,
-      "systemOfRecordNote": "The export declaration of the permits register is the record; the feed describes it."
+      "systemOfRecordNote": "The export declaration of the permits register is the record; the feed describes it.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
     },
     {
       "code": "permits-ckan-push-dq",
@@ -30,7 +34,11 @@
         "en"
       ],
       "lossyTransform": false,
-      "systemOfRecordNote": "The export declaration is the record; the portal holds a copy of its metadata."
+      "systemOfRecordNote": "The export declaration is the record; the portal holds a copy of its metadata.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
     },
     {
       "code": "permits-ckan-push-oc",
@@ -47,7 +55,11 @@
         "fr"
       ],
       "lossyTransform": false,
-      "systemOfRecordNote": "The export declaration is the record; the registry of the portal holds a copy of its metadata."
+      "systemOfRecordNote": "The export declaration is the record; the registry of the portal holds a copy of its metadata.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
     }
   ],
   "datasetPublications": [
@@ -91,8 +103,7 @@
         "JSON"
       ],
       "languages": [
-        "fr",
-        "en"
+        "fr"
       ],
       "portalProfileRef": "donnees-quebec",
       "actions": [
@@ -101,7 +112,8 @@
         "package_patch",
         "resource_patch"
       ],
-      "payloadFile": "ckan-donnees-quebec.json"
+      "payloadFile": "ckan-donnees-quebec.json",
+      "portalUserRole": "editor"
     },
     {
       "id": "019b1000-0000-7000-8000-000000000803",
@@ -126,11 +138,10 @@
       ],
       "portalProfileRef": "open-canada",
       "actions": [
-        "scheming_dataset_schema_show",
-        "package_show",
-        "package_create"
+        "scheming_dataset_schema_show"
       ],
-      "payloadFile": "ckan-open-canada.json"
+      "payloadFile": "ckan-open-canada.json",
+      "portalUserRole": "editor"
     }
   ],
   "exchanges": [

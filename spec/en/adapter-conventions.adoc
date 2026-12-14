@@ -11,48 +11,56 @@ A trigger of a civil registration system arrives from inside a country configura
 This page generalizes the pattern into ten conventions.
 Each page of a target cites them and repeats none.
 An adapter that claims any page claims these ten rules too, under INT-001.
+Each rule addresses the adapter.
+The text around it says what the collection holds.
 
 image::../../diagrams/callback-flow-en.svg["A callback is a hint: the adapter verifies what the product offers, records the callback as a hint that changes nothing, reads the object again at the product, maps the product status onto the FPSOT value, keeps the product status beside it, and only then applies the read."]
 
 == The system of record
 
 [[INT-010]]
-*INT-010.* The {abbr-fpsot} service MUST stay the system of record for what a sibling rule requires.
+*INT-010.* An adapter MUST keep in the {abbr-fpsot} service the record that a sibling rule requires.
+It MUST NOT leave the outside product as the only holder of that record.
 Three records are such cases.
-The notification record of APP-087 lives in the {abbr-fpsot} service.
-So do the sealed answers under APP-020 and the copies kept under LOG-010.
-The outside product MUST NOT be the only holder of any of them.
-An adapter declaration MUST say which {abbr-fpsot} record it serves.
+They are the notification record of APP-087 and the copies kept under LOG-010.
+The third is the sealed file version with its receipt record, under APP-037 and APP-040 to APP-042.
+An adapter declaration MUST say which {abbr-fpsot} record the adapter serves.
 
 A provider keeps a message for seven days.
-A form owner keeps a submission for forty-five.
+A form owner keeps a submission readable for thirty days and asks for a confirmation within forty-five.
 The file of the applicant must still show the notice and the answers years later.
 
 == Pins
 
 [[INT-011]]
-*INT-011.* Each target MUST have a pin in `adapters/<target>.yaml`, a record of the class `TargetPin`.
-A pin MUST give the product, its tag or the word `none`, and its full commit of forty characters.
-It MUST give the date read, the license of the product and the endpoints used.
-A pin MUST NOT name a floating reference such as `latest` or a branch.
-The page MUST quote the tag and the commit of each pin.
-The page text and the file then agree.
+*INT-011.* An adapter MUST follow one pin of `adapters/<target>.yaml` and MUST name it in its declaration.
+It MUST NOT follow a floating reference such as `latest` or a branch.
+An adapter built against another release of the product MUST say so in its declaration.
+It MUST NOT claim the pin.
 
+A pin is a record of the class `TargetPin`.
+It gives the product, its tag or the word `none`, and its full commit of forty characters.
+It gives the date read, the license and the endpoints used.
+
+The page quotes the tag, the commit and the date read of each pin.
+The page text and the file then agree.
 A product named without a tag, a commit and a date is a wish, not a pin.
-The script `adapters/check-pins.py` refuses a short commit and a missing date.
-It refuses a license outside the fixed list and a page that quotes another version.
+The script `adapters/check-pins.py` refuses a short commit, a missing date and a license outside the fixed list.
+It refuses a page that does not quote the tag, the commit and the date read of a pin.
 
 == A callback is a hint
 
 [[INT-012]]
 *INT-012.* An adapter MUST treat each callback, receipt, webhook or trigger as a hint.
 It MUST verify what the product offers.
-Where the product signs the body, it MUST check the signature over the raw body in constant time.
+Where the product signs the body or the message, it MUST check the signature in constant time.
+It checks it as the declared profile defines.
 Where the product sends a bearer token, it MUST compare the token in constant time.
 It MUST also check the source allow-list where the product publishes one.
 
 It MUST then read the object again at the product before it records anything.
 A callback alone MUST NOT change a state, a status or a record.
+The read MUST follow the callback in time.
 
 A callback that fails its verification or its window MUST change nothing.
 The adapter MUST record it as rejected.
@@ -76,8 +84,8 @@ It is never the name of the applicant.
 [[INT-014]]
 *INT-014.* An adapter MUST hold one credential per direction and per target, with the smallest scopes that the direction needs.
 A credential that confirms or accepts MUST NOT be the credential that notifies or reads.
-Each credential MUST be a secret under SEC-020 to SEC-024, with an owner and a rotation period.
-An adapter declaration MUST reference the credential by an opaque name, never by its value.
+Each credential MUST be a secret under SEC-020, SEC-022 and SEC-023, with an owner and a rotation period.
+An adapter declaration MUST reference the credential by an opaque name, never by its value, unless the adapter holds none.
 
 One client that both notifies a registrar and accepts registrations can register what it notified.
 Two clients cannot.
@@ -86,9 +94,9 @@ Two clients cannot.
 
 [[INT-015]]
 *INT-015.* An adapter MUST send a product only what the call needs.
-A personalisation MUST NOT hold an answer or a file, under APP-085.
+A personalization MUST NOT hold an answer or a file, under APP-085.
 It MUST NOT hold a {abbr-url-first} other than a full link on a domain of the body, under APP-086.
-A dataset MUST NOT name a natural person, under PRM-101 and SRQ-084.
+A dataset MUST NOT name a natural person, under PRM-102 and SRQ-080.
 An adapter MUST NOT copy an author identity out of a consultation platform.
 
 An adapter MUST forward a trigger payload that holds a whole record document by its ids only.
@@ -97,36 +105,37 @@ The {abbr-fpsot} side reads the record it needs, under INT-012.
 == Statuses are mapped, never replaced
 
 [[INT-016]]
-*INT-016.* Each page with a status set MUST carry a fixed mapping table.
-The table maps the product statuses onto one enumeration that a sibling specification owns.
-It MUST be a record of the class `StatusMapping` in `adapters/<target>-status-mapping.yaml`.
-An adapter MUST store the machine status of the product beside the mapped value.
+*INT-016.* An adapter MUST apply the mapping table of its page to each status of the product.
+It MUST store the machine status of the product beside the mapped value.
 It MUST NOT replace the {abbr-fpsot} value by a product word.
 It MUST NOT store a display text as the status.
+A product word that the table does not know MUST stay a gap of the table, never a new value.
 
+Each page with a status set carries its table as a record of the class `StatusMapping` in `adapters/<target>-status-mapping.yaml`.
+The table maps the product statuses onto one enumeration that a sibling specification owns.
 This release targets four enumerations.
 They are the delivery status of APP-087 and the file state of APP-030.
-They are also the form status of APP-021 and the payment status of FEE-043.
-A product word that the table does not know is a gap of the table, not a new value.
+They are also the form status of APP-021 and the payment status of FEE-042.
 
 == Both languages
 
 [[INT-017]]
-*INT-017.* Where a product has a language axis, an adapter MUST surface each label that it owns in both languages.
+*INT-017.* Where a product has a language axis, an adapter MUST surface each label possessed in both languages.
 Those languages are English and French.
 Templates, fluent fields, `itext` translations and locales are such axes.
-Where the product has none, the page MUST say so.
-The labels MUST then come from the message catalog of the {abbr-fpsot} service under LOC-020.
+Where the product has none, the labels MUST come from the message catalog of the {abbr-fpsot} service under LOC-020.
 An adapter declaration MUST list the languages it surfaces.
+
+The page of a target says whether the product has a language axis.
 
 == Eligibility and residency are jurisdiction data
 
 [[INT-018]]
-*INT-018.* Who may use a hosted product, and where its data sits, MUST live in `jurisdictions/` with a source.
-A convention or a page rule MUST NOT state such a value.
-An adapter MUST NOT refuse or accept a body on the strength of a page.
+*INT-018.* An adapter MUST take who may use a hosted product, and where its data sits, from `jurisdictions/`.
+It MUST NOT refuse or accept a body on the strength of a page.
 The jurisdiction data and counsel decide.
 
+Those values live in `jurisdictions/` with a source, and no convention or page rule states one.
 The terms of a hosted service name who may open an account.
 Those terms change.
 A rule that copied them would be wrong within a year.
@@ -134,16 +143,18 @@ A rule that copied them would be wrong within a year.
 == The contract is the API, not the SaaS
 
 [[INT-019]]
-*INT-019.* A page binds an adapter to the {abbr-api-first} of a product at its pin.
-It does not bind the adapter to a hosted instance of the product.
-A self-hosted copy of the product at the same {abbr-api} MUST satisfy the same page.
-The page MUST note the network clause of a license where it applies.
-That clause concerns a body that embeds the code of the product.
-It does not reach an adapter that only talks to the {abbr-api} of the product.
+*INT-019.* An adapter MUST follow the {abbr-api-first} of a product at its pin, not a hosted instance of the product.
+An adapter that talks to a self-hosted copy of the product at the same {abbr-api} MUST satisfy the same page.
+It MAY claim it.
+An adapter declaration MUST name the pin.
+The pin carries the license of the product and whether that license has a network-use clause.
 
-The nine targets of this release carry six licenses.
-They are MIT, MPL-2.0, LGPL-3.0, AGPL-3.0, Apache-2.0 and BSD-2-Clause.
-The network clause of AGPL-3.0 concerns Démarche Numérique, Decidim, Consul Democracy, openIMIS, the CKAN extensions and udata.
+The nine targets of this release carry eight licenses.
+They are MIT, MPL-2.0, LGPL-3.0, AGPL-3.0, Apache-2.0, BSD-2-Clause, CC0-1.0 and CC-BY-4.0.
+AGPL-3.0 has a network-use clause.
+The pins of Démarche Numérique, Decidim, Consul Democracy, openIMIS, the CKAN extensions and udata mark it.
+Who that clause reaches is a licensing question that this specification does not answer.
+Question 7 for counsel asks it.
 
 == References
 

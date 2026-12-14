@@ -17,7 +17,8 @@ frequencyMappings:
       - {refresh: weekly, duration: P1W, euUri: http://publications.europa.eu/resource/authority/frequency/WEEKLY, matchKind: exact-match, openCanadaCode: P1W, donneesQuebecCode: weekly, montrealCode: weekly}
       - {refresh: biweekly, duration: P2W, euUri: http://publications.europa.eu/resource/authority/frequency/BIWEEKLY, matchKind: exact-match, openCanadaCode: P2W}
       - {refresh: monthly, duration: P1M, euUri: http://publications.europa.eu/resource/authority/frequency/MONTHLY, matchKind: exact-match, openCanadaCode: P1M, donneesQuebecCode: monthly, montrealCode: monthly}
-      - {refresh: bimonthly, duration: P2M, euUri: http://publications.europa.eu/resource/authority/frequency/BIMONTHLY, matchKind: exact-match, openCanadaCode: P2M, donneesQuebecCode: bimonthly}
+      - {refresh: bimonthly, duration: P2M, euUri: http://publications.europa.eu/resource/authority/frequency/BIMONTHLY, matchKind: exact-match, openCanadaCode: P2M}
+      # The Données Québec code bimonthly carries the French label « Bimensuel », twice a month, while the EU BIMONTHLY concept is every two months; the codes do not match and the cell stays empty.
       - {refresh: quarterly, duration: P3M, euUri: http://publications.europa.eu/resource/authority/frequency/QUARTERLY, matchKind: exact-match, openCanadaCode: P3M, donneesQuebecCode: quarterly, montrealCode: quarterly}
       - {refresh: semiannual, duration: P6M, euUri: http://publications.europa.eu/resource/authority/frequency/ANNUAL_2, matchKind: exact-match, openCanadaCode: P6M, donneesQuebecCode: semiannual, montrealCode: semiannual}
       - {refresh: annual, duration: P1Y, euUri: http://publications.europa.eu/resource/authority/frequency/ANNUAL, matchKind: exact-match, openCanadaCode: P1Y, donneesQuebecCode: annual, montrealCode: annual}

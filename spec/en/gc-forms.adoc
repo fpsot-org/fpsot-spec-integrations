@@ -38,12 +38,19 @@ It then meets the question id pattern of APP-020.
 The schema MUST take `required` from the `validation.required` flag of the element.
 The adapter MUST map the version status with `adapters/gc-forms-status-mapping.yaml`: `DRAFT` to `draft`, `PUBLISHED` to `active` and `SUPERSEDED` to `retired`.
 It MUST keep the `versionNumber` as the version of the form definition.
+The adapter MUST derive ids one to one.
+It MUST keep the pairing of each question id with its element id.
+
+The product holds no purpose and no profile for a question, and no collection notice.
+The body MUST keep an overlay keyed by element id.
+The overlay supplies the `purpose` of APP-023, the `profiles` and the collection notice of the form definition.
+The adapter MUST refuse a form version that holds an element the overlay lacks.
 
 A superseded version still serves the responses filed on it.
 That is the meaning of `retired` in APP-021.
 
 [[INT-041]]
-*INT-041.* The adapter MUST authenticate with a private key that lives in a secret store, under SEC-020 to SEC-024.
+*INT-041.* The adapter MUST authenticate with a private key that lives in a secret store, under SEC-020, SEC-022 and SEC-023.
 It MUST request a new access token at least every thirty minutes.
 It MUST NOT cache a token past its life.
 One key MUST serve one form or one group of forms of one body, under INT-014.
@@ -51,7 +58,12 @@ One key MUST serve one form or one group of forms of one body, under INT-014.
 [[INT-042]]
 *INT-042.* The adapter MUST decrypt the envelope of a response with its private key.
 It MUST read the `answers` keyed by element id.
-It MUST seal the answers under LOG-010 as the answers of an application file, under APP-020 and APP-021.
+It MUST seal the answers as a file version under APP-037, with a receipt record under APP-040 to APP-042.
+The seal takes a format of LOG-010.
+
+The received instant of the receipt MUST be the `createdAt` of the response at the product, under APP-041.
+The instant of the read stays beside it.
+The adapter MUST send the acknowledgment that APP-043 asks for, unless the body records that the product sent one.
 It MUST record the `version` of the response as the form version of the file.
 It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
 
@@ -61,11 +73,12 @@ The adapter downloads first and seals once.
 
 [[INT-043]]
 *INT-043.* The adapter MUST poll `GET /forms/{formID}/submission/new`, since the product offers no callback.
-It MUST confirm each response with `PUT .../confirm/{confirmationCode}` within the window of the product.
-That window is forty-five days from receipt at the pinned release, and a response stays readable for thirty.
+It MUST read and seal each response within thirty days of its receipt at the product.
+That is the window during which the product keeps it readable.
+It MUST confirm each response with `PUT .../confirm/{confirmationCode}` within forty-five days of that receipt, and only after it sealed the answers.
 It MUST report a response that it cannot read with `POST .../problem` instead of confirming it.
 
-The adapter MUST confirm only after it sealed the answers.
+After thirty days the response may already be gone, and the account may face restrictions.
 A confirmation before the seal lets the product remove a response that the {abbr-fpsot} service never kept.
 
 [[INT-044]]
@@ -93,17 +106,19 @@ The adapter declares what it knows and keeps what it does not.
 |The form definition |APP-020 |Template version to `FormDefinition` with a generated 2020-12 schema.
 |Version statuses |APP-021 |`DRAFT`, `PUBLISHED` and `SUPERSEDED` onto `draft`, `active` and `retired`.
 |Labels in each language |APP-025 |`titleEn` and `titleFr` as the labels.
-|The sealed submission |APP-020, LOG-010 |Answers keyed by element id, sealed before confirmation.
+|The sealed submission |APP-037, APP-040 to APP-042, LOG-010 |A file version and a receipt record with the received instant of the product, sealed before confirmation.
+|The acknowledgment |APP-043 |Sent by the adapter unless the body records that the product sent one.
+|Purpose, profiles and collection notice |APP-023, APP-025 |From the overlay of the body, keyed by element id.
 |Digests |APP-062 |SHA-256 only; `md5` and `checksum` opaque.
 |The read before any change |INT-012 |No callback exists; the poll is the read.
-|Credentials |SEC-020 to SEC-024, INT-014 |Private key in a secret store, one per form or body.
+|Credentials |SEC-020, SEC-022, SEC-023, INT-014 |Private key in a secret store, one per form or body.
 |===
 
 == Conformance remarks
 
 A test can create a draft form in a test account and read its template.
 It can submit a response, read it with the {abbr-api} and compare the sealed answers.
-It can leave a response unconfirmed and expect the check to fail at the window.
+It can read a response after thirty days, or confirm it after forty-five, and expect the check to fail.
 The example `examples/gc-forms-read/` shows the template read, the response read, the digest and the confirmation.
 
 == Jurisdiction note

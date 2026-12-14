@@ -61,7 +61,7 @@ The adapter MUST use the shorter value until the publisher reconciles them.
 *INT-021.* The adapter MUST hold the channel that the applicant chose and the notification record of APP-087.
 It MUST record each send on the file with its kind, its channel, its instant and its delivery status.
 It MUST store the `id` that the provider returns at send time, beside the record.
-The provider MUST NOT be the only holder of the record, under INT-010.
+It MUST NOT leave the provider as the only holder of the record, under INT-010.
 
 The provider forgets the message after its retention window.
 The access and privacy duties stay with the sending body, as the jurisdiction data says.
@@ -70,10 +70,11 @@ The access and privacy duties stay with the sending body, as the jurisdiction da
 *INT-022.* The adapter MUST map the provider status onto the `DeliveryStatus` of APP-087 with the table of `adapters/notify-status-mapping.yaml`.
 It MUST store the provider status beside the mapped value, under INT-016.
 It MUST read again later each status that the table marks for a re-read.
+A `govuk` adapter that sends letters MUST apply the letter rows as well.
 
 [cols="1,1,2",options="header"]
 |===
-|Provider status |APP-087 value |Note
+|Provider status, email and text messages, both profiles |APP-087 value |Note
 |`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Read again later.
 |`sent` |`pending` |Machine status `sent-unconfirmed` beside it. GOV.UK Notify gives it for an international number with no further data.
 |`delivered` |`delivered` |
@@ -81,16 +82,28 @@ It MUST read again later each status that the table marks for a re-read.
 |`temporary-failure` |`pending` |The provider retries. Read again within the retention window.
 |===
 
+[cols="1,1,2",options="header"]
+|===
+|Provider status, letters, `govuk` profile only |APP-087 value |Note
+|`accepted` |`pending` |The provider accepted the letter for printing. Read again later.
+|`received` |`pending` |The printing provider received the letter; the recipient is not confirmed. Machine status `received` beside it.
+|`cancelled` |`failed` |Cancelled before printing; nothing was posted.
+|`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Record the failure under APP-087.
+|`pending-virus-check` |`pending` |Precompiled letters. Read again later.
+|===
+
 APP-087 has no `sent-unconfirmed` value.
 The machine status keeps the fact beside `pending`, and the known gaps list the request to the applications specification.
 
 [[INT-023]]
 *INT-023.* The adapter MUST NOT put an answer, a file or a {abbr-url-first} in `personalisation`.
+It MUST record of each key only its kind and, for a link, its domain.
+The kinds are reference, date, label and link, and the adapter never records the value.
 The one allowed {abbr-url} is a full link on a domain of the body, under APP-086.
 The adapter MUST refuse the file attachment feature of both services.
 It MUST NOT send the content of a decision, its reasons or personal data, under APP-085.
 
-Both services accept a file in a personalisation value.
+Both services accept a file in a personalization value.
 GC Notify attaches it or links it, and GOV.UK Notify links it with a confirmation step.
 Neither path meets APP-085.
 The template says that something changed and where to look.
@@ -134,7 +147,7 @@ Under `gc`, post goes through another provider or the body itself.
 |Full-domain links |APP-086 |Allows one full link on a domain of the body.
 |Reminders |APP-084 |Schedules them itself.
 |Callbacks |INT-012, FEE-071 |Compares the token, reads the message again, then sets the status.
-|Secrets |SEC-020 to SEC-024 |Keeps the API key and the callback token in a secret store, with rotation.
+|Secrets |SEC-020, SEC-022, SEC-023 |Keeps the API key and the callback token in a secret store, with an owner and a rotation period.
 |===
 
 == Conformance remarks
@@ -156,7 +169,7 @@ Question 1 and question 2 for counsel concern a Québec body and the consent dut
 
 Australia retired Notify.gov.au in July 2021.
 The platform rested on the open source product of the United Kingdom.
-The United States archived the repository of Notify.gov on 2026-08-20.
+The United States archived the repository of Notify.gov, whose last commit dates from 2026-08-20.
 Neither is a target of this release.
 
 == Known gaps

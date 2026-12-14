@@ -25,7 +25,7 @@ Never claim a page against `latest`.
 
 Decide which record of the {abbr-fpsot} your adapter serves, under INT-010.
 A notify adapter serves the notification record of APP-087.
-A form owner adapter serves the sealed answers of APP-020.
+A form owner adapter serves the sealed file version of APP-037 with its receipt.
 Write that sentence into `systemOfRecordNote` of your `AdapterDeclaration`, under INT-004.
 
 == Treat every callback as a hint
@@ -41,7 +41,7 @@ The example `examples/notify-gc/` and the example `examples/demarche-numerique-r
 Send each message with a reference of your own and store the id that the product returns, under INT-013.
 Read the reference at the product before any resend.
 Hold one credential per direction and per target, with the smallest scopes, under INT-014.
-Keep every secret in a store, under SEC-020 to SEC-024.
+Keep every secret in a store, under SEC-020, SEC-022 and SEC-023.
 
 == Map statuses, never replace them
 
@@ -53,7 +53,8 @@ Do not invent a value.
 
 == Keep personal data where it belongs
 
-Put nothing in a personalisation but a reference, a date and a full link of your body.
+A personalization holds only a reference, a date, a label or a full link on a domain of your body.
+Record the kind of each key, and the domain of a link, never the value.
 That meets INT-015 and INT-023.
 Name no natural person in a dataset, under INT-094.
 Read no author identity back from a consultation platform, under INT-102.
@@ -68,7 +69,8 @@ A body outside the eligibility of a hosted service runs a self-hosted copy under
 == Test and declare
 
 Write your `AdapterDeclaration` and your pins as the examples do.
-Run `bash examples/test-examples.sh` on your own fixtures.
+Copy `examples/check-examples.py` and run it on a folder of your own fixtures.
+The script `bash examples/test-examples.sh` checks the fixtures of this repository.
 Claim `adapter for <target>` or `renderer for json-forms`, under INT-002.
 
 == Document history

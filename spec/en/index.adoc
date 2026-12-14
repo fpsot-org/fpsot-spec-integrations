@@ -24,14 +24,17 @@ image::../../diagrams/targets-map-en.svg["The nine targets around the specificat
 [[INT-001]]
 *INT-001.* This specification is informative for every other {abbr-fpsot} specification.
 Its rules bind only an adapter that claims a page of this specification for one target.
-An adapter that claims a page MUST meet the rules of that page and the conventions of INT-010 to INT-019.
+An adapter that claims a page MUST meet the adapter rules of that page and those of INT-010 to INT-019.
 It MUST state which pin of the page it follows, under INT-011.
 
+Every rule of this specification addresses the adapter.
+What a page, a pin file or a mapping table holds is a duty of the collection.
+The maintenance section below states those duties without keywords.
 This release has nine targets.
+
 They are two notification services, a form renderer and three form owners.
 They are also a civil registrar, the benefits interfaces, the open data portals and the consultation platforms.
 Each has one page.
-The page says what the product offers, what the adapter does with it and which sibling rules the result meets.
 
 == Conformance classes
 
@@ -49,34 +52,48 @@ A product that nobody pinned is not a target.
 == Legal status
 
 [[INT-003]]
-*INT-003.* A page MUST NOT claim that an adapter, a product or a message meets a law.
-Eligibility, residency, the legal basis of a publication and the license of a dataset are values of `jurisdictions/`.
-A convention or a page rule MUST NOT state such a value.
-The page of questions for counsel lists what a lawyer must settle.
+*INT-003.* An adapter MUST NOT claim that it, its product or a message meets a law.
+It MUST take eligibility, residency, the legal basis of a publication and the license of a dataset from `jurisdictions/`.
+It MUST NOT take such a value from a convention or a page rule, which state none.
 
 This specification is not legal advice.
+The page of questions for counsel lists what a lawyer must settle.
 A body reads the jurisdiction data for its own country and subdivision.
 Where a row of the data says [unverified], the body asks counsel.
 
-== How a page is read
+== The adapter declaration
 
 [[INT-004]]
-*INT-004.* Each target page MUST have five sections.
-They are "Pinned version", "Adapter contract", "Mapping to FPSOT rules", "Conformance remarks" and "Known gaps".
-It MAY have a "Jurisdiction note" and a "Comparison" section.
-The pinned version MUST agree with the pin file `adapters/<target>.yaml`, in tag, commit and date read.
-An adapter declaration MUST be a record of the class `AdapterDeclaration` of `model/integrations.yaml`.
-The examples of `examples/` show one per target.
+*INT-004.* An adapter MUST describe itself in a record of the class `AdapterDeclaration` of `model/integrations.yaml`.
+The declaration MUST name a pin of `adapters/<target>.yaml`.
+The tag, the commit and the date read of that pin agree with the pinned version of the page.
+It MUST give the direction, the credential kind and how the adapter verifies callbacks.
+It MUST list the languages the adapter surfaces and the features that a lossy transform drops.
+The examples of `examples/` show one declaration per target.
 
+== How this specification is maintained
+
+This section is informative.
+It states what the collection itself holds, so that an adapter author can tell those duties from theirs.
+The scripts of `examples/` and `adapters/` enforce them.
+
+Each target page has five sections: "Pinned version", "Adapter contract", "Mapping to FPSOT rules", "Conformance remarks" and "Known gaps".
+It may have a "Jurisdiction note" and a "Comparison" section.
+The pinned version quotes the tag, the commit and the date read of each pin of `adapters/<target>.yaml`.
+Each page with a status set carries a mapping table in `adapters/<target>-status-mapping.yaml`.
+Each page names the license of its pins and marks a network-use clause where a license has one.
+
+Eligibility, residency, the legal basis of a publication and the license of a dataset live in `jurisdictions/` with a source.
+No convention and no page rule states such a value.
 The model of this specification imports the data types, applications and fees models at the versions that this page lists.
 The applications and fees models each define `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay`.
-The integrations model MUST NOT range a slot over one of those five names.
-It MUST prefix its own class names.
+
+The integrations model never ranges a slot over one of those five names.
+It defines no name that an import defines.
 Each event of `registry/events/` names its actor by an opaque id, under OBS-092.
 It holds ids, codes and instants only, under API-103.
 
-The pinned version names the product, its tag, its full commit, the date read and its license.
-The adapter contract holds the rules.
+The adapter contract of a page holds the rules.
 The mapping says which sibling rule each record meets, by ID and never by a copy of its text.
 The conformance remarks say what a test can check.
 The known gaps say what nobody read.
@@ -105,13 +122,15 @@ Every body, person, domain, key and identifier in them is fictional.
 It maps the status onto APP-087 and checks its reference before a resend.
 * `json-forms-render/` renders an APP-020 form with an injected 2020-12 validator and a message catalog.
 * `gc-forms-read/` reads a template version into a form definition and a submission into sealed answers.
-It confirms the submission within the window.
+It reads within thirty days and confirms within forty-five.
 * `demarche-numerique-read/` reads a revision into a schema, verifies a webhook, reads the dossier again and maps its state.
 * `odk-read/` reads a published form version with its declared unsupported list.
 * `opencrvs-notify-and-trigger/` notifies an event with a transaction id.
-It then receives a trigger that a dedicated client confirms.
-* `benefits-dci/` searches a registry with a declared signature profile and maps a disbursement status onto FEE-043.
-* `open-data-permits/` describes a permits export as a DCAT-AP 3 dataset and pushes it to two portal profiles.
+It then receives a trigger, reads the event with a reader client and confirms with a dedicated client.
+* `benefits-dci/` searches a registry with one signing key and disburses with another.
+It maps a disbursement status onto FEE-042 from the transaction status read only.
+* `open-data-permits/` describes a permits export as a DCAT-AP 3 dataset.
+It pushes it to a Données Québec shape and maps it onto the federal shape.
 * `decidim-proposals/` posts proposals and reads counts and text back.
 * `features/` holds the scenarios in English and in French.
 

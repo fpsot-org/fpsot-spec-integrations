@@ -27,14 +27,15 @@ image::../../diagrams/targets-map-fr.svg["Les neuf cibles autour des spécificat
 [[INT-001]]
 *INT-001.* Cette spécification est informative pour toute autre spécification de la {abbr-fpsot}.
 Ses règles ne lient qu’un adaptateur qui revendique une page de cette spécification pour une cible.
-Un adaptateur qui revendique une page DOIT respecter les règles de cette page et les conventions INT-010 à INT-019.
+Un adaptateur qui revendique une page DOIT respecter les règles d’adaptateur de cette page et celles d’INT-010 à INT-019.
 Il DOIT indiquer quelle épingle de la page il suit, selon INT-011.
 
+Chaque règle de cette spécification s’adresse à l’adaptateur.
+Ce qu’une page, un fichier d’épingles ou une table de correspondance tient est un devoir du recueil.
+La section sur la maintenance ci-dessous énonce ces devoirs sans mots clés.
 Cette version compte neuf cibles.
 Ce sont deux services de notification, un moteur de rendu de formulaires et trois propriétaires de formulaire.
 Ce sont aussi un système d’état civil, les interfaces de prestations, les portails de données ouvertes et les consultations.
-Chacune a une page.
-La page dit ce que le produit offre, ce que l’adaptateur en fait et quelles règles sœurs le résultat respecte.
 
 == Classes de conformité
 
@@ -52,36 +53,50 @@ Un produit que personne n’a épinglé n’est pas une cible.
 == Statut juridique
 
 [[INT-003]]
-*INT-003.* Une page NE DOIT PAS affirmer qu’un adaptateur, un produit ou un message respecte une loi.
-L’admissibilité, la résidence, le fondement juridique d’une publication et la licence d’un jeu de données sont des valeurs de `jurisdictions/`.
-Une convention ou une règle de page NE DOIT PAS énoncer une telle valeur.
-La page des questions pour les conseillers juridiques énumère ce qu’un juriste doit régler.
+*INT-003.* Un adaptateur NE DOIT PAS affirmer que lui, son produit ou un message respecte une loi.
+Il DOIT prendre l’admissibilité, la résidence, le fondement juridique d’une publication et la licence d’un jeu de données dans `jurisdictions/`.
+Il NE DOIT PAS prendre une telle valeur dans une convention ou une règle de page, qui n’en énoncent aucune.
 
 Cette spécification ne constitue pas un avis juridique.
+La page des questions pour les conseillers juridiques énumère ce qu’un juriste doit régler.
 Un organisme lit les données juridictionnelles de son pays et de sa subdivision.
-Quand une ligne des données dit « à vérifier », l’organisme consulte un juriste.
+Quand une ligne des données dit [à vérifier], l’organisme consulte un juriste.
 
-== Comment lire une page
+== La déclaration d’adaptateur
 
 [[INT-004]]
-*INT-004.* Chaque page cible DOIT avoir cinq sections.
-Ce sont « Version épinglée », « Contrat d’adaptateur », « Correspondance avec les règles FPSOT », « Remarques de conformité » et « Lacunes connues ».
-Elle PEUT avoir une section « Note juridictionnelle » et une section « Comparaison ».
-La version épinglée DOIT concorder avec le fichier d’épingles `adapters/<target>.yaml`, par l’étiquette, le commit et la date de lecture.
-Une déclaration d’adaptateur DOIT être un enregistrement de la classe `AdapterDeclaration` de `model/integrations.yaml`.
+*INT-004.* Un adaptateur DOIT se décrire dans un enregistrement de la classe `AdapterDeclaration` de `model/integrations.yaml`.
+La déclaration DOIT nommer une épingle de `adapters/<target>.yaml`.
+L’étiquette, le commit et la date de lecture de cette épingle concordent avec la version épinglée de la page.
+Elle DOIT donner la direction, le genre de justificatif et la façon dont l’adaptateur vérifie les appels de retour.
+Elle DOIT énumérer les langues que l’adaptateur expose et les fonctions qu’une transformation avec perte abandonne.
 Les exemples de `examples/` en montrent une par cible.
 
+== Comment cette spécification est maintenue
+
+Cette section est informative.
+Elle énonce ce que le recueil lui-même tient, pour qu’un auteur d’adaptateur distingue ces devoirs des siens.
+Les scripts de `examples/` et de `adapters/` les font respecter.
+
+Chaque page cible a cinq sections.
+Ce sont « Version épinglée », « Contrat d’adaptateur », « Correspondance avec les règles FPSOT », « Remarques de conformité » et « Lacunes connues ».
+Elle peut avoir une section « Note juridictionnelle » et une section « Comparaison ».
+La version épinglée cite l’étiquette, le commit et la date de lecture de chaque épingle de `adapters/<target>.yaml`.
+Chaque page dotée d’un ensemble d’états porte une table de correspondance dans `adapters/<target>-status-mapping.yaml`.
+Chaque page nomme la licence de ses épingles et marque toute clause d’usage en réseau.
+
+L’admissibilité, la résidence, le fondement d’une publication et la licence d’un jeu de données vivent dans `jurisdictions/`, avec une source.
+Aucune convention ni aucune règle de page n’énonce une telle valeur.
 Le modèle de cette spécification importe les modèles des types de données, des demandes et des frais.
 Il les importe aux versions que cette page énumère.
 
 Les modèles des demandes et des frais définissent chacun `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` et `MonthDay`.
-Le modèle des intégrations NE DOIT PAS typer un attribut par l’un de ces cinq noms.
-Il DOIT préfixer ses propres noms de classe.
+Le modèle des intégrations ne type jamais un attribut par l’un de ces cinq noms.
+Il ne définit aucun nom qu’une importation définit.
 Chaque événement de `registry/events/` nomme son acteur par un identifiant opaque, selon OBS-092.
 Il ne tient que des identifiants, des codes et des instants, selon API-103.
 
-La version épinglée nomme le produit, son étiquette, son commit complet, la date de lecture et sa licence.
-Le contrat d’adaptateur tient les règles.
+Le contrat d’adaptateur d’une page tient les règles.
 La correspondance dit quelle règle sœur chaque enregistrement respecte, par identifiant et jamais par une copie de son texte.
 Les remarques de conformité disent ce qu’un test peut vérifier.
 Les lacunes connues disent ce que personne n’a lu.
@@ -106,17 +121,19 @@ Les épingles des produits portent la date du 2026-12-12, le jour où la recherc
 Le dossier `examples/` tient neuf exemples synthétiques, un par page cible.
 Chaque organisme, personne, domaine, clé et identifiant qu’ils contiennent est fictif.
 
-* `notify-gc/` envoie un message, reçoit un rappel et relit le message.
+* `notify-gc/` envoie un message, reçoit un appel de retour et relit le message.
 Il met l’état en correspondance avec APP-087 et vérifie sa référence avant un renvoi.
 * `json-forms-render/` rend un formulaire APP-020 avec un validateur 2020-12 injecté et un catalogue de messages.
 * `gc-forms-read/` lit une version de gabarit en une définition de formulaire et une soumission en réponses scellées.
-Il confirme la soumission dans la fenêtre.
-* `demarche-numerique-read/` lit une révision en un schéma, vérifie un rappel, relit le dossier et met son état en correspondance.
+Il lit en trente jours et confirme en quarante-cinq.
+* `demarche-numerique-read/` lit une révision en un schéma, vérifie un webhook, relit le dossier et met son état en correspondance.
 * `odk-read/` lit une version publiée de formulaire avec sa liste déclarée des éléments non pris en charge.
 * `opencrvs-notify-and-trigger/` notifie un événement avec un identifiant de transaction.
-Il reçoit ensuite un déclencheur qu’un client dédié confirme.
-* `benefits-dci/` interroge un registre avec un profil de signature déclaré et met un état de versement en correspondance avec FEE-043.
-* `open-data-permits/` décrit une exportation de permis comme jeu de données DCAT-AP 3 et la pousse vers deux profils de portail.
+Il reçoit ensuite un déclencheur, relit l’événement avec un client lecteur et confirme avec un client dédié.
+* `benefits-dci/` interroge un registre avec une clé de signature et verse avec une autre.
+Il met un état de versement en correspondance avec FEE-042 à partir de la seule lecture de l’état de transaction.
+* `open-data-permits/` décrit une exportation de permis comme jeu de données DCAT-AP 3.
+Il la pousse vers une forme Données Québec et la met en correspondance avec la forme fédérale.
 * `decidim-proposals/` publie des propositions et relit des nombres et du texte.
 * `features/` tient les scénarios en anglais et en français.
 

@@ -147,6 +147,10 @@ case_fails trigger-acted-without-re-read 'trigger .* was acted on without a re-r
   'd = rj(CR + D); d["exchanges"] = [e for e in d["exchanges"] if e["kind"] != "re-read"]; wj(CR + D, d)'
 case_fails on-search-sets-state 'is a callback-received and changed a state: a callback is a hint until the re-read \(INT-012\)' \
   'd = rj(BF + D); ex(d, 1)["stateChanged"] = True; wj(BF + D, d)'
+case_fails re-read-before-callback 'has a re-read dated before or at the callback: the read follows the hint \(INT-012\)' \
+  'd = rj(NG + D); ex(d, 2)["at"] = "2026-12-10T15:02:40Z"; wj(NG + D, d)'
+case_fails trigger-receiver-unverified 'receives triggers with no verification of the forward \(INT-072\)' \
+  'd = rj(CR + D); d["adapters"][1]["callbackVerification"] = "none"; wj(CR + D, d)'
 
 # Review focus 2: the product as the record.
 case_fails adapter-without-system-of-record 'says not which FPSOT record it serves \(INT-010\)' \
@@ -159,23 +163,43 @@ case_fails submission-confirmed-past-window 'was confirmed after the window of P
   'd = rj(GC + D); d["submissionReads"][0]["confirmedAt"] = "2027-01-20T13:05:30Z"; wj(GC + D, d)'
 case_fails contribution-without-platform-ids 'platformIds must be a list with at least one item' \
   'd = rj(DC + D); d["contributionReads"][0]["platformIds"] = []; wj(DC + D, d)'
+case_fails results-not-copied 'copies no count or result onto the FPSOT record \(INT-103, INT-010\)' \
+  'd = rj(DC + D); c = d["contributionReads"][0]; [c.pop(k) for k in ("proposalCount", "commentCount", "supportCount")]; wj(DC + D, d)'
+case_fails confirm-before-read 'was confirmed before it was read and sealed \(INT-043\)' \
+  'd = rj(GC + D); d["submissionReads"][0]["confirmedAt"] = "2026-12-09T13:00:00Z"; wj(GC + D, d)'
+case_fails first-read-after-30-days 'was first read after the read window of P30D \(INT-043\)' \
+  'd = rj(GC + D); s = d["submissionReads"][0]; s["readAt"] = "2027-01-05T13:05:00Z"; s["confirmedAt"] = "2027-01-05T13:06:00Z"; wj(GC + D, d)'
+case_fails received-instant-not-the-product 'takes a received instant other than the instant of the product \(INT-042, INT-054, INT-062, APP-041\)' \
+  'd = rj(GC + D); d["submissionReads"][0]["receivedAt"] = "2026-12-09T13:05:00Z"; wj(GC + D, d)'
 
 # Review focus 3: personal data leaving or entering.
-case_fails personalisation-with-url 'carries a URL to tracking.example.net in personalisation link: only a full link on a domain of the body \(INT-023, APP-086\)' \
-  'd = rj(NG + D); ex(d, 0)["personalisation"][2]["value"] = "https://tracking.example.net/r/abc"; wj(NG + D, d)'
-case_fails personalisation-with-file 'carries a file in personalisation attachment \(INT-023, APP-085\)' \
-  'd = rj(NG + D); ex(d, 0)["personalisation"].append({"key": "attachment", "value": "{\"file\": \"UEsDBBQ=\", \"filename\": \"decision.pdf\"}"}); wj(NG + D, d)'
-case_fails personalisation-with-answer 'carries an answer in personalisation answer-income \(INT-023, APP-085\)' \
-  'd = rj(NG + D); ex(d, 0)["personalisation"].append({"key": "answer-income", "value": "42000"}); wj(NG + D, d)'
-case_fails natural-person-in-distribution 'names Prénom Exemple, a natural person, in a distribution \(INT-094, PRM-101\)' \
+case_fails personalisation-with-url 'carries a URL to tracking.example.net in personalization link: only a full link on a domain of the body \(INT-023, APP-086\)' \
+  'd = rj(NG + D); ex(d, 0)["personalisation"][2]["linkDomain"] = "tracking.example.net"; wj(NG + D, d)'
+case_fails personalisation-value-stored 'stores the value of personalization reference: an exchange keeps keys, kinds and digests only \(INT-023\)' \
+  'd = rj(NG + D); ex(d, 0)["personalisation"][0]["value"] = "7K2M-9QPX-4"; wj(NG + D, d)'
+case_fails personalisation-with-file 'carries an answer or a file in personalization attachment \(INT-023, APP-085\)' \
+  'd = rj(NG + D); ex(d, 0)["personalisation"].append({"key": "attachment", "kind": "label"}); wj(NG + D, d)'
+case_fails personalisation-with-answer 'carries an answer or a file in personalization answer-income \(INT-023, APP-085\)' \
+  'd = rj(NG + D); ex(d, 0)["personalisation"].append({"key": "answer-income", "kind": "label"}); wj(NG + D, d)'
+case_fails natural-person-in-distribution 'names Prénom Exemple, a natural person, in a distribution \(INT-094, PRM-102\)' \
   'p = OD + "permits-export.ttl"; wt(p, rt(p).replace("Open data desk of the Example City", "Prénom Exemple"))'
-case_fails natural-person-in-pushed-dataset 'names Jane Example, a natural person, in a pushed dataset \(INT-094, PRM-101\)' \
+case_fails contact-point-is-a-person 'the contact point .Luc Tremblay. is not a declared role name of the body: a contact point is a role or a desk, never a person \(INT-094, PRM-102\)' \
+  'p = OD + "permits-export.ttl"; wt(p, rt(p).replace("Open data desk of the Example City", "Luc Tremblay"))'
+case_fails notes-hold-a-contact-line 'the field notes holds a contact line: a contact is a role name in its own field, never free text \(INT-094\)' \
+  'p = OD + "ckan-donnees-quebec.json"; d = rj(p); d["notes"] = d["notes"] + " Contact: Luc Tremblay."; wj(p, d)'
+case_fails author-field-is-a-person 'the field author holds .Luc Tremblay., which is not a declared role name of the body: an author, maintainer or contact is a role, never a person \(INT-094, PRM-102\)' \
+  'p = OD + "ckan-donnees-quebec.json"; d = rj(p); d["author"] = "Luc Tremblay"; wj(p, d)'
+case_fails natural-person-in-pushed-dataset 'names Jane Example, a natural person, in a pushed dataset \(INT-094, PRM-102\)' \
   'p = OD + "ckan-donnees-quebec.json"; d = rj(p); d["notes"] = d["notes"] + " Contact: Jane Example."; wj(p, d)'
-case_fails author-identity-read-back 'read back author.name: no author identity leaves the platform \(INT-102\)' \
+case_fails author-identity-read-back 'read back author.name, which is not a declared readable field: no author identity leaves the platform \(INT-102\)' \
   'd = rj(DC + D); d["contributionReads"][0]["fieldsRead"].append("author.name"); wj(DC + D, d)'
-case_fails author-identity-in-exchange 'read back author.nickname: no author identity leaves the platform \(INT-102\)' \
+case_fails author-undeclared-field 'read back creator.publicName, which is not a declared readable field: no author identity leaves the platform \(INT-102\)' \
+  'd = rj(DC + D); d["contributionReads"][0]["fieldsRead"].append("creator.publicName"); wj(DC + D, d)'
+case_fails author-identity-in-exchange 'read back author.nickname, which is not a declared readable field: no author identity leaves the platform \(INT-102\)' \
   'd = rj(DC + D); ex(d, 1)["forwardedKeys"].append("author.nickname"); wj(DC + D, d)'
-case_fails trigger-payload-stored-whole 'trigger .* forwarded declaration: only ids and codes travel \(INT-074\)' \
+case_fails trigger-forwards-undeclared-key 'trigger .* forwarded mother.nationalId, which is not a declared forwardable key: only the ids of INT-072 travel \(INT-072, INT-074\)' \
+  'd = rj(CR + D); ex(d, 2)["forwardedKeys"].append("mother.nationalId"); wj(CR + D, d)'
+case_fails trigger-payload-stored-whole 'trigger .* forwarded declaration, which is not a declared forwardable key: only the ids of INT-072 travel \(INT-072, INT-074\)' \
   'd = rj(CR + D); ex(d, 2)["forwardedKeys"].append("declaration"); wj(CR + D, d)'
 case_fails event-actor-is-a-name 'data.actor.actorId does not match the pattern of the schema \(INT-004, API-103\)' \
   'p = NG + "events/message-sent.json"; e = rj(p); e["data"]["actor"]["actorId"] = "Prénom Exemple"; wj(p, e)'
@@ -209,6 +233,16 @@ case_fails mapped-value-without-product-status 'carries a mapped value with no p
   'd = rj(NG + D); del ex(d, 2)["productStatus"]; wj(NG + D, d)'
 case_fails fee-status-replaced-by-succ 'maps succ onto succ, which is not a value of PaymentStatus: a product word never replaces an FPSOT value \(INT-016\)' \
   'p = "adapters/benefits-status-mapping.yaml"; y = ry(p); y["statusMappings"][0]["rows"][2]["fpsotValue"] = "succ"; wy(p, y)'
+case_fails request-succ-finishes-payment 'maps the acknowledgment word succ onto the finished FEE status success: an acknowledgment is not a payment outcome \(INT-083, FEE-042\)' \
+  'p = "adapters/benefits-status-mapping.yaml"; y = ry(p); y["statusMappings"][0]["rows"][2]["fpsotValue"] = "success"; wy(p, y)'
+case_fails search-sets-payment-status 'sets a payment status from /registry/txn/status: only a disbursement transaction status read maps onto FEE \(INT-083\)' \
+  'd = rj(BF + D); d["adapters"][0]["statusMappingRef"] = "dci-disbursement-status"; ex(d, 2)["mappedValue"] = "submitted"; wj(BF + D, d)'
+case_fails disburse-ack-sets-payment-status 'is a callback-received and carries a mapped value: the status is set from the re-read only \(INT-012, INT-016\)' \
+  'd = rj(BF + D); ex(d, 4)["mappedValue"] = "submitted"; wj(BF + D, d)'
+case_fails letter-status-off-table 'holds the product status .returned., which the mapping does not know \(INT-016\)' \
+  'd = rj(NG + D); d["notificationStatusReads"][0]["productStatus"] = "returned"; wj(NG + D, d)'
+case_fails revision-state-off-table 'holds the version status .revision., which the mapping does not know \(INT-016\)' \
+  'd = rj(DN + D); d["formReads"][0]["productVersionStatus"] = "revision"; wj(DN + D, d)'
 case_fails dossier-state-replaced 'maps en_instruction onto en_instruction, which is not a value of FileState: a product word never replaces an FPSOT value \(INT-016\)' \
   'p = "adapters/demarche-numerique-status-mapping.yaml"; y = ry(p); y["statusMappings"][0]["rows"][1]["fpsotValue"] = "en_instruction"; wy(p, y)'
 case_fails submission-state-off-table 'maps en_instruction onto decided, while the table gives in-review \(INT-052\)' \
@@ -217,8 +251,20 @@ case_fails submission-state-off-table 'maps en_instruction onto decided, while t
 # Review focus 6: a lossy transform not declared.
 case_fails lossy-without-unsupported-list 'transforms with loss and declares no unsupported list \(INT-061\)' \
   'd = rj(OK + D); del d["adapters"][0]["unsupportedFeatures"]; wj(OK + D, d)'
-case_fails dropped-elements-unnamed 'dropped 3 elements and names none of them \(INT-045, INT-051, INT-061\)' \
+case_fails dropped-elements-unnamed 'dropped 2 elements and names 0 of them: each dropped field is named \(INT-045, INT-051, INT-061\)' \
   'd = rj(OK + D); del d["formReads"][0]["unsupportedElements"]; wj(OK + D, d)'
+case_fails dropped-elements-half-named 'dropped 2 elements and names 1 of them: each dropped field is named \(INT-045, INT-051, INT-061\)' \
+  'd = rj(OK + D); d["formReads"][0]["unsupportedElements"] = ["relevant: photo"]; wj(OK + D, d)'
+case_fails mapped-count-off-schema 'says 5 mapped elements while the schema holds 3 properties \(INT-040, INT-051, INT-060\)' \
+  'd = rj(OK + D); d["formReads"][0]["mappedCount"] = 5; d["formReads"][0]["elementCount"] = 7; wj(OK + D, d)'
+case_fails required-flag-dropped 'dropped or added a required flag: the schema requires \[\] while the product requires \[.e1., .e2.\] \(INT-040, INT-051, INT-060, APP-023\)' \
+  'd = rj(GC + D); d["formDefinitions"][0]["schema"]["required"] = []; wj(GC + D, d)'
+case_fails required-flags-not-kept 'keeps no required flags of the product \(INT-040, INT-051, INT-060\)' \
+  'd = rj(GC + D); del d["formReads"][0]["productRequired"]; wj(GC + D, d)'
+case_fails answer-map-not-one-to-one 'maps two product ids onto one question id, or one product id twice: the derivation is not one to one \(INT-040, INT-051, INT-060\)' \
+  'd = rj(OK + D); d["submissionReads"][0]["answerMap"][1]["questionId"] = "permitNumber"; wj(OK + D, d)'
+case_fails answer-map-missing 'pairs no question id with its product id \(INT-040, INT-051, INT-060\)' \
+  'd = rj(DN + D); del d["submissionReads"][0]["answerMap"]; wj(DN + D, d)'
 case_fails draft-07-default-on-2020-12 'renders a 2020-12 schema with Ajv, the draft-07 default \(INT-030\)' \
   'd = rj(JF + D); d["rendererConfigurations"][0]["ajvClass"] = "Ajv"; wj(JF + D, d)'
 case_fails renderer-strict-true 'does not set strict false with ajv-formats \(INT-030\)' \
@@ -240,11 +286,21 @@ case_fails unasserted-license-verified 'says that an unasserted license was veri
 case_fails notifier-holds-accept 'is a notifier and holds record.action.accept or record.action.reject: one client per direction \(INT-073\)' \
   'd = rj(CR + D); d["adapters"][0]["scopes"].append("record.action.accept[event=birth]"); wj(CR + D, d)'
 case_fails one-credential-two-directions 'shares the credential secret-store://opencrvs/notifier-client with another direction or target: one credential per direction and per target \(INT-014\)' \
-  'd = rj(CR + D); d["adapters"][1]["credentialRef"] = d["adapters"][0]["credentialRef"]; wj(CR + D, d)'
+  'd = rj(CR + D); d["adapters"][2]["credentialRef"] = d["adapters"][0]["credentialRef"]; wj(CR + D, d)'
 case_fails decidim-admin-credential-for-reads 'reads with API credentials that carry administrative permissions: one credential for two jobs \(INT-100\)' \
   'd = rj(DC + D); d["adapters"][1]["credentialKind"] = "api-credentials"; wj(DC + D, d)'
 case_fails signature-profile-missing 'declares no signature profile or no JWKS address \(INT-081\)' \
-  'd = rj(BF + D); del d["adapters"][0]["signatureProfile"]; wj(BF + D, d)'
+  'd = rj(BF + D); del d["adapters"][1]["signatureProfile"]; wj(BF + D, d)'
+case_fails confirm-client-holds-read 'holds a confirming scope beside another scope: the confirming client holds nothing else \(INT-072, INT-073\)' \
+  'd = rj(CR + D); d["adapters"][3]["scopes"].append("record.read[event=birth]"); wj(CR + D, d)'
+case_fails confirm-client-notifies 'holds a confirming scope beside another scope: the confirming client holds nothing else \(INT-072, INT-073\)' \
+  'd = rj(CR + D); d["adapters"][3]["scopes"].append("record.notify[event=birth]"); wj(CR + D, d)'
+case_fails push-with-sysadmin-token 'is pushed with a sysadmin token: the token of a dedicated editor user of the organization, never a sysadmin \(INT-095\)' \
+  'd = rj(OD + D); d["datasetPublications"][1]["portalUserRole"] = "sysadmin"; wj(OD + D, d)'
+case_fails app-user-key-for-read 'reads forms with an app user key, which reaches the form list and the submission endpoint only \(INT-060\)' \
+  'd = rj(OK + D); d["adapters"][0]["credentialKind"] = "app-user-key"; wj(OK + D, d)'
+case_fails credential-ref-missing 'names no credential reference \(INT-014\)' \
+  'd = rj(NG + D); del d["adapters"][0]["credentialRef"]; wj(NG + D, d)'
 
 # Open data: push and description.
 case_fails package-update 'calls package_update, which drops the fields it does not send \(INT-095\)' \

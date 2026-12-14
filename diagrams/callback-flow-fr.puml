@@ -1,13 +1,13 @@
 @startuml callback-flow-fr
 ' SPDX-License-Identifier: Community-Spec-1.0
-' Un rappel est un indice : vérifier, relire l’objet, puis consigner (spec/fr/adapter-conventions.adoc, INT-012).
-title Un rappel est un indice : vérifier, relire, consigner
+' Un appel de retour est un indice : vérifier, relire l’objet, puis consigner (spec/fr/adapter-conventions.adoc, INT-012).
+title Un appel de retour est un indice : vérifier, relire, consigner
 skinparam monochrome true
 participant "Produit externe" as P
 participant "Adaptateur" as A
 participant "Service FPSOT\n(système de référence)" as S
-P -> A : rappel (accusé, webhook, déclencheur)
-A -> A : vérifier ce que le produit offre :\nsignature sur le corps brut, ou\ncomparaison du jeton en temps constant + liste d’adresses
+P -> A : appel de retour (accusé, webhook, déclencheur)
+A -> A : vérifier ce que le produit offre :\nsignature sur le corps ou le message, ou\ncomparaison du jeton en temps constant + liste d’adresses
 alt vérification échouée ou fenêtre dépassée
   A -> S : consigner callback.rejected\n(rien ne change)
 else vérifié

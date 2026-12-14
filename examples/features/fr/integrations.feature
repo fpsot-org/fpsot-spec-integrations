@@ -19,10 +19,10 @@ Fonctionnalité: Relier un service FPSOT à un produit externe sans laisser le p
     Alors l’épingle nomme l’étiquette "v3.9.0", le commit "8a80d0599f3351655a1fd52efad649e09f5e8b82" et la date de lecture "2026-12-12"
 
   @INT-012
-  Scénario: Un rappel est un indice jusqu’à la relecture de l’objet
-    Soit le rappel "019b1000-0000-7000-8000-000000000104" du message "test-notif-9f2a7c1e" vérifié par son jeton porteur
+  Scénario: Un appel de retour est un indice jusqu’à la relecture de l’objet
+    Soit l’appel de retour "019b1000-0000-7000-8000-000000000104" du message "test-notif-9f2a7c1e" vérifié par son jeton porteur
     Quand l’adaptateur relit le message à "2026-12-10T15:02:42Z"
-    Alors le rappel n’a changé aucun état et la relecture fixe l’état du produit "delivered"
+    Alors l’appel de retour n’a changé aucun état et la relecture fixe l’état du produit "delivered"
 
   @INT-013
   Scénario: L’adaptateur est responsable de l’idempotence
@@ -85,10 +85,10 @@ Fonctionnalité: Relier un service FPSOT à un produit externe sans laisser le p
     Alors la confirmation tombe dans "P45D" et l’empreinte des réponses scellées emploie "SHA-256"
 
   @INT-053
-  Scénario: Un rappel de Démarche Numérique est vérifié sur son corps brut et suivi d’une relecture du dossier
-    Soit le rappel "019b1000-0000-7000-8000-000000000402" du dossier "dossier-88213" signé sur son corps brut "3" secondes après son horodatage
+  Scénario: Un appel de retour de Démarche Numérique est vérifié sur son corps brut et suivi d’une relecture du dossier
+    Soit l’appel de retour "019b1000-0000-7000-8000-000000000402" du dossier "dossier-88213" signé sur son corps brut "3" secondes après son horodatage
     Quand l’adaptateur relit le dossier à "2026-12-08T10:15:04Z"
-    Alors l’état "en_instruction" devient "in-review" et un rappel vieux de "940" secondes est rejeté
+    Alors l’état "en_instruction" devient "in-review" et un appel de retour vieux de "940" secondes est rejeté
 
   @INT-061
   Scénario: Une transformation ODK déclare ce qui ne passe pas

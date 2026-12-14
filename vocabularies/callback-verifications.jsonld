@@ -27,7 +27,7 @@
         },
         {
           "@language": "fr",
-          "@value": "Comment un adaptateur vérifie un rappel avant de relire l’objet chez le produit (INT-012). Liste fermée."
+          "@value": "Comment un adaptateur vérifie un appel de retour avant de relire l’objet chez le produit (INT-012). Liste fermée."
         }
       ],
       "skos:hasTopConcept": [
@@ -41,6 +41,9 @@
           "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list"
         },
         {
+          "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/mutual-tls"
+        },
+        {
           "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/none"
         }
       ],
@@ -51,7 +54,7 @@
         },
         {
           "@language": "fr",
-          "@value": "Vérifications des rappels"
+          "@value": "Vérifications des appels de retour"
         }
       ],
       "skos:scopeNote": [
@@ -102,11 +105,11 @@
       "skos:definition": [
         {
           "@language": "en",
-          "@value": "A signature over the raw body of the callback, checked in constant time before any parsing."
+          "@value": "A signature over the body or the message of the callback, checked as the declared profile defines it, in constant time."
         },
         {
           "@language": "fr",
-          "@value": "Signature sur le corps brut du rappel, vérifiée en temps constant avant toute analyse."
+          "@value": "Signature sur le corps ou le message de l’appel de retour, vérifiée comme le définit le profil déclaré, en temps constant."
         }
       ],
       "skos:inScheme": {
@@ -137,7 +140,7 @@
         },
         {
           "@language": "fr",
-          "@value": "L’adresse source du rappel figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."
+          "@value": "L’adresse source de l’appel de retour figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."
         }
       ],
       "skos:inScheme": {
@@ -159,6 +162,37 @@
       }
     },
     {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/mutual-tls",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The sender presents a client certificate that the adapter verifies, as between a country configuration and the FPSOT service."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’émetteur présente un certificat client que l’adaptateur vérifie, comme entre une configuration nationale et le service FPSOT."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      },
+      "skos:notation": "mutual-tls",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Mutual TLS"
+        },
+        {
+          "@language": "fr",
+          "@value": "TLS mutuel"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      }
+    },
+    {
       "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/none",
       "@type": "skos:Concept",
       "skos:definition": [
@@ -168,7 +202,7 @@
         },
         {
           "@language": "fr",
-          "@value": "Le produit n’offre aucun rappel, ou l’adaptateur ignore les rappels et interroge le produit."
+          "@value": "Le produit n’offre aucun appel de retour, ou l’adaptateur ignore les appels de retour et interroge le produit."
         }
       ],
       "skos:inScheme": {

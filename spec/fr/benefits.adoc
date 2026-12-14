@@ -14,7 +14,8 @@ Cette page fixe l’interface comme contrat d’adaptateur et les produits comme
 La section 1 épingle les fichiers d’interface par commit.
 La section 2 épingle chaque produit.
 La section 3 met les vocabulaires de GovStack en correspondance avec les spécifications de la {abbr-fpsot-first}, par des tables seulement.
-Un état de versement se met en correspondance avec la spécification sur les frais et ne la remplace jamais.
+Un état de versement se met en correspondance avec les frais à partir de la seule lecture de transaction.
+Il ne la remplace jamais.
 
 == Version épinglée
 
@@ -46,7 +47,10 @@ L’épingle d’OpenG2P est une note de bas de page, non un contrat : l’adapt
 Cette interface couvre les recherches, les abonnements et les avis.
 Il DOIT employer `/registry/search` avec `/registry/on-search`, `/registry/subscribe` avec `/registry/notify`, ou `/registry/sync/search`.
 Quand il verse ou résout une adresse, il DOIT suivre les fichiers de versement et de correspondance de G2P Connect.
+
 Il DOIT déclarer le fichier et le commit qu’il suit, puisque les deux familles diffèrent par ce qu’elles couvrent.
+Un adaptateur qui interroge des registres et un adaptateur qui verse DOIVENT être deux déclarations, chacune avec son épingle.
+Ils DEVRAIENT signer avec des clés distinctes.
 
 Le fichier de registre de G2P Connect intègre les objets de données de DCI.
 Les ensembles de chemins sont identiques.
@@ -67,29 +71,37 @@ OpenG2P signe un JWS détaché par sa gestion des partenaires.
 Un profil déclaré permet à deux parties de s’entendre avant le premier message.
 
 [[INT-082]]
-*INT-082.* Un adaptateur DOIT traiter chaque message `on-search`, `on-subscribe`, `on-status` et `notify` comme un indice, selon INT-012.
-Il DOIT vérifier la signature sur le corps brut.
-Il DOIT ensuite lire la transaction par `/registry/txn/status` ou l’enregistrement lui-même avant de consigner quoi que ce soit.
-L’état de requête `rcvd`, `pdng`, `succ` ou `rjct` DOIT rester stocké à côté de ce que la lecture a donné.
+*INT-082.* Un adaptateur DOIT traiter chaque message `on-search`, `on-subscribe`, `on-status`, `on-disburse` et `notify` comme un indice, selon INT-012.
+Il DOIT vérifier la signature comme son profil déclaré la définit.
+Une enveloppe Ed25519 ou RSA signe l’en-tête et le message, et un JWS détaché signe la charge utile.
+Il DOIT ensuite lire la transaction par `/registry/txn/status` ou `/disburse/txn/status`, ou l’enregistrement lui-même, avant de consigner quoi que ce soit.
+L’accusé `rcvd`, `pdng`, `succ` ou `rjct` d’un message DOIT rester stocké à côté de ce que la lecture a donné.
+Il NE DOIT rien faire bouger par lui-même.
 
 [[INT-083]]
-*INT-083.* Un état de versement DOIT se mettre en correspondance avec le `PaymentStatus` de FEE-043 par la table de `adapters/benefits-status-mapping.yaml`.
+*INT-083.* Un état d’accusé d’une requête NE DOIT PAS faire bouger un état FEE par lui-même.
+Seul l’état d’un versement PEUT se mettre en correspondance avec le `PaymentStatus` de FEE-042.
+Cet état est celui que la lecture de transaction de `/disburse/txn/status` ou de `/disburse/sync/txn/status` retourne.
+Cette correspondance DOIT suivre la table de `adapters/benefits-status-mapping.yaml`.
+
 L’adaptateur NE DOIT PAS remplacer un état FEE par `succ` ou par tout autre mot du produit, selon INT-016.
-Il NE DOIT PAS traiter `succ` comme preuve que les fonds ont atteint un compte.
-FEE-044 le dit d’une tentative côté bénéficiaire.
+Il NE DOIT PAS mettre `succ` en correspondance avec un état final de FEE-042.
+Il DOIT relire la transaction jusqu’à ce qu’une version mineure de FEE définisse l’issue côté payeur.
+Une recherche de registre NE DOIT PAS fixer un état de paiement.
 
 [cols="1,1,2",options="header"]
 |===
-|État de requête |Valeur FEE-043 |Note
-|`rcvd` |`created` |Reçu.
-|`pdng` |`submitted` |En cours; relire l’état de la transaction.
-|`succ` |`success` |Succès au système verseur.
-|`rjct` |`failed` |
+|État de transaction |Valeur FEE-042 |Note
+|`rcvd` |`submitted` |Le système verseur a reçu l’instruction. Relire.
+|`pdng` |`submitted` |En cours. Relire.
+|`succ` |`submitted` |Succès au système verseur. Si cela signifie que les fonds ont bougé n’est pas énoncé dans le fichier épinglé [à vérifier], de sorte que la tentative reste non finie et que l’adaptateur relit. Jamais `success`.
+|`rjct` |`failed` |L’instruction a été rejetée avec un code de motif tel que `rjct.payee_fa.invalid`; aucun argent n’a bougé. Une instruction corrigée est une nouvelle tentative.
 |===
 
-La spécification sur les frais couvre les tentatives côté bénéficiaire.
+La table est provisoire, pour la version mineure de FEE de la lacune connue 2.
+Les mêmes quatre mots accusent chaque requête et donnent l’état de chaque versement dans la lecture de transaction.
+La spécification sur les frais couvre les tentatives côté bénéficiaire, et FEE-043 interdit à un état final de bouger.
 Un versement se place côté payeur, et G2P Bridge est un orchestrateur de lots avec sa propre réconciliation.
-Les lacunes connues énumèrent la demande à la spécification sur les frais.
 
 === Profils de produit
 
@@ -99,7 +111,7 @@ Il DOIT appeler l’{abbr-api-first} {abbr-rest-first} v2 à `/api/v2/spp` avec 
 Il DOIT s’authentifier par des justificatifs client OAuth 2.0 et des portées `resource:action`.
 Ce sont les plus petites dont la direction a besoin.
 Il DOIT employer les identifiants externes seulement, puisque le produit n’expose aucun identifiant de base de données.
-Il DOIT interroger ou s’abonner par l’interface DCI pour l’état, puisque le produit n’offre aucun rappel.
+Il DOIT interroger ou s’abonner par l’interface DCI pour l’état, puisque le produit n’offre aucun appel de retour (webhook).
 
 Quand le service de la {abbr-fpsot} est lui-même un registre, il DEVRAIT servir l’interface DCI.
 OpenSPP agit alors comme client.
@@ -122,12 +134,13 @@ Une page qui nommerait l’un d’eux comme contrat serait fausse en moins d’u
 [[INT-086]]
 *INT-086.* Un adaptateur pour openIMIS DOIT suivre la version de l’épingle avec ses modules `api_fhir_r4` 1.11.2 et `social_protection` 1.6.3.
 Il DOIT employer l’interface FHIR R4 pour les entités d’assurance et GraphQL pour les entités de protection sociale.
-Il DOIT recevoir les poussées par une `Subscription` FHIR ou un abonnement GraphQL, puis relire l’entité selon INT-012.
+Il PEUT recevoir les poussées par une `Subscription` FHIR ou un abonnement GraphQL, ou interroger.
+Il DOIT relire l’entité selon INT-012 avant de consigner quoi que ce soit.
 Il DOIT traiter le guide d’implémentation de 2022 comme informatif seulement.
 
 Le produit est le système de référence de son inscription.
 Le service de la {abbr-fpsot} DOIT garder des copies scellées de ce qu’il a envoyé et reçu, selon LOG-010.
-La clause réseau d’AGPL-3.0 concerne un organisme qui intègre le code, selon INT-019.
+La licence a une clause d’usage en réseau, et la question 7 pour les conseillers juridiques demande qui elle atteint.
 
 Le guide d’implémentation date de 2022, et le module FHIR a avancé de onze versions mineures depuis.
 Les entités de protection sociale n’ont aucun profil FHIR dans ce guide.
@@ -145,7 +158,7 @@ Cette page met leurs noms en correspondance et ne revendique aucune conformité 
 |Bénéficiaire |Bénéficiaire avec un identifiant fonctionnel |Bénéficiaire dans `/identityAccountMapper/beneficiary`
 |Adresse financière |`cdpi_FinancialAddress` du mapper |Adresse financière
 |Lecture d’état |`/disburse/txn/status` |`POST /api/v1/batch`
-|Rappel |`/on-disburse` |`POST /callback`
+|Appel de retour |`/on-disburse` |`POST /callback`
 |===
 
 [cols="1,1",options="header"]
@@ -163,7 +176,7 @@ Cette page met leurs noms en correspondance et ne revendique aucune conformité 
 |Terme REG |GovStack Digital Registries 3.0-alpha
 |Registre |Registre avec une version de schéma dans le chemin
 |Déclaration |`create` de `/data/{registry}/{version}`
-|Correction comme nouvelle déclaration |`updateOrCreate`, que REG-021 n’admet pas comme mise à jour sur place
+|Correction comme nouvelle déclaration |`updateOrCreate`, un upsert que REG-022 et REG-027 n’admettent pas
 |Catégorie de visibilité de REG-070 |Usage des données personnelles des API du demandeur
 |===
 
@@ -172,11 +185,11 @@ Cette page met leurs noms en correspondance et ne revendique aucune conformité 
 [cols="2,1,3",options="header"]
 |===
 |Enregistrement ou acte |Règle |Ce que fait l’adaptateur
-|État de versement |FEE-043, FEE-044 |Mis en correspondance avec l’état de paiement, état du produit à côté, jamais preuve de fonds.
+|État de versement |FEE-042, FEE-043, FEE-044 |Mis en correspondance avec l’état de paiement à partir de la seule lecture de transaction, état du produit à côté, jamais un état final tiré d’un accusé, jamais preuve de fonds.
 |Adaptateur côté bénéficiaire |FEE-070, FEE-071 |Le modèle qu’INT-082 généralise aux enveloppes signées.
 |Recherche de registre |REG-080 à REG-083 |Une recherche que le registre déclare; une recherche sur des personnes par `POST`.
 |Copies scellées |LOG-010 |Ce que le service a envoyé et reçu.
-|Clés |SEC-020 à SEC-024 |Clés de signature dans un coffre de secrets, clés publiques publiées.
+|Clés |SEC-020, SEC-022, SEC-023 |Clés de signature dans un coffre de secrets, une par adaptateur, clés publiques publiées.
 |Justificatifs |INT-014 |Un client ou une clé par direction.
 |===
 
@@ -185,7 +198,9 @@ Cette page met leurs noms en correspondance et ne revendique aucune conformité 
 Un test peut exécuter la suite de conformité DCI d’un registre contre le service de la {abbr-fpsot} agissant comme serveur.
 Il peut envoyer un `on-search` avec une mauvaise signature et attendre un rejet.
 Il peut envoyer un `on-disburse` valide avec `succ` et attendre aucun changement d’état FEE avant la lecture de la transaction.
-L’exemple `examples/benefits-dci/` montre un profil de signature déclaré, un rappel vérifié, la lecture et la correspondance.
+Même alors, il n’attend aucun état final.
+L’exemple `examples/benefits-dci/` montre un lecteur de registre et un verseur, chacun avec son épingle et sa clé.
+Il montre un appel de retour vérifié, la lecture de transaction et la correspondance.
 
 == Note juridictionnelle
 
@@ -195,7 +210,9 @@ Le National Routing System de la page sur l’état civil est l’analogue local
 == Lacunes connues
 
 * La spécification sur les frais couvre les adaptateurs côté bénéficiaire.
-Un versement côté payeur est une demande pour une version mineure de FEE.
+Un versement côté payeur est une demande pour une version mineure de FEE, et la table de correspondance l’attend.
+Jusque-là, `succ` reste non fini.
+* Le fichier G2P Connect épinglé ne dit pas si `succ` signifie que les fonds ont bougé [à vérifier].
 * Les fichiers YAML DCI, le dépôt et la documentation nomment trois licences différentes.
 * Les dates de publication des documents de registre DCI ne sont pas énoncées au-delà de la version GitHub du 2023-11-22.
 * Personne n’a lu le schéma GraphQL des entités de protection sociale d’openIMIS.

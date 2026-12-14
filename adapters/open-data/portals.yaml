@@ -12,7 +12,7 @@ portalProfiles:
     ckanVersionReadAt: "2026-12-12"
     schemaSource: https://raw.githubusercontent.com/open-data/ckanext-canada/63daba74b570ffc22b42c253009b68677e5a571a/ckanext/canada/schemas/presets.yaml
     writesAllowed: false
-    writeNote: The public portal accepts GET only; writes happen in the registry of the portal, which the research did not read.
+    writeNote: The public portal accepts GET only; writes happen in the registry of the portal, which the research did not read. In this release the profile is a mapping only and cannot be claimed for ckan-push.
     languageHandling: fluent-en-fr
     requiredFields:
       - {name: title_translated, kind: fluent-text, fpsotSource: "the title of the export in en and fr"}

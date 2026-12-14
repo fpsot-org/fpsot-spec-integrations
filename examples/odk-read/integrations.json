@@ -145,11 +145,15 @@
       "formVersion": "2026.11.20",
       "mappedStatus": "active",
       "readAt": "2026-12-01T12:00:00Z",
-      "elementCount": 9,
-      "mappedCount": 6,
+      "elementCount": 5,
+      "mappedCount": 3,
       "unsupportedElements": [
         "calculate: stage_label",
         "relevant: photo"
+      ],
+      "productRequired": [
+        "permitNumber",
+        "stage"
       ]
     }
   ],
@@ -191,7 +195,22 @@
         "algorithm": "SHA-256",
         "value": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
       },
-      "fileRef": "019b1000-0000-7000-8000-000000000504"
+      "fileRef": "019b1000-0000-7000-8000-000000000504",
+      "receivedAt": "2026-12-11T15:12:00Z",
+      "answerMap": [
+        {
+          "questionId": "permitNumber",
+          "productId": "permit_number"
+        },
+        {
+          "questionId": "stage",
+          "productId": "stage"
+        },
+        {
+          "questionId": "photo",
+          "productId": "photo"
+        }
+      ]
     }
   ]
 }

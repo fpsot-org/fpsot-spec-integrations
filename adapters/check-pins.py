@@ -11,8 +11,8 @@ Python standard library and PyYAML, and reports every failure with the rule it b
   networkCopyleft and apiVersion.
 - No pin says latest, main, master or HEAD in its tag or its API version.
 - A pin whose tag is none says so in its note.
-- The English and the French page of the target quote the tag and the commit of each pin, so the
-  page text and the pin file agree.
+- The English and the French page of the target quote the tag, the commit and the date read of each
+  pin, so the page text and the pin file agree.
 - Every pin of a target names that target, and every target page has a pin file.
 """
 import glob
@@ -93,6 +93,8 @@ def main(root):
                     fail(w, f"the {lang} page does not quote the commit {pin['commit']}", "INT-011")
                 if pin.get("tag") != "none" and str(pin["tag"]) not in text:
                     fail(w, f"the {lang} page does not quote the tag {pin['tag']}", "INT-011")
+                if str(pin.get("dateRead", "")) not in text:
+                    fail(w, f"the {lang} page does not quote the date read {pin.get('dateRead')}", "INT-011")
     for path in sorted(glob.glob(os.path.join(root, "adapters", "*.yaml"))):
         name = os.path.basename(path)[:-5]
         if name not in TARGETS and not name.endswith("-status-mapping"):

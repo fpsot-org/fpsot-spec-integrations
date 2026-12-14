@@ -34,8 +34,9 @@ It passes the instance through the `ajv` prop.
 It MUST set `strict: false` and add `ajv-formats` on that instance.
 It MUST NOT render a 2020-12 schema with the default validator.
 
-The default validator reads `$schema: https://json-schema.org/draft/2020-12/schema` as a draft-07 document.
-Keywords such as `unevaluatedProperties` then fail or pass silently.
+The default validator does not know `$schema: https://json-schema.org/draft/2020-12/schema`.
+It then refuses the schema or ignores the keywords of the dialect, such as `unevaluatedProperties`.
+Nobody tested which of the two happens at the pinned release [unverified].
 
 [[INT-031]]
 *INT-031.* A user interface schema MAY accompany the form, under APP-022.
@@ -77,8 +78,9 @@ A front end tests its rendered pages itself.
 == Conformance remarks
 
 A test can render a schema with `unevaluatedProperties: false` and an extra answer.
-With the default validator the answer passes.
-With `Ajv2020` it fails.
+With `Ajv2020` the answer fails.
+With the default validator the form fails to load or the answer passes [unverified].
+Neither renders the form.
 A test can switch the locale and expect every label from the catalog.
 The example `examples/json-forms-render/` holds a renderer configuration and a catalog.
 

@@ -12,7 +12,7 @@ rows:
     status: stricter
     source: {title: "Terms of use, GC Notify; Terms of use, GC Forms", date: "2026-12-12", url: "https://notification.canada.ca/terms", archive: "https://web.archive.org/web/20261003005850/https://notification.canada.ca/terms"}
     last_checked: "2026-12-12"
-  - id: INT-019
+  - id: INT-003
     text: {en: "GC Notify states that its data is stored in Canada on infrastructure of a cloud provider, under a Protected B, medium integrity, medium availability profile with an authority to operate renewed in 2026; personal information is kept for at most ten days, and only statistics remain after seven. The hosting region and the residency of GC Forms were not stated on the pages read. To be verified.", fr: "GC Notify déclare que ses données sont stockées au Canada sur l’infrastructure d’un fournisseur infonuagique, sous un profil Protégé B, intégrité moyenne, disponibilité moyenne, avec une autorisation d’exploiter renouvelée en 2026; les renseignements personnels sont gardés au plus dix jours, et seules des statistiques demeurent après sept. La région d’hébergement et la résidence de GC Forms n’étaient pas indiquées sur les pages lues. À vérifier."}
     status: same
     source: {title: "Security, GC Notify; Features, GC Notify", date: "2026-12-12", url: "https://notification.canada.ca/security", archive: "https://web.archive.org/web/20261003005850/https://notification.canada.ca/security"}
@@ -22,7 +22,7 @@ rows:
     status: stricter
     source: {title: "Directive on Open Government, Treasury Board of Canada Secretariat (not read at the source; archived copy only)", date: "2026-12-02", url: "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108", archive: "https://web.archive.org/web/20261202083620/https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108"}
     last_checked: "2026-12-12"
-  - id: INT-095
+  - id: INT-096
     text: {en: "The Open Government Licence – Canada 2.0 grants a worldwide, royalty-free, perpetual, non-exclusive right to use the information for any lawful purpose, requires an attribution statement, and excludes personal information, third-party rights and official symbols; the portal codes it ca-ogl-lgo and lists the provincial licences and the Québec CC BY licence beside it.", fr: "La Licence du gouvernement ouvert – Canada 2.0 accorde un droit mondial, gratuit, perpétuel et non exclusif d’utiliser l’information à toute fin licite, exige une mention d’attribution, et exclut les renseignements personnels, les droits des tiers et les symboles officiels; le portail la code ca-ogl-lgo et liste à côté les licences provinciales et la licence CC BY du Québec."}
     status: same
     source: {title: "Open Government Licence – Canada", version: "2.0", date: "2026-12-12", url: "https://open.canada.ca/en/open-government-licence-canada", archive: "https://web.archive.org/web/20261211004404/https://open.canada.ca/en/open-government-licence-canada"}

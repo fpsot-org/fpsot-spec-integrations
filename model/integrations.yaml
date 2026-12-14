@@ -19,7 +19,7 @@ description: >-
   the UUID from the data types model. This model redefines none of them. The applications and fees
   models each define ProfileDefaults, ProfileSource, Verification, JurisdictionCode and MonthDay
   with the same meaning and a different text; this model never ranges a slot over one of those five
-  names and prefixes its own names with Integration or Adapter (INT-004). The model says nothing
+  names and defines no name that an import defines (INT-004). The model says nothing
   about storage (DMO-003). Each element cites its requirement IDs.
 version: 0.1.0
 license: Community-Spec-1.0
@@ -95,7 +95,7 @@ classes:
       direction: {range: AdapterDirection, required: true, description: "outbound, inbound, read or render. INT-004."}
       pinRef: {range: CodeValue, required: true, description: "The code of the TargetPin that the adapter is built against. INT-011."}
       credentialKind: {range: CredentialKind, required: true, description: "The kind of credential that the adapter holds for its direction. INT-014."}
-      credentialRef: {pattern: "^\\S+$", description: "An opaque reference to the credential in the secret store, never the secret. One credential per direction and per target. INT-014, SEC-020."}
+      credentialRef: {pattern: "^\\S+$", description: "An opaque reference to the credential in the secret store, never the secret. Required unless credentialKind is none. One credential per direction and per target. INT-014, SEC-020."}
       scopes: {range: string, multivalued: true, description: "The scopes or permissions that the credential holds, exactly as the product names them. INT-014, INT-073."}
       callbackVerification: {range: CallbackVerification, required: true, description: "How the adapter verifies a callback before it reads the object again, or none when the target offers no callback. INT-012."}
       signatureProfile: {range: CodeValue, description: "The signature profile that a benefits adapter declares, such as ed25519-envelope, rsa-envelope or detached-jws. Required for the benefits target. INT-081."}
@@ -107,6 +107,9 @@ classes:
       lossyTransform: {range: boolean, required: true, description: "Whether the adapter transforms a form definition with loss. INT-061."}
       unsupportedFeatures: {range: string, multivalued: true, description: "The features of the product or of JSON Schema that the adapter does not carry, required when lossyTransform is true. INT-033, INT-045, INT-051, INT-061."}
       allowedLinkDomains: {range: string, multivalued: true, description: "The domains of the body whose full links a notification may carry. INT-023, APP-086."}
+      roleNames: {range: string, multivalued: true, description: "The desk or role names of the body that may appear as the author, maintainer or contact point of a dataset, never a person. INT-094."}
+      readableFields: {range: string, multivalued: true, description: "The fields that a consultation adapter may read back, such as id, title, body, counts and publishedAt. INT-102."}
+      forwardableKeys: {range: string, multivalued: true, description: "The keys that an inbound adapter may forward to the FPSOT service, such as eventId, actionId, type and trackingId. INT-072."}
       systemOfRecordNote: {range: string, description: "One sentence that says which FPSOT record the adapter serves and keeps, such as the APP-087 notification record. INT-010."}
 
   TargetPin:
@@ -122,7 +125,7 @@ classes:
       releaseDate: {range: CalendarDate, description: "The day the publisher released the tag, when stated."}
       license: {range: TargetLicense, required: true, description: "The license of the pinned code, as its repository states it."}
       licenseVerified: {range: boolean, required: true, description: "Whether the license text was read in the repository, or only asserted by a registry or a page. INT-011."}
-      networkCopyleft: {range: boolean, required: true, description: "Whether the license has a network clause that binds a body that embeds the code. INT-019."}
+      networkCopyleft: {range: boolean, required: true, description: "Whether the license has a network-use clause, such as section 13 of AGPL-3.0. Who the clause reaches is question 7 for counsel. INT-019."}
       apiVersion: {pattern: "\\S", description: "The API version string that the pin targets, such as v2, info.version 1.0.0 or GraphQL v2."}
       endpoints: {range: PinnedEndpoint, multivalued: true, inlined_as_list: true, description: "The endpoints, queries or mutations that the adapter uses."}
       testedAgainst: {range: string, multivalued: true, description: "Other products or releases that the adapter was tested against, as footnotes. INT-085."}
@@ -186,7 +189,7 @@ classes:
       stateChanged: {range: boolean, description: "Whether the exchange changed a state of an FPSOT record. A callback never does. INT-012."}
       productStatus: {range: ProductStatus, description: "The status string that the exchange carried or read. INT-016."}
       mappedValue: {range: CodeValue, description: "The FPSOT value that the mapping gives for productStatus. INT-016."}
-      personalisation: {range: PersonalisationEntry, multivalued: true, inlined_as_list: true, description: "The personalisation that a send carried, each value checked under INT-023."}
+      personalisation: {range: PersonalisationEntry, multivalued: true, inlined_as_list: true, description: "The keys of the personalization that a send carried, each with its kind and, for a link, its domain; never the values. INT-023."}
       forwardedKeys: {range: string, multivalued: true, description: "The keys of a payload that the adapter forwarded or kept, so that a check can see that only ids and codes travel. INT-074, INT-102."}
       scopesUsed: {range: string, multivalued: true, description: "INT-073."}
       recordRef: {range: Uuid, description: "The FPSOT record that the exchange serves, such as an application file."}
@@ -202,10 +205,12 @@ classes:
       sourceAllowListed: {range: boolean, description: "Whether the source address was on the allow-list, where the product offers one. INT-012."}
 
   PersonalisationEntry:
-    description: "One key and value of a notification personalisation. INT-023."
+    description: "One key of a notification personalization, with the kind of its value and never the value itself. INT-023."
     attributes:
       key: {required: true, pattern: "\\S"}
-      value: {required: true, description: "A text; never an answer, a file or a URL other than a full link on a domain of the body. INT-023."}
+      kind: {range: PersonalisationKind, required: true, description: "reference, date, link or label. An answer or a file is never a kind. INT-023."}
+      linkDomain: {description: "For a link, the full domain of the body that it points to, required for the kind link. INT-023, APP-086."}
+      valueDigest: {pattern: "^[0-9a-f]{64}$", description: "A SHA-256 digest of the value, for a later comparison without the value. INT-023."}
 
   FormRead:
     description: "A read of a form descriptor at a form owner, and the form definition it produced. INT-040, INT-051, INT-060."
@@ -221,7 +226,8 @@ classes:
       readAt: {range: Instant, required: true}
       elementCount: {range: integer, minimum_value: 0, description: "How many elements, descriptors or fields the product gave."}
       mappedCount: {range: integer, minimum_value: 0, description: "How many became properties of the schema."}
-      unsupportedElements: {range: string, multivalued: true, description: "The element types that did not cross, each named. INT-045, INT-051, INT-061."}
+      unsupportedElements: {range: string, multivalued: true, description: "Each element that did not cross, named; as many as elementCount minus mappedCount. INT-045, INT-051, INT-061."}
+      productRequired: {range: string, multivalued: true, description: "The question ids whose element the product flags as required; the schema required list equals it. INT-040, INT-051, INT-060."}
 
   SubmissionRead:
     description: "A read of one submission at a form owner, and what the adapter sealed. INT-042, INT-054, INT-062."
@@ -234,12 +240,21 @@ classes:
       readAt: {range: Instant, required: true}
       confirmedAt: {range: Instant, description: "When the adapter confirmed receipt to the product, where the product asks for one. INT-043."}
       confirmWindow: {range: Duration, description: "The window within which the product asks for a confirmation. INT-043."}
+      readWindow: {range: Duration, description: "The window within which the product keeps the submission readable, so the adapter reads and seals within it. INT-043."}
       answerKeys: {range: string, multivalued: true, required: true, description: "The stable ids of the product under which the answers were sealed. APP-020."}
+      answerMap: {range: AnswerKeyMapping, multivalued: true, inlined_as_list: true, description: "The pairing of each question id of the form definition with the product id it derives from, one to one. INT-040, INT-051, INT-060."}
+      receivedAt: {range: Instant, description: "The received instant of the receipt record: when the product received the submission, under APP-041, with readAt beside it. INT-042, INT-054, INT-062."}
       integrity: {range: IntegrityDigest, inlined: true, required: true, description: "The digest the adapter computed, SHA-256 only. INT-044, APP-062."}
       productFields: {range: OpaqueProductField, multivalued: true, inlined_as_list: true, description: "Fields of the product recorded as opaque strings, such as checksum or md5, never used as integrity. INT-044."}
       fileRef: {range: Uuid, description: "The application file that the submission became."}
       productState: {range: ProductStatus, description: "The state of the dossier or submission at the product, when it has one. INT-052."}
       mappedFileState: {range: FileState, description: "The APP-030 state that the mapping gives. INT-052."}
+
+  AnswerKeyMapping:
+    description: "One question id of the form definition and the product id it derives from. INT-040, INT-051, INT-060."
+    attributes:
+      questionId: {required: true, pattern: "^[a-z][A-Za-z0-9]{0,63}$"}
+      productId: {required: true, pattern: "\\S"}
 
   IntegrityDigest:
     description: "A digest as an algorithm and a value. APP-062."
@@ -289,6 +304,7 @@ classes:
       turtleFile: {description: "The Turtle file of the example that holds the description."}
       portalProfileRef: {range: CodeValue, description: "Required for ckan-push."}
       actions: {range: CkanAction, multivalued: true, description: "The Action API functions that the push called, in order. INT-095."}
+      portalUserRole: {range: PortalUserRole, description: "The role of the portal user whose token the push uses: editor of the organization of the body, never a sysadmin. Required for ckan-push. INT-095."}
       payloadFile: {description: "The file of the example that holds the pushed package."}
 
   ContributionRead:
@@ -377,10 +393,11 @@ enums:
     enum_uri: int:CallbackVerification
     see_also: [https://fpsot.org/vocabularies/callback-verifications]
     permissible_values:
-      body-signature: {meaning: intverif:body-signature, description: "A signature over the raw body, checked in constant time."}
+      body-signature: {meaning: intverif:body-signature, description: "A signature over the body or the message, checked as the declared profile defines it, in constant time."}
       bearer-token: {meaning: intverif:bearer-token, description: "A static bearer token, compared in constant time."}
       ip-allow-list: {meaning: intverif:ip-allow-list, description: "The source address is on the list that the product publishes."}
       none: {meaning: intverif:none, description: "The product offers no callback, or the callback is ignored and the adapter polls."}
+      mutual-tls: {meaning: intverif:mutual-tls, description: "The sender presents a client certificate that the adapter verifies, as between a country configuration and the FPSOT service."}
   OpenDataMode:
     description: "Codes of the scheme adapter-modes, release 0.1.0. INT-090."
     enum_uri: int:OpenDataMode
@@ -505,6 +522,20 @@ enums:
       resource_create: {}
       resource_patch: {}
       resource_update: {description: "Destructive on the resource. Never called by a conformant adapter. INT-095."}
+  PortalUserRole:
+    description: "The role of the dedicated portal user of a push. INT-095."
+    permissible_values:
+      editor: {description: "Editor of the organization of the body, the role that a push needs."}
+      admin: {description: "Administrator of the organization of the body; wider than a push needs."}
+      member: {description: "Member of the organization; cannot write."}
+      sysadmin: {description: "Portal-wide rights. Never used by a conformant push. INT-095."}
+  PersonalisationKind:
+    description: "What kind of value a personalization key carries. INT-023."
+    permissible_values:
+      reference: {description: "A reference of the file or the notice, with no personal information."}
+      date: {description: "A date or a deadline."}
+      link: {description: "A full link on a domain of the body. APP-086."}
+      label: {description: "A short label from the message catalog, such as the name of a program."}
   PortalLanguageHandling:
     description: "How a portal carries languages. INT-097."
     permissible_values:

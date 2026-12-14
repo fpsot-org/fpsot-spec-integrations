@@ -29,7 +29,15 @@
         "en"
       ],
       "lossyTransform": false,
-      "systemOfRecordNote": "Counts and published text are copied onto the decision record; no author identity is read."
+      "systemOfRecordNote": "Counts and published text are copied onto the decision record; no author identity is read.",
+      "readableFields": [
+        "id",
+        "title",
+        "body",
+        "voteCount",
+        "totalCommentsCount",
+        "publishedAt"
+      ]
     }
   ],
   "exchanges": [

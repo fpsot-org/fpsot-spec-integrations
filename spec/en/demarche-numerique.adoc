@@ -22,12 +22,14 @@ It writes nothing to a démarche.
 |Standard Webhooks, standard-webhooks/standard-webhooks |none |`d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf` |2026-12-12 |not asserted
 |===
 
-The repository redirected to `demarche-numerique/demarche.numerique.gouv.fr` on 2026-12-14, and the pinned commit resolves under both names.
+The repository now lives at `demarche-numerique/demarche.numerique.gouv.fr`, observed 2026-12-13.
+The former name redirects there, and the pinned commit resolves under both.
 The schema `app/graphql/schema.graphql` of the pinned commit defines `DossierState` with five values: `en_construction`, `en_instruction`, `accepte`, `refuse` and `sans_suite`.
+
 It defines forty-two types that implement `ChampDescriptor`.
 The endpoint is `/api/v2/graphql` with the header `Authorization: Bearer token=<token>`.
 Tokens created from 2026-07-01 need an address allow-list.
-The network clause of AGPL-3.0 concerns a body that embeds the code, under INT-019.
+The license has a network-use clause, and question 7 for counsel asks who it reaches.
 
 == Adapter contract
 
@@ -35,14 +37,28 @@ The network clause of AGPL-3.0 concerns a body that embeds the code, under INT-0
 *INT-050.* The adapter MUST call the GraphQL {abbr-api} v2 of the pin.
 Its token MUST carry read rights only, on the démarches it reads and no other.
 It MUST register the addresses from which it calls, since the product requires an allow-list for new tokens.
-The token MUST live in a secret store, under SEC-020 to SEC-024 and INT-014.
+
+The token MUST live in a secret store, under SEC-020, SEC-022, SEC-023 and INT-014.
+Where the adapter registers its webhook with the `webhookCreer` mutation, it MUST use a separate write token once.
+That follows INT-014.
+Whether a read token may create a webhook was not read [unverified].
 
 [[INT-051]]
 *INT-051.* The adapter MUST read the `champDescriptors` of a revision and produce a {term-form-definition} under APP-020.
 The schema MUST hold one property per descriptor, keyed by a stable id derived from the descriptor `id`.
 It MUST take `required` from the `required` flag of the descriptor.
+
 The adapter MUST declare the descriptor types that it does not carry, under INT-061.
 A dossier MUST keep the revision on which the applicant filed it as its form version, under APP-021.
+The adapter MUST map the revision state with the second table of `adapters/demarche-numerique-status-mapping.yaml`.
+The active revision maps to `active`, a past revision to `retired` and an unpublished one to `draft`.
+
+The adapter MUST derive ids one to one.
+It MUST keep the pairing of each question id with its descriptor id.
+The product holds no purpose and no profile for a champ, and no collection notice.
+The body MUST keep an overlay keyed by descriptor id.
+The overlay supplies the `purpose` of APP-023, the `profiles` and the collection notice of the form definition.
+The adapter MUST refuse a revision that holds a descriptor the overlay lacks.
 
 The product pins each dossier to its revision, and a descriptor id matches one revision.
 The derived id of a descriptor starts with a letter, such as `champ` before a number.
@@ -60,13 +76,20 @@ A decided dossier MUST also give a decision record under DEC-040 whose outcome t
 |`en_instruction` |`in-review` |
 |`accepte` |`decided` |Decision record with the outcome granted.
 |`refuse` |`decided` |Decision record with the outcome refused.
-|`sans_suite` |`closed` |Closed without a decision on the merits. Whether `withdrawn` fits better is a question for the French review.
+|`sans_suite` |`withdrawn` |Narrower in APP: the product word covers an inadmissible, abandoned, duplicate or withdrawn dossier, while APP-030 `withdrawn` means that the applicant withdrew. The adapter keeps `sans_suite` and the `motivation` beside the state.
 |===
+
+Two rows give an APP state a meaning narrower than the product word, `en_construction` and `sans_suite`.
+The known gaps list them for the owners of the applications specification.
 
 [[INT-053]]
 *INT-053.* The adapter MUST verify each webhook under the Standard Webhooks scheme of the pin.
 It MUST compute the HMAC-SHA256 over `webhook-id`, `webhook-timestamp` and the raw body, in that order with dots between them.
-It MUST compare the result with `webhook-signature` in constant time, and MUST reject a timestamp older than five minutes.
+The key is the base64 part of the secret after `whsec_`.
+The `webhook-signature` header MAY hold several space-separated `v1,` signatures.
+The adapter MUST accept the batch when one of them matches in constant time.
+
+It MUST reject a timestamp older than five minutes or more than five minutes in the future.
 It MUST then read the dossier with the `dossier` query and set the state from that read, under INT-012.
 A webhook alone MUST NOT change a state.
 
@@ -75,8 +98,16 @@ It retries over twenty-four hours and deactivates a webhook after ten consecutiv
 It keeps events seven days, and the `updatedSince` filter resynchronizes a missed one.
 
 [[INT-054]]
-*INT-054.* The adapter MUST seal the answers of a dossier under LOG-010, keyed by `champDescriptorId`.
-They are the answers of an application file.
+*INT-054.* The adapter MUST seal the answers of a dossier as a file version under APP-037, keyed by `champDescriptorId`.
+Each file version MUST have a receipt record under APP-040 to APP-042, in a format of LOG-010.
+While the dossier is `en_construction`, the adapter MUST seal a new file version at each `application_updated` event.
+It MUST seal a last one when the dossier reaches `en_instruction`.
+
+The received instant of the receipt MUST be the instant at which the product received the dossier, under APP-041.
+The instant of the read stays beside it.
+The product notifies the applicant itself.
+
+The adapter MUST record that notice as the acknowledgment that APP-043 asks for.
 It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
 The labels of the product are French.
 The adapter MUST take the English labels from the message catalog of the {abbr-fpsot-first} service, under APP-025 and INT-017.
@@ -91,7 +122,8 @@ The adapter MUST take the English labels from the message catalog of the {abbr-f
 |File states |APP-030 |`DossierState` mapped, product state kept beside.
 |Decisions |DEC-040 |`accepte` and `refuse` give a decision record.
 |Webhooks |FEE-070, INT-012 |Signature over the raw body, five-minute window, then the dossier read.
-|Sealed submission |LOG-010, APP-062 |Answers keyed by descriptor id, SHA-256 digests.
+|Sealed submission |APP-037, APP-040 to APP-042, LOG-010 |A file version per update while editable, a receipt record with the received instant of the product, SHA-256 digests under APP-062.
+|Purpose, profiles and collection notice |APP-023, APP-025 |From the overlay of the body, keyed by descriptor id.
 |Labels |APP-025, LOC-020 |French from the product, English from the catalog.
 |===
 
@@ -120,7 +152,9 @@ Both pin a form version and both key answers by a stable id.
 * The declaration on accessibility says "partiellement conforme", and the research did not extract its share.
 * Nobody read whether the public interface offers English to applicants.
 The code holds an `en` locale.
-* The French form of `sans_suite` in the mapping table waits for the French review.
+* The French form of `sans_suite` and its APP state wait for the French review and the applications owners.
+The rows `en_construction` as `submitted` and `sans_suite` as `withdrawn` give an APP state a narrower meaning than the product word.
+* Whether a read-only token may register a webhook was not read [unverified].
 
 == References
 

@@ -22,10 +22,11 @@ The page bounds that loss and asks the adapter to declare it.
 |pyxform, XLSForm/pyxform |v5.0.0 |`cd8aa0e58896d84ee1fa6d58fe0b826a85af8b4d` |2026-12-12 |BSD-2-Clause
 |===
 
-The forms follow ODK XForms 1.0.0 of 2019-11-11, a subset of XForms 1.0 of the {abbr-w3c-first}.
+The forms follow ODK XForms 1.0.0 of 2019-11-11, a subset of XForms 1.0, which the {abbr-w3c-first} published in 2003.
 The Central {abbr-api-first} serves `/v1/projects/{id}/forms/{xmlFormId}/versions/{version}.xml` and `.../fields`.
 It serves submissions under `.../submissions` and as OData under `.../{xmlFormId}.svc`.
 A session opened at `POST /v1/sessions` lives twenty-four hours.
+The users guide names four web user roles: Administrator, Project Manager, Project Viewer and Data Collector.
 An app user calls through a `/key/{appUser}` prefix and reaches the form list and the submission endpoint only.
 
 == Adapter contract
@@ -36,13 +37,25 @@ It MUST produce a {term-form-definition} under APP-020 whose version is the `orx
 The schema MUST hold one property per field, keyed by a stable id derived from the field name.
 A draft MUST NOT become an `active` form definition.
 
-The adapter MUST map the states with `adapters/odk-status-mapping.yaml`.
-A draft maps to `draft`, a published version to `active` and a closed form to `retired`.
-It MUST authenticate with a session of a service account or an app user key, under INT-014.
-One direction owns that credential.
+The adapter MUST map the version state with `adapters/odk-status-mapping.yaml`.
+A draft maps to `draft` and the current published version to `active`.
+A published version that a newer one replaced maps to `retired`.
+
+It MUST authenticate with a session of a dedicated web user.
+That user holds the Project Viewer role, or the narrowest role that reads forms and submissions.
+It MUST NOT use an app user key, which reaches the form list and the submission endpoint only.
+One direction owns that credential, under INT-014.
 
 A field name of an XLSForm is a variable name, case-sensitive.
 The derived id turns `permit_number` into `permitNumber` so that it meets APP-020.
+The adapter MUST derive ids one to one.
+It MUST keep the pairing of each question id with its field name.
+
+The product holds no purpose and no profile for a field, and no collection notice.
+The body MUST keep an overlay keyed by field name.
+The overlay supplies the `purpose` of APP-023, the `profiles` and the collection notice.
+The adapter MUST refuse a version that holds a field the overlay lacks.
+The form state `open`, `closing` or `closed` is another field, kept beside the version state and not mapped.
 
 [[INT-061]]
 *INT-061.* The transform between a 2020-12 schema and an XLSForm or XForm is lossy.
@@ -57,7 +70,11 @@ A reader of the schema must know that an XPath constraint did not come along.
 
 [[INT-062]]
 *INT-062.* The adapter MUST poll the submissions or the OData feed, since the server offers no webhook.
-It MUST seal each submission under LOG-010 as the record it serves, keyed by field name.
+It MUST seal each submission as a file version under APP-037, keyed by field name.
+Each file version MUST have a receipt record under APP-040 to APP-042, in a format of LOG-010.
+
+The received instant of the receipt MUST be the instant at which the server received the submission, under APP-041.
+The instant of the read stays beside it.
 It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
 It MUST surface the `itext` translations of each language of the form as the labels, under APP-025 and INT-017.
 
@@ -73,9 +90,10 @@ The adapter fills them from the sealed submission and keeps the raw submission b
 |Version immutability |APP-021 |`orx:version` is unique and a published version is read-only.
 |Labels in each language |APP-025 |`itext` translations as the labels.
 |The inspection record |PRM-060 |Filled from the sealed submission.
-|The sealed submission |LOG-010, APP-062 |Submission keyed by field name, SHA-256 digests.
+|The sealed submission |APP-037, APP-040 to APP-042, LOG-010 |A file version and a receipt record with the received instant of the server, SHA-256 digests under APP-062.
 |The read before any change |INT-012 |No webhook; the poll is the read.
-|Credentials |INT-014, SEC-020 to SEC-024 |One session or one app user key per direction.
+|Credentials |INT-014, SEC-020, SEC-022, SEC-023 |A session of a dedicated web user per direction; app user keys stay on the devices.
+|Purpose, profiles and collection notice |APP-023, APP-025 |From the overlay of the body, keyed by field name.
 |===
 
 == Conformance remarks
@@ -89,7 +107,8 @@ The example `examples/odk-read/` shows the published read, the declared list and
 
 * The documentation page of ODK Web Forms returned 404, so its status and its accessibility stayed unread.
 * The Central {abbr-api} version string beyond the release tag was not read.
-* The overview page of the Central {abbr-api} has no archived copy, since the archive refused it on 2026-12-14.
+* The overview page of the Central {abbr-api} has no archived copy, since the archive refused the page.
+The references omit it.
 This page therefore cites the authentication and form management pages only.
 * The research found no XLSForm to {abbr-json} Schema converter.
 Two third-party tools appear in search results only [unverified].
@@ -104,7 +123,8 @@ Two third-party tools appear in search results only [unverified].
 * link:https://xlsform.org/en/[XLSForm documentation], XLSForm, read 2026-12-12. link:https://web.archive.org/web/20261206111355/https://xlsform.org/en/[Archived copy of 2026-12-06, older than the text read]
 * link:https://github.com/getodk/central/releases/tag/v2026.4.1[ODK Central v2026.4.1, release], ODK, 2026-12-11, read 2026-12-12. link:https://web.archive.org/web/20261214021213/https://github.com/getodk/central/releases/tag/v2026.4.1[Archived copy]
 * link:https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[pyxform v5.0.0, release], XLSForm, 2026-12-03, read 2026-12-12. link:https://web.archive.org/web/20261214021151/https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[Archived copy]
-* link:https://www.w3.org/TR/xforms/[XForms 1.1], W3C Recommendation, 2009-10-20, read 2026-12-12. link:https://web.archive.org/web/20261209071537/https://www.w3.org/TR/xforms/[Archived copy of 2026-12-09, older than the text read]
+* link:https://www.w3.org/TR/2003/REC-xforms-20031014/[XForms 1.0], W3C Recommendation, 2003-10-14, read 2026-12-13. link:https://web.archive.org/web/20261203022320/https://www.w3.org/TR/2003/REC-xforms-20031014/[Archived copy of 2026-12-03, older than the text read]
+* link:https://docs.getodk.org/central-users/[ODK Central: Managing users], ODK, read 2026-12-13. link:https://web.archive.org/web/20261214034802/https://docs.getodk.org/central-users/[Archived copy]
 
 == Document history
 

@@ -8,10 +8,12 @@ An action is a notice, a declaration, a validation, a registration, a rejection,
 Integration runs through a {abbr-rest-first} {abbr-api-first} over the gateway, OAuth 2.0 client credentials and action triggers inside the country configuration.
 The webhook service of version 1 is gone.
 
-This page sets three adapters.
+This page sets four adapters.
 A notifier sends a notification into the registrar.
 A trigger receiver, deployed inside the country configuration, forwards the ids of an action to the {abbr-fpsot-first} service.
-A reader reads records through the DCI CRVS interface.
+A reader reads the event again, and a confirmer accepts or rejects a paused action.
+A fourth path, a reader through the DCI CRVS interface, exists for the previous major version only.
+
 No Canadian or Québec registrar exposes an endpoint.
 The contract stays neutral, and the jurisdiction note names the local analogue.
 
@@ -32,15 +34,18 @@ It requires `transactionId` and `type` to create an event.
 It requires `transactionId`, `createdAtLocation` and `eventType` to create and notify in one call.
 
 Its event document carries `id`, `type`, `trackingId` and the actions, each with its `transactionId`.
+The action types of the pinned commit include `NOTIFY`, `DECLARE`, `VALIDATE`, `REGISTER`, `REJECT`, `ARCHIVE` and the correction actions.
+The event statuses are `CREATED`, `NOTIFIED`, `DECLARED`, `REGISTERED` and `ARCHIVED`.
 The country configuration, not core, holds the event types, the declaration field ids, the scopes and the triggers.
 The DCI bridge targets OpenCRVS v1.9, and another repository maintains it.
 
 == Adapter contract
 
 [[INT-070]]
-*INT-070.* An adapter MUST follow a core release of 2.1.0 or later and a named release of the country configuration.
+*INT-070.* A notifier, a trigger receiver, a reader or a confirmer MUST follow a core release of 2.1.0 or later.
+It MUST follow a named release of the country configuration.
 It MUST read the event configurations of the deployment at `GET /config` and MUST NOT assume a universal schema.
-The pin of the country configuration MUST name the release that the deployment forked.
+Its declaration MUST name the release of the country configuration that the deployment forked.
 
 Release 2.1.0 removed the token exchange grant and introduced the scopes `record.action.accept` and `record.action.reject`.
 An adapter written for 1.9 webhooks has nothing to talk to.
@@ -61,42 +66,62 @@ A notifier that can keep it SHOULD use two calls, so that a retry of the notify 
 [[INT-072]]
 *INT-072.* The trigger receiver MUST run inside the country configuration as an action trigger handler.
 It MUST forward to the {abbr-fpsot} service the event id, the action id, the action type and the tracking id.
-It MUST forward nothing more, under INT-015.
+It MUST forward nothing more, under INT-015, and its declaration MUST list those keys as the only forwardable ones.
+
+The receiver MUST authenticate the forward with mutual TLS or with a signature over the body.
+The {abbr-fpsot} service verifies it under INT-012.
 It MUST answer the trigger with a 200 when it needs no decision.
-Where it pauses the workflow with a 202, it MUST accept or reject later with a dedicated client.
-That client holds `record.action.accept` or `record.action.reject` and nothing else.
+Where it pauses the workflow with a 202, the confirmer MUST accept or reject later.
 
 The trigger carries the full record document with the declaration and the history.
-The receiver does not keep it.
+The receiver does not keep it, and holds no OpenCRVS client.
 
 [[INT-073]]
 *INT-073.* One client MUST serve one direction, under INT-014.
 The notifier client MUST NOT hold `record.action.accept` or `record.action.reject`.
-The confirming client MUST NOT hold `record.notify` or `record.create`.
-Each client secret MUST live in a secret store, under SEC-020 to SEC-024.
+The confirmer client MUST hold `record.action.accept` and `record.action.reject` and nothing else.
+The reader client MUST hold `record.read` and nothing more than `record.search`.
+Each client secret MUST live in a secret store, under SEC-020, SEC-022 and SEC-023.
 
 [[INT-074]]
-*INT-074.* Before it acts on a trigger, the {abbr-fpsot} service MUST read the event with `GET /events/{eventId}`.
-The client of that read holds `record.read`.
-It MUST set a state and seal a record from that read only, under INT-012.
+*INT-074.* Before the {abbr-fpsot} service acts on a trigger, the reader MUST read the event with `GET /events/{eventId}`.
+The read MUST follow the trigger in time.
+The service MUST set a state and seal a record from that read only, under INT-012.
 A trigger payload alone MUST NOT change a state.
 
 [[INT-075]]
-*INT-075.* A reader MAY read records through the DCI CRVS interface at `/registry/sync/search`, under INT-080.
-It MUST declare that the bridge of the pin targets a core release older than 2.1.
-It MUST verify the signatures of the bridge against its `/.well-known/jwks.json`.
+*INT-075.* An adapter that reads records through the pinned DCI CRVS bridge at `/registry/sync/search` MUST claim the profile `dci-reader`.
+It MUST claim nothing of INT-070.
+Its declaration MUST state that the bridge targets core 1.9 and that no bridge for core 2.1 exists.
+It MUST verify the signatures of the bridge against its `/.well-known/jwks.json`, under INT-081.
+
+The profile exists for a deployment that still runs the previous major version.
+The known gaps list the missing bridge.
 
 [[INT-076]]
-*INT-076.* The adapter MUST map an event onto a record of a register under REG-021.
-It MUST map each action onto a filing of that record.
-A correction action MUST become a correction filing, not a change of the earlier filing.
+*INT-076.* The adapter MUST map an event onto a record of a register.
+It MUST map each action onto a filing of that record, whose content never changes once received, under REG-022.
+A correction action MUST become a correction filing under REG-027, not a change of the earlier filing.
+
 The `registrationNumber` MUST be the legal identifier of the record.
 The `trackingId` MUST be the reference kept on the application file.
+The action type MUST map onto the file state of the application file with `adapters/civil-registration-status-mapping.yaml`.
+The action type stays beside the state.
 
 The {abbr-fpsot} service MUST seal what it receives under LOG-010.
 The product has no sealed extract and no transparency log.
 The country configuration MUST carry an `en` and an `fr` column for each key that the adapter surfaces.
 That meets INT-017.
+
+[cols="1,1,2",options="header"]
+|===
+|Action type |APP-030 state |Note
+|`NOTIFY` |`submitted` |The record is notified, not yet declared.
+|`DECLARE`, `VALIDATE` |`in-review` |
+|`REGISTER` |`decided` |The registration is a filing and a decision record.
+|`REJECT` |`information-requested` |The pinned source names the action a rejection of the declaration with a built-in reason, and the event statuses hold no rejected value, so the rejection is not final. Whether the product returns the declaration for updates, as version 1 did, was not confirmed [unverified]. The reader reads the event again before a request for information opens.
+|`ARCHIVE` |none |No APP-030 state fits an archived record; the file keeps its state and the action type beside it. A gap of the table.
+|===
 
 The product exposes a current record and its legal statuses, not a bitemporal view.
 The extract of REG-084 comes from the {abbr-fpsot} register, never from the product.
@@ -106,14 +131,15 @@ The extract of REG-084 comes from the {abbr-fpsot} register, never from the prod
 [cols="2,1,3",options="header"]
 |===
 |Record or act |Rule |What the adapter does
-|The event |REG-021 |One record of the register.
-|Each action |REG-021 |One filing; a correction is a new filing.
-|The registration number |REG-021 |The legal identifier of the record.
+|The event |REG-022 |One record of the register, whose filings never change once received.
+|Each action |REG-022 |One filing.
+|A correction action |REG-027 |A correction filing that names the filing it corrects.
+|The registration number |REG-022 |The legal identifier of the record.
 |The tracking id |APP-030 |The reference kept on the application file.
 |The notification file |APP-030 |The action type maps onto the file state with `adapters/civil-registration-status-mapping.yaml`.
 |Sealed copies |LOG-010 |What the service receives, sealed on its side.
-|Triggers |INT-012 |Forwarded by ids, read again before any act.
-|Clients |INT-014, SEC-020 to SEC-024 |One per direction, secrets in a store.
+|Triggers |INT-012 |Forwarded by ids over an authenticated channel, read again before any act.
+|Clients |INT-014, SEC-020, SEC-022, SEC-023 |Notifier, reader and confirmer, each with its own client and secret.
 |Extracts |REG-084 |From the FPSOT register only.
 |===
 
@@ -122,8 +148,8 @@ The extract of REG-084 comes from the {abbr-fpsot} register, never from the prod
 A test can notify a test event with a fixed `transactionId` twice and expect one event.
 It can send a trigger payload with a changed field.
 It then expects the service to act on the read, not on the payload.
-It can give the notifier client the accept scope and expect the check to refuse the declaration.
-The example `examples/opencrvs-notify-and-trigger/` shows the two calls of the notifier, the trigger, the read and the confirmation.
+It can give the confirmer client a read scope and expect the check to refuse the declaration.
+The example `examples/opencrvs-notify-and-trigger/` shows the notifier, the receiver, the reader and the confirmer.
 
 == Jurisdiction note
 
@@ -138,6 +164,10 @@ The Statistics Canada papers answered 403 and carry the mark [unverified].
 
 == Known gaps
 
+* The research found no DCI CRVS bridge for core 2.1.
+The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
+* `ARCHIVE` has no APP-030 state and stays unmapped.
+* Whether `REJECT` returns a declaration for updates in version 2 was not confirmed in the pinned configuration [unverified].
 * The OpenAPI document of the events {abbr-api} omits `/events/search`, which the router source declares.
 * Nobody read the schema of the search request and the status values of the search response [unverified].
 * The pages read publish no governance body of the publisher beyond its legal name [unverified].
@@ -150,6 +180,8 @@ The Statistics Canada papers answered 403 and carry the mark [unverified].
 * link:https://documentation.opencrvs.org/technical/apis/core-apis/events[OpenCRVS documentation: Events API, with the embedded OpenAPI 3.1.0 document, version 2.0.0], OpenCRVS, read 2026-12-13. link:https://web.archive.org/web/20260713090309/https://documentation.opencrvs.org/technical/apis/core-apis/events[Archived copy of 2026-07-13, older than the text read]
 * link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/index.ts[packages/events/src/router/event/index.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-12.
 * link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/actions/createAndNotify.ts[packages/events/src/router/event/actions/createAndNotify.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-12.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/ActionType.ts[packages/commons/src/events/ActionType.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/EventStatus.ts[packages/commons/src/events/EventStatus.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[OpenCRVS core v2.1.4, release], OpenCRVS, 2026-12-03, read 2026-12-12. link:https://web.archive.org/web/20261214021235/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[Archived copy]
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[OpenCRVS core v2.1.0, release], OpenCRVS, 2026-09-30, read 2026-12-12. link:https://web.archive.org/web/20261214021256/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[Archived copy]
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[OpenCRVS core v2.0.0, release], OpenCRVS, 2026-06-25, read 2026-12-12. link:https://web.archive.org/web/20261214021320/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[Archived copy]

@@ -34,8 +34,9 @@ Elle passe l’instance par la propriété `ajv`.
 Elle DOIT fixer `strict: false` et ajouter `ajv-formats` sur cette instance.
 Elle NE DOIT PAS rendre un schéma 2020-12 avec le validateur par défaut.
 
-Le validateur par défaut lit `$schema: https://json-schema.org/draft/2020-12/schema` comme un document draft-07.
-Des mots clés tels que `unevaluatedProperties` échouent ou passent alors en silence.
+Le validateur par défaut ne connaît pas `$schema: https://json-schema.org/draft/2020-12/schema`.
+Il refuse alors le schéma ou ignore les mots clés du dialecte, tels que `unevaluatedProperties`.
+Personne n’a testé lequel des deux survient à la version épinglée [à vérifier].
 
 [[INT-031]]
 *INT-031.* Un schéma d’interface PEUT accompagner le formulaire, selon APP-022.
@@ -78,8 +79,9 @@ Une interface teste elle-même ses pages rendues.
 == Remarques de conformité
 
 Un test peut rendre un schéma avec `unevaluatedProperties: false` et une réponse en trop.
-Avec le validateur par défaut la réponse passe.
-Avec `Ajv2020` elle échoue.
+Avec `Ajv2020` la réponse échoue.
+Avec le validateur par défaut le formulaire ne se charge pas ou la réponse passe [à vérifier].
+Ni l’un ni l’autre ne rend le formulaire.
 Un test peut changer la locale et attendre chaque libellé du catalogue.
 L’exemple `examples/json-forms-render/` tient une configuration de moteur de rendu et un catalogue.
 
