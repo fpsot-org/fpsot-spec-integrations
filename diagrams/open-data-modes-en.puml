@@ -1,0 +1,15 @@
+@startuml open-data-modes-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' The two modes of the open-data adapter (spec/en/open-data.adoc, INT-090).
+title Open data: the feed and the push
+skinparam monochrome true
+rectangle "FPSOT product\nexport declaration (PRM-100, SRQ-084)\nlicense, refresh, asOf, grain" as prod
+rectangle "dcat-feed\n/open-data/catalog.{ttl,jsonld}\nDCAT-AP 3, Hydra paging, modified_since" as feed
+rectangle "ckan-push\nscheming_dataset_schema_show\npackage_show, diff, package_patch\nnever package_update" as push
+rectangle "Harvester\n(data.gouv.fr, any DCAT reader)" as harv
+rectangle "CKAN portal\nopen.canada.ca registry,\nDonnées Québec, Montréal" as portal
+prod -right-> feed : one dcat:Dataset per export,\none distribution per format
+prod -down-> push : portal profile + frequency crosswalk
+feed -right-> harv : GET, paged
+push -right-> portal : Action API v3, API token
+@enduml

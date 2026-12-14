@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000307",
+  "source": "https://agence-exemple.example/integrations",
+  "type": "org.fpsot.integrations.submission.read",
+  "subject": "019b1000-0000-7000-8000-000000000303",
+  "time": "2026-12-09T13:05:10Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "gc-forms-reader",
+    "target": "gc-forms",
+    "exchangeId": "019b1000-0000-7000-8000-000000000305",
+    "at": "2026-12-09T13:05:10Z",
+    "submissionReadId": "019b1000-0000-7000-8000-000000000302",
+    "fileId": "019b1000-0000-7000-8000-000000000303",
+    "productFormVersion": "7",
+    "confirmedAt": "2026-12-09T13:05:30Z",
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "adapters": [
+    {
+      "code": "crvs-notifier",
+      "target": "civil-registration",
+      "profile": "opencrvs-notifier",
+      "direction": "outbound",
+      "pinRef": "opencrvs-core",
+      "credentialKind": "oauth-client-credentials",
+      "credentialRef": "secret-store://opencrvs/notifier-client",
+      "scopes": [
+        "record.create[event=birth]",
+        "record.notify[event=birth]"
+      ],
+      "callbackVerification": "none",
+      "statusMappingRef": "opencrvs-action-to-filing",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The application file of the notification is kept by the FPSOT service with the event id, the tracking id and the registration number."
+    },
+    {
+      "code": "crvs-trigger-receiver",
+      "target": "civil-registration",
+      "profile": "opencrvs-trigger-receiver",
+      "direction": "inbound",
+      "pinRef": "opencrvs-countryconfig",
+      "credentialKind": "oauth-client-credentials",
+      "credentialRef": "secret-store://opencrvs/confirm-client",
+      "scopes": [
+        "record.action.accept[event=birth]",
+        "record.action.reject[event=birth]",
+        "record.read[event=birth]"
+      ],
+      "callbackVerification": "none",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The filing of the FPSOT register is sealed by the FPSOT service after the re-read; the trigger payload is forwarded by ids only."
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000601",
+      "adapterCode": "crvs-notifier",
+      "kind": "send",
+      "at": "2026-12-05T14:00:00Z",
+      "endpoint": "/api/events/events",
+      "idempotencyKey": "019b1000-0000-7000-8000-000000000602",
+      "providerObjectId": "test-evt-4d2c",
+      "recordRef": "019b1000-0000-7000-8000-000000000602",
+      "stateChanged": true,
+      "scopesUsed": [
+        "record.create[event=birth]"
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000603",
+      "adapterCode": "crvs-notifier",
+      "kind": "send",
+      "at": "2026-12-05T14:00:02Z",
+      "endpoint": "/api/events/events/{eventId}/notify",
+      "idempotencyKey": "019b1000-0000-7000-8000-000000000602",
+      "providerObjectId": "test-evt-4d2c",
+      "recordRef": "019b1000-0000-7000-8000-000000000602",
+      "stateChanged": true,
+      "scopesUsed": [
+        "record.notify[event=birth]"
+      ],
+      "forwardedKeys": [
+        "transactionId",
+        "declaration",
+        "annotation"
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000604",
+      "adapterCode": "crvs-trigger-receiver",
+      "kind": "trigger-received",
+      "at": "2026-12-06T09:30:00Z",
+      "endpoint": "action trigger handler of the country configuration",
+      "providerObjectId": "test-evt-4d2c",
+      "productStatus": "REGISTER",
+      "outcome": "hint-recorded",
+      "stateChanged": false,
+      "forwardedKeys": [
+        "eventId",
+        "actionId",
+        "type",
+        "trackingId"
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000605",
+      "adapterCode": "crvs-trigger-receiver",
+      "kind": "re-read",
+      "at": "2026-12-06T09:30:01Z",
+      "endpoint": "/api/events/events/{eventId}",
+      "providerObjectId": "test-evt-4d2c",
+      "reReadOf": "019b1000-0000-7000-8000-000000000604",
+      "outcome": "applied",
+      "stateChanged": true,
+      "productStatus": "REGISTER",
+      "mappedValue": "decided",
+      "recordRef": "019b1000-0000-7000-8000-000000000602",
+      "scopesUsed": [
+        "record.read[event=birth]"
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000606",
+      "adapterCode": "crvs-trigger-receiver",
+      "kind": "action-confirmed",
+      "at": "2026-12-06T09:30:02Z",
+      "endpoint": "POST accept with the dedicated client",
+      "providerObjectId": "test-evt-4d2c",
+      "outcome": "accepted",
+      "stateChanged": false,
+      "scopesUsed": [
+        "record.action.accept[event=birth]"
+      ]
+    }
+  ]
+}

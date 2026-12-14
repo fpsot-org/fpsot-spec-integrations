@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the consultations page (INT-011, INT-100). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: decidim
+    target: consultations
+    product: Decidim (decidim/decidim)
+    repository: https://github.com/decidim/decidim
+    tag: v0.32.3
+    commit: 3f3c20683d32562dc2c4aa88ec7076f16ceeea77
+    dateRead: "2026-12-12"
+    releaseDate: "2026-11-24"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "GraphQL at POST /api; API credentials at /api/sign_in; OAuth with PKCE and the scopes api:read and api:write; Rack::Attack 100 requests a minute by default; locales en, fr and fr-CA"
+    note: Security updates cover the last two minor versions, 0.32.x and 0.31.x on the date read.
+    endpoints:
+      - {method: POST, path: "/api/sign_in", purpose: "Exchange API credentials for a token.", ruleIds: [INT-100]}
+      - {method: DELETE, path: "/api/sign_out", purpose: "Revoke the token.", ruleIds: [INT-100]}
+      - {method: MUTATION, path: "component.proposals.createProposal", purpose: "Post a proposal into an admin-created component.", ruleIds: [INT-101]}
+      - {method: QUERY, path: "participatoryProcess.components.proposals", purpose: "Read proposals, comments and counts.", ruleIds: [INT-102]}
+      - {method: GET, path: "/open-data/download", purpose: "The nightly export of the organization.", ruleIds: [INT-102]}
+  - code: consul-democracy
+    target: consultations
+    product: Consul Democracy (consuldemocracy/consuldemocracy)
+    repository: https://github.com/consuldemocracy/consuldemocracy
+    tag: "2.6.1"
+    commit: 0f268cbe6c1253fc13f4f2fc0613f032e8a502a5
+    dateRead: "2026-12-12"
+    releaseDate: "2026-10-08"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "read-only public GraphQL at /graphql; 25 items a page; depth 8; types defined by each instance in app/graphql/types"
+    note: No write API; the hand-off of a proposal is out of band.
+    endpoints:
+      - {method: POST, path: "/graphql", purpose: "Read proposals, debates, comments and votes.", ruleIds: [INT-103]}

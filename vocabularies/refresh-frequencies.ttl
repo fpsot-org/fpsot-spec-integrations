@@ -1,0 +1,196 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Concept scheme refresh-frequencies of the FPSOT integrations specification, release 0.1.0 (VOC-050, VOC-051).
+# This Turtle file is the source; refresh-frequencies.jsonld and refresh-frequencies.csv are generated from it with check-scheme.py.
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/continuous> a skos:Concept ;
+    skos:definition "The data changes continuously and the export follows it."@en,
+        "Les données changent en continu et l’exportation les suit."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "continuous" ;
+    skos:prefLabel "Continuous"@en,
+        "Continue"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/UPDATE_CONT> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/hourly> a skos:Concept ;
+    skos:definition "Refreshed every hour."@en,
+        "Rafraîchie chaque heure."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "hourly" ;
+    skos:prefLabel "Hourly"@en,
+        "Horaire"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/HOURLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/daily> a skos:Concept ;
+    skos:definition "Refreshed every day."@en,
+        "Rafraîchie chaque jour."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "daily" ;
+    skos:prefLabel "Daily"@en,
+        "Quotidienne"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/DAILY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/weekly> a skos:Concept ;
+    skos:definition "Refreshed every week."@en,
+        "Rafraîchie chaque semaine."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "weekly" ;
+    skos:prefLabel "Weekly"@en,
+        "Hebdomadaire"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/WEEKLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/biweekly> a skos:Concept ;
+    skos:definition "Refreshed every two weeks."@en,
+        "Rafraîchie toutes les deux semaines."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "biweekly" ;
+    skos:prefLabel "Biweekly"@en,
+        "Bimensuelle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/BIWEEKLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/monthly> a skos:Concept ;
+    skos:definition "Refreshed every month."@en,
+        "Rafraîchie chaque mois."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "monthly" ;
+    skos:prefLabel "Monthly"@en,
+        "Mensuelle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/MONTHLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/bimonthly> a skos:Concept ;
+    skos:definition "Refreshed every two months."@en,
+        "Rafraîchie tous les deux mois."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "bimonthly" ;
+    skos:prefLabel "Bimonthly"@en,
+        "Bimestrielle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/BIMONTHLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/quarterly> a skos:Concept ;
+    skos:definition "Refreshed every three months."@en,
+        "Rafraîchie tous les trois mois."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "quarterly" ;
+    skos:prefLabel "Quarterly"@en,
+        "Trimestrielle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/QUARTERLY> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/semiannual> a skos:Concept ;
+    skos:definition "Refreshed every six months."@en,
+        "Rafraîchie tous les six mois."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "semiannual" ;
+    skos:prefLabel "Semiannual"@en,
+        "Semestrielle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/ANNUAL_2> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/annual> a skos:Concept ;
+    skos:definition "Refreshed every year."@en,
+        "Rafraîchie chaque année."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "annual" ;
+    skos:prefLabel "Annual"@en,
+        "Annuelle"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/ANNUAL> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/biennial> a skos:Concept ;
+    skos:definition "Refreshed every two years."@en,
+        "Rafraîchie tous les deux ans."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "biennial" ;
+    skos:prefLabel "Biennial"@en,
+        "Biennale"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/BIENNIAL> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/triennial> a skos:Concept ;
+    skos:definition "Refreshed every three years."@en,
+        "Rafraîchie tous les trois ans."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "triennial" ;
+    skos:prefLabel "Triennial"@en,
+        "Triennale"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/TRIENNIAL> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/quinquennial> a skos:Concept ;
+    skos:definition "Refreshed every five years."@en,
+        "Rafraîchie tous les cinq ans."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "quinquennial" ;
+    skos:prefLabel "Quinquennial"@en,
+        "Quinquennale"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/QUINQUENNIAL> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/as-needed> a skos:Concept ;
+    skos:definition "Refreshed when the body decides that it must be."@en,
+        "Rafraîchie quand l’organisme décide qu’elle doit l’être."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "as-needed" ;
+    skos:prefLabel "As needed"@en,
+        "Au besoin"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/AS_NEEDED> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/irregular> a skos:Concept ;
+    skos:definition "Refreshed at intervals that follow no rule."@en,
+        "Rafraîchie à des intervalles qui ne suivent aucune règle."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "irregular" ;
+    skos:prefLabel "Irregular"@en,
+        "Irrégulière"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/IRREG> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies/concepts/not-planned> a skos:Concept ;
+    skos:definition "No refresh is planned: the export is a frozen snapshot."@en,
+        "Aucun rafraîchissement n’est prévu : l’exportation est un instantané figé."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/refresh-frequencies> ;
+    skos:notation "not-planned" ;
+    skos:prefLabel "Not planned"@en,
+        "Non planifiée"@fr ;
+    skos:exactMatch <http://publications.europa.eu/resource/authority/frequency/NOT_PLANNED> ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/refresh-frequencies> .
+
+<https://fpsot.org/vocabularies/refresh-frequencies> a skos:ConceptScheme ;
+    dct:license <https://spdx.org/licenses/Community-Spec-1.0> ;
+    dct:modified "2026-12-13"^^xsd:date ;
+    dct:publisher <https://fpsot.org/> ;
+    dct:references <http://publications.europa.eu/resource/authority/frequency> ;
+    owl:versionInfo "0.1.0" ;
+    skos:definition "How often an FPSOT export refreshes, mapped onto the frequency authority list of the European Union, release 20261209-0 (INT-092, INT-096, VOC-041). Open list."@en,
+        "Fréquence de rafraîchissement d’une exportation FPSOT, mise en correspondance avec la liste d’autorité des fréquences de l’Union européenne, version 20261209-0 (INT-092, INT-096, VOC-041). Liste ouverte."@fr ;
+    skos:hasTopConcept <https://fpsot.org/vocabularies/refresh-frequencies/concepts/continuous>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/hourly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/daily>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/weekly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/biweekly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/monthly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/bimonthly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/quarterly>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/semiannual>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/annual>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/biennial>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/triennial>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/quinquennial>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/as-needed>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/irregular>,
+        <https://fpsot.org/vocabularies/refresh-frequencies/concepts/not-planned> ;
+    skos:prefLabel "Refresh frequencies"@en,
+        "Fréquences de rafraîchissement"@fr ;
+    skos:scopeNote "Open list: a minor release can add concepts, since the crosswalk grows with the portals that adapters serve."@en,
+        "Liste ouverte : une version mineure peut ajouter des concepts, puisque la table de correspondance grandit avec les portails que servent les adaptateurs."@fr .

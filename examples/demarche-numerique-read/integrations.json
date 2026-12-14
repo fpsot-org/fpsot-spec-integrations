@@ -1,0 +1,202 @@
+{
+  "adapters": [
+    {
+      "code": "dn-reader",
+      "target": "demarche-numerique",
+      "direction": "read",
+      "pinRef": "demarche-numerique",
+      "credentialKind": "bearer-token",
+      "credentialRef": "secret-store://demarche-numerique/4471/read-token",
+      "callbackVerification": "body-signature",
+      "statusMappingRef": "demarche-numerique-dossier-state",
+      "languagesSurfaced": [
+        "fr",
+        "en"
+      ],
+      "lossyTransform": true,
+      "unsupportedFeatures": [
+        "CarteChampDescriptor",
+        "RepetitionChampDescriptor nested in a repetition",
+        "EngagementJuridiqueChampDescriptor",
+        "ReferentielChampDescriptor"
+      ],
+      "systemOfRecordNote": "The sealed dossier answers and the application file are kept by the FPSOT service; the French labels of the product are kept beside the English labels of the FPSOT catalog."
+    }
+  ],
+  "formDefinitions": [
+    {
+      "url": "https://demarches.collectivite-exemple.example/demarches/4471",
+      "version": "rev-2026-11-20",
+      "status": "active",
+      "title": [
+        {
+          "language": "fr",
+          "text": "Demande de subvention associative"
+        },
+        {
+          "language": "en",
+          "text": "Grant application for associations"
+        }
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "profiles": [
+        "core"
+      ],
+      "publishedAt": "2026-11-02T14:00:00Z",
+      "collectionNotice": [
+        {
+          "language": "fr",
+          "uri": "https://collectivite-exemple.example/fr/donnees-personnelles"
+        },
+        {
+          "language": "en",
+          "uri": "https://collectivite-exemple.example/en/personal-data"
+        }
+      ],
+      "questions": [
+        {
+          "id": "champ101",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "fr",
+              "text": "Nom de l’association"
+            },
+            {
+              "language": "en",
+              "text": "Name of the association"
+            }
+          ],
+          "required": true,
+          "purpose": "identify-applicant"
+        },
+        {
+          "id": "champ102",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "fr",
+              "text": "Montant demandé"
+            },
+            {
+              "language": "en",
+              "text": "Amount requested"
+            }
+          ],
+          "required": true,
+          "purpose": "assess-eligibility"
+        }
+      ],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "champ101": {
+            "type": "string"
+          },
+          "champ102": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "champ101",
+          "champ102"
+        ]
+      }
+    }
+  ],
+  "formReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000401",
+      "adapterCode": "dn-reader",
+      "productFormId": "4471",
+      "productVersion": "UHJvY2VkdXJlUmV2aXNpb24tOTk",
+      "productVersionStatus": "activeRevision",
+      "formUrl": "https://demarches.collectivite-exemple.example/demarches/4471",
+      "formVersion": "rev-2026-11-20",
+      "mappedStatus": "active",
+      "readAt": "2026-12-08T09:00:00Z",
+      "elementCount": 6,
+      "mappedCount": 5,
+      "unsupportedElements": [
+        "CarteChampDescriptor"
+      ]
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000402",
+      "adapterCode": "dn-reader",
+      "kind": "callback-received",
+      "at": "2026-12-08T10:15:03Z",
+      "endpoint": "/integrations/demarche-numerique/webhooks",
+      "providerObjectId": "dossier-88213",
+      "verification": "body-signature",
+      "verificationDetail": {
+        "constantTimeCompare": true,
+        "signedOverRawBody": true,
+        "timestampAgeSeconds": 3,
+        "windowSeconds": 300
+      },
+      "outcome": "hint-recorded",
+      "stateChanged": false,
+      "productStatus": "en_instruction",
+      "note": "Event application_review_started; the webhook signals a change and the dossier query gives the state."
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000403",
+      "adapterCode": "dn-reader",
+      "kind": "re-read",
+      "at": "2026-12-08T10:15:04Z",
+      "endpoint": "dossier",
+      "providerObjectId": "dossier-88213",
+      "reReadOf": "019b1000-0000-7000-8000-000000000402",
+      "outcome": "applied",
+      "stateChanged": true,
+      "productStatus": "en_instruction",
+      "mappedValue": "in-review",
+      "recordRef": "019b1000-0000-7000-8000-000000000404"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000405",
+      "adapterCode": "dn-reader",
+      "kind": "callback-rejected",
+      "at": "2026-12-08T11:40:00Z",
+      "endpoint": "/integrations/demarche-numerique/webhooks",
+      "verification": "body-signature",
+      "verificationDetail": {
+        "constantTimeCompare": true,
+        "signedOverRawBody": true,
+        "timestampAgeSeconds": 940,
+        "windowSeconds": 300
+      },
+      "outcome": "rejected",
+      "stateChanged": false,
+      "note": "Outside the five-minute window."
+    }
+  ],
+  "submissionReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000406",
+      "adapterCode": "dn-reader",
+      "productSubmissionId": "dossier-88213",
+      "productFormVersion": "UHJvY2VkdXJlUmV2aXNpb24tOTk",
+      "createdAtProduct": "2026-12-07T16:40:00Z",
+      "readAt": "2026-12-08T10:15:04Z",
+      "answerKeys": [
+        "Q2hhbXAtMTAx",
+        "Q2hhbXAtMTAy"
+      ],
+      "integrity": {
+        "algorithm": "SHA-256",
+        "value": "a3b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9"
+      },
+      "fileRef": "019b1000-0000-7000-8000-000000000404",
+      "productState": "en_instruction",
+      "mappedFileState": "in-review"
+    }
+  ]
+}

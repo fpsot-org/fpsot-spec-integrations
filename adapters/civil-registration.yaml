@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the civil-registration page (INT-011, INT-070). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: opencrvs-core
+    target: civil-registration
+    product: OpenCRVS core (opencrvs/opencrvs-core)
+    repository: https://github.com/opencrvs/opencrvs-core
+    tag: v2.1.4
+    commit: 377e3d52271123932b100894f003531d1bcf8fbd
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-03"
+    license: MPL-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "events API, OpenAPI 3.1.0 document titled OpenCRVS API version 2.0.0, base /api/events; OAuth 2.0 client credentials at /auth/token"
+    note: >-
+      The OpenAPI document was read from the embedded fragments of the events API page of the
+      documentation on 2026-12-13; it covers nine paths and omits /events/search, which the router
+      source at the pinned commit declares.
+    endpoints:
+      - {method: POST, path: "/auth/token", purpose: "Client credentials of a system client.", ruleIds: [INT-073]}
+      - {method: GET, path: "/api/events/config", purpose: "Read the event configurations of the deployment.", ruleIds: [INT-070]}
+      - {method: POST, path: "/api/events/events", purpose: "Create an event with a transactionId.", ruleIds: [INT-071]}
+      - {method: POST, path: "/api/events/events/{eventId}/notify", purpose: "Notify an existing event.", ruleIds: [INT-071]}
+      - {method: POST, path: "/api/events/events/notify", purpose: "Create and notify in one call, system clients only.", ruleIds: [INT-071]}
+      - {method: GET, path: "/api/events/events/{eventId}", purpose: "Read the event document again before acting.", ruleIds: [INT-074]}
+      - {method: POST, path: "/api/events/events/search", purpose: "Search events; declared in the router source.", ruleIds: [INT-075]}
+      - {method: RECEIVE, path: "action trigger handler of the country configuration", purpose: "Receive the record document of an action and forward ids to the FPSOT service.", ruleIds: [INT-072]}
+  - code: opencrvs-countryconfig
+    target: civil-registration
+    product: OpenCRVS country configuration template (opencrvs/opencrvs-countryconfig)
+    repository: https://github.com/opencrvs/opencrvs-countryconfig
+    tag: v2.0.7
+    commit: 00e5f63dfffcb9732593b04501ade8c32b6d2a3d
+    dateRead: "2026-12-12"
+    releaseDate: "2026-11-24"
+    license: not-asserted
+    licenseVerified: false
+    networkCopyleft: false
+    apiVersion: "the release line that core v2.1.x deployments fork; event types, declaration field ids, scopes and triggers live here"
+    note: The repository states no license that the API of the forge detects; the deployed fork of a country carries its own.
+  - code: opencrvs-dci-crvs-api
+    target: civil-registration
+    product: OpenCRVS DCI CRVS API (opencrvs/dci-crvs-api)
+    repository: https://github.com/opencrvs/dci-crvs-api
+    tag: none
+    commit: d38db5c096cd781becd76849fb5585db87eef125
+    dateRead: "2026-12-12"
+    license: not-asserted
+    licenseVerified: false
+    networkCopyleft: false
+    apiVersion: "DCI CRVS interface v1.0.0; the bridge targets OpenCRVS v1.9 and is maintained apart"
+    note: The repository tags no release; the pin is the commit of the default branch read on the date.
+    endpoints:
+      - {method: POST, path: "/registry/sync/search", purpose: "Read records through the DCI CRVS interface.", ruleIds: [INT-075]}
+      - {method: GET, path: "/.well-known/jwks.json", purpose: "Keys of the bridge.", ruleIds: [INT-075]}

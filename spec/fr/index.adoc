@@ -1,8 +1,127 @@
 = Spécification FPSOT sur les intégrations
 include::_fpsot-terms.adoc[]
 
-Remplacez cette page par le texte normatif de la spécification.
-Commencez par la portée, puis les classes de conformité, puis les exigences.
+Un organisme public construit rarement son propre service de notification ou son propre concepteur de formulaires.
+Il construit encore moins son propre portail de données ouvertes.
+
+Il se relie à un produit qui existe déjà.
+La liaison est l’endroit où les enregistrements disparaissent.
+Un accusé de livraison fixe un état que le fournisseur contredit plus tard.
+Une soumission de formulaire reste dans le stockage du fournisseur et n’atteint jamais le dossier.
+Un jeu de données arrive sur un portail avec un mot de fréquence qu’aucun autre portail ne comprend.
+
+Cette spécification est un recueil de notes d’intégration.
+Chaque note est une page sur une cible d’intégration externe.
+La page tient un contrat d’adaptateur et des remarques de conformité.
+Elle tient aussi une correspondance avec les règles des autres spécifications de la {abbr-fpsot-first}.
+Le recueil est informatif pour toute autre spécification de la {abbr-fpsot}.
+Les règles d’une page ne lient qu’un adaptateur qui revendique cette page.
+
+Aucune règle sœur n’exige cette spécification.
+Un organisme qui n’emploie aucun des produits n’a besoin d’aucune de ses pages.
+
+image::../../diagrams/targets-map-fr.svg["Les neuf cibles autour des spécifications qu’elles servent : notify et les trois propriétaires de formulaire servent la spécification sur les demandes, json-forms rend ses formulaires, l’état civil sert les spécifications sur les registres et sur les demandes, les prestations servent les spécifications sur les frais et sur les registres, les données ouvertes servent les exportations des spécifications sur les permis, les requêtes de service et les vocabulaires, et les consultations servent les spécifications sur les décisions et sur les affaires."]
+
+== Portée et nature
+
+[[INT-001]]
+*INT-001.* Cette spécification est informative pour toute autre spécification de la {abbr-fpsot}.
+Ses règles ne lient qu’un adaptateur qui revendique une page de cette spécification pour une cible.
+Un adaptateur qui revendique une page DOIT respecter les règles de cette page et les conventions INT-010 à INT-019.
+Il DOIT indiquer quelle épingle de la page il suit, selon INT-011.
+
+Cette version compte neuf cibles.
+Ce sont deux services de notification, un moteur de rendu de formulaires et trois propriétaires de formulaire.
+Ce sont aussi un système d’état civil, les interfaces de prestations, les portails de données ouvertes et les consultations.
+Chacune a une page.
+La page dit ce que le produit offre, ce que l’adaptateur en fait et quelles règles sœurs le résultat respecte.
+
+== Classes de conformité
+
+[[INT-002]]
+*INT-002.* Une partie qui revendique la conformité DOIT indiquer un ou plusieurs noms de {term-conformance-class} de la forme `adapter for <target>`.
+Les cibles sont `notify`, `gc-forms`, `demarche-numerique`, `odk`, `civil-registration`, `benefits`, `open-data` et `consultations`.
+Une interface qui rend des formulaires avec JSON Forms revendique plutôt `renderer for json-forms`.
+Elle n’échange rien avec un produit.
+Une partie PEUT revendiquer un profil d’une page à côté de la classe.
+Le profil `gc` de la page notify en est un.
+
+Une revendication nomme la version de cette spécification et l’épingle de la cible.
+Un produit que personne n’a épinglé n’est pas une cible.
+
+== Statut juridique
+
+[[INT-003]]
+*INT-003.* Une page NE DOIT PAS affirmer qu’un adaptateur, un produit ou un message respecte une loi.
+L’admissibilité, la résidence, le fondement juridique d’une publication et la licence d’un jeu de données sont des valeurs de `jurisdictions/`.
+Une convention ou une règle de page NE DOIT PAS énoncer une telle valeur.
+La page des questions pour les conseillers juridiques énumère ce qu’un juriste doit régler.
+
+Cette spécification ne constitue pas un avis juridique.
+Un organisme lit les données juridictionnelles de son pays et de sa subdivision.
+Quand une ligne des données dit « à vérifier », l’organisme consulte un juriste.
+
+== Comment lire une page
+
+[[INT-004]]
+*INT-004.* Chaque page cible DOIT avoir cinq sections.
+Ce sont « Version épinglée », « Contrat d’adaptateur », « Correspondance avec les règles FPSOT », « Remarques de conformité » et « Lacunes connues ».
+Elle PEUT avoir une section « Note juridictionnelle » et une section « Comparaison ».
+La version épinglée DOIT concorder avec le fichier d’épingles `adapters/<target>.yaml`, par l’étiquette, le commit et la date de lecture.
+Une déclaration d’adaptateur DOIT être un enregistrement de la classe `AdapterDeclaration` de `model/integrations.yaml`.
+Les exemples de `examples/` en montrent une par cible.
+
+Le modèle de cette spécification importe les modèles des types de données, des demandes et des frais.
+Il les importe aux versions que cette page énumère.
+
+Les modèles des demandes et des frais définissent chacun `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` et `MonthDay`.
+Le modèle des intégrations NE DOIT PAS typer un attribut par l’un de ces cinq noms.
+Il DOIT préfixer ses propres noms de classe.
+Chaque événement de `registry/events/` nomme son acteur par un identifiant opaque, selon OBS-092.
+Il ne tient que des identifiants, des codes et des instants, selon API-103.
+
+La version épinglée nomme le produit, son étiquette, son commit complet, la date de lecture et sa licence.
+Le contrat d’adaptateur tient les règles.
+La correspondance dit quelle règle sœur chaque enregistrement respecte, par identifiant et jamais par une copie de son texte.
+Les remarques de conformité disent ce qu’un test peut vérifier.
+Les lacunes connues disent ce que personne n’a lu.
+
+== Versions
+
+Cette version cite ces versions des autres spécifications.
+
+* Demandes v0.2.0 et frais v0.1.0, que le modèle importe.
+* Registres v0.1.0, affaires v0.1.0, rendez-vous v0.1.0, requêtes de service v0.1.0 et permis v0.1.0.
+* Décisions v0.2.0, types de données v0.1.2 et modèles de données v0.1.1.
+* Vocabulaires v0.1.0, API RESTful v0.2.0, identité v0.1.0 et observabilité v0.1.1.
+* Enregistrements signés v0.1.1, sécurité v0.1.1 et tests v0.1.1.
+* Accessibilité v0.1.1 et internationalisation v0.1.3.
+* Rédaction v0.2.16, nommage v0.5.2 et documentation v0.3.1.
+
+Le modèle est le premier modèle sœur qui importe la version v0.2.0 des demandes.
+Les épingles des produits portent la date du 2026-12-12, le jour où la recherche les a lus.
+
+== Exemples
+
+Le dossier `examples/` tient neuf exemples synthétiques, un par page cible.
+Chaque organisme, personne, domaine, clé et identifiant qu’ils contiennent est fictif.
+
+* `notify-gc/` envoie un message, reçoit un rappel et relit le message.
+Il met l’état en correspondance avec APP-087 et vérifie sa référence avant un renvoi.
+* `json-forms-render/` rend un formulaire APP-020 avec un validateur 2020-12 injecté et un catalogue de messages.
+* `gc-forms-read/` lit une version de gabarit en une définition de formulaire et une soumission en réponses scellées.
+Il confirme la soumission dans la fenêtre.
+* `demarche-numerique-read/` lit une révision en un schéma, vérifie un rappel, relit le dossier et met son état en correspondance.
+* `odk-read/` lit une version publiée de formulaire avec sa liste déclarée des éléments non pris en charge.
+* `opencrvs-notify-and-trigger/` notifie un événement avec un identifiant de transaction.
+Il reçoit ensuite un déclencheur qu’un client dédié confirme.
+* `benefits-dci/` interroge un registre avec un profil de signature déclaré et met un état de versement en correspondance avec FEE-043.
+* `open-data-permits/` décrit une exportation de permis comme jeu de données DCAT-AP 3 et la pousse vers deux profils de portail.
+* `decidim-proposals/` publie des propositions et relit des nombres et du texte.
+* `features/` tient les scénarios en anglais et en français.
+
+Le script `examples/test-examples.sh` exécute `examples/check-examples.py` et `adapters/check-pins.py` sur des copies altérées de ces fichiers.
+Chaque copie échoue pour la règle que son cas nomme.
 
 == Conformité
 
@@ -11,35 +130,32 @@ ____
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 (link:https://www.rfc-editor.org/info/rfc2119[RFC 2119], link:https://www.rfc-editor.org/info/rfc8174[RFC 8174]) when, and only when, they appear in all capitals, as shown here.
 ____
 
-Les mots clés suivent l'exigence WRT-010 de la spécification de rédaction de la {abbr-fpsot-first}.
-La version française emploie les mots clés français de l'exigence WRT-011.
+Les mots clés suivent l’exigence WRT-010 de la spécification de rédaction de la {abbr-fpsot}.
+La version française emploie les mots clés français de l’exigence WRT-011.
 
-== Exigences
+== Normes et produits
 
-Donnez à chaque exigence une ancre avec son identifiant, juste au-dessus de son paragraphe.
-L'ancre ressemble à `+[[XYZ-001]]+`.
-L'exemple ci-dessous montre la forme. Remplacez-le par la première exigence.
-
-[[TPL-001]]
-*TPL-001.* Un énoncé normatif DOIT employer un des mots clés du {abbr-bcp-first} 14, en majuscules.
-Le mot clé donne sa force à la règle.
+Les pages résument la documentation des produits et les normes externes dans leurs propres mots et n’en reprennent aucun texte.
+Les noms de champs, les chemins des points d’accès et les mots d’état sont des faits.
+Ils paraissent tels que les produits les écrivent.
+Le modèle suit link:https://linkml.io/linkml/[LinkML].
+Les événements suivent les versions que la spécification sur l’API RESTful épingle.
 
 == Références
-
-Donnez ici chaque source externe que cite cette page, avec la même adresse que son lien dans le texte.
-Chaque entrée donne le titre, l'éditeur, la version, la date et une copie archivée.
 
 === Références normatives
 
 * link:https://www.rfc-editor.org/info/rfc2119[RFC 2119, Key words for use in RFCs to Indicate Requirement Levels], IETF, BCP 14, 1997-03. link:https://web.archive.org/web/20261103005705/https://www.rfc-editor.org/info/rfc2119/[Copie archivée]
 * link:https://www.rfc-editor.org/info/rfc8174[RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words], IETF, BCP 14, 2017-05. link:https://web.archive.org/web/20261103005743/https://www.rfc-editor.org/info/rfc8174/[Copie archivée]
 
-== Historique du document
+=== Références informatives
 
-Ajoutez une ligne pour chaque version qui modifie cette page.
+* link:https://linkml.io/linkml/[LinkML documentation], Linked Data Modeling Language. link:https://web.archive.org/web/20261107221213/https://linkml.io/linkml/[Copie archivée]
+
+== Historique du document
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.0 |2026-11-03 |Première version.
+|0.1.0 |Non publiée |Première version.
 |===

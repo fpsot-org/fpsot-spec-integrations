@@ -1,0 +1,193 @@
+{
+  "@context": {
+    "dct": "http://purl.org/dc/terms/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "https://fpsot.org/vocabularies/adapter-directions",
+      "@type": "skos:ConceptScheme",
+      "dct:license": {
+        "@id": "https://spdx.org/licenses/Community-Spec-1.0"
+      },
+      "dct:modified": {
+        "@type": "xsd:date",
+        "@value": "2026-12-13"
+      },
+      "dct:publisher": {
+        "@id": "https://fpsot.org/"
+      },
+      "owl:versionInfo": "0.1.0",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The direction in which an adapter moves data between the FPSOT service and an outside product (INT-004). Closed list."
+        },
+        {
+          "@language": "fr",
+          "@value": "Direction dans laquelle un adaptateur déplace des données entre le service FPSOT et un produit externe (INT-004). Liste fermée."
+        }
+      ],
+      "skos:hasTopConcept": [
+        {
+          "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/inbound"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/outbound"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/read"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/render"
+        }
+      ],
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Adapter directions"
+        },
+        {
+          "@language": "fr",
+          "@value": "Directions des adaptateurs"
+        }
+      ],
+      "skos:scopeNote": [
+        {
+          "@language": "en",
+          "@value": "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."
+        },
+        {
+          "@language": "fr",
+          "@value": "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."
+        }
+      ]
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/inbound",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The adapter receives messages or triggers from the product and forwards them to the FPSOT service."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’adaptateur reçoit des messages ou des déclencheurs du produit et les transmet au service FPSOT."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      },
+      "skos:notation": "inbound",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Inbound"
+        },
+        {
+          "@language": "fr",
+          "@value": "Entrant"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/outbound",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The adapter sends records or messages of the FPSOT service to the product."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’adaptateur envoie des enregistrements ou des messages du service FPSOT au produit."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      },
+      "skos:notation": "outbound",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Outbound"
+        },
+        {
+          "@language": "fr",
+          "@value": "Sortant"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/read",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The adapter reads form descriptors, submissions, records or contributions at the product."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’adaptateur lit des descripteurs de formulaire, des soumissions, des enregistrements ou des contributions chez le produit."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      },
+      "skos:notation": "read",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Read"
+        },
+        {
+          "@language": "fr",
+          "@value": "Lecture"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/adapter-directions/concepts/render",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The adapter is a renderer profile of a front end and exchanges nothing with a product."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’adaptateur est un profil de moteur de rendu d’une interface et n’échange rien avec un produit."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      },
+      "skos:notation": "render",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Render"
+        },
+        {
+          "@language": "fr",
+          "@value": "Rendu"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/adapter-directions"
+      }
+    }
+  ]
+}

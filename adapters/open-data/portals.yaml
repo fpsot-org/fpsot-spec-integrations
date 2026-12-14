@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The portal profiles of the open-data page (INT-096, INT-097). Each portal was read through its
+# status_show and scheming_dataset_schema_show calls on 2026-12-12, and the federal schema in the
+# ckanext-canada repository at commit 63daba74b570ffc22b42c253009b68677e5a571a. The licence ids,
+# the frequency codes and the field names are facts of each portal. This file holds no legal value;
+# the legal basis of publication and the licence terms are in jurisdictions/.
+portalProfiles:
+  - code: open-canada
+    name: Open Government Portal of Canada (open.canada.ca and ouvert.canada.ca)
+    apiBase: https://open.canada.ca/data/en/api/3/action/
+    ckanVersion: "2.10.8"
+    ckanVersionReadAt: "2026-12-12"
+    schemaSource: https://raw.githubusercontent.com/open-data/ckanext-canada/63daba74b570ffc22b42c253009b68677e5a571a/ckanext/canada/schemas/presets.yaml
+    writesAllowed: false
+    writeNote: The public portal accepts GET only; writes happen in the registry of the portal, which the research did not read.
+    languageHandling: fluent-en-fr
+    requiredFields:
+      - {name: title_translated, kind: fluent-text, fpsotSource: "the title of the export in en and fr"}
+      - {name: notes_translated, kind: fluent-text, fpsotSource: "the description with the grain and the generalization method in en and fr"}
+      - {name: keywords, kind: fluent-tags, fpsotSource: "keywords in en and fr"}
+      - {name: subject, kind: multiple-choice, fpsotSource: "a subject of the list of nineteen"}
+      - {name: frequency, kind: choice, fpsotSource: "the refresh value through the crosswalk"}
+      - {name: jurisdiction, kind: choice, fpsotSource: "fixed: federal"}
+      - {name: license_id, kind: choice, fpsotSource: "fixed: ca-ogl-lgo"}
+      - {name: date_published, kind: date, fpsotSource: "the first publication day"}
+      - {name: ready_to_publish, kind: boolean, fpsotSource: "fixed: true once the body approves"}
+      - {name: imso_approval, kind: boolean, fpsotSource: "the approval of the information management senior official"}
+      - {name: collection, kind: choice, fpsotSource: "fixed: primary"}
+      - {name: topic_category, kind: multiple-choice, fpsotSource: "an ISO 19115 topic category"}
+    licenseIds: [ca-ogl-lgo]
+    frequencyField: frequency
+    frequencyCodes: [as_needed, continual, P1D, P0.33W, P0.5W, P1W, P2W, P0.5M, P1M, P2M, P3M, P4M, P6M, P1Y, P2Y, P3Y, P4Y, P5Y, irregular, not_planned, unknown]
+    note: "The portal serializes dct:accrualPeriodicity as a plain literal of its own code, not as a frequency authority URI; the dcat-feed of the FPSOT product carries the URI and the push carries the code."
+  - code: donnees-quebec
+    name: Données Québec
+    apiBase: https://www.donneesquebec.ca/recherche/api/3/action/
+    ckanVersion: "2.11.5"
+    ckanVersionReadAt: "2026-12-12"
+    schemaSource: https://www.donneesquebec.ca/recherche/api/3/action/scheming_dataset_schema_show?type=dataset
+    writesAllowed: true
+    writeNote: The API page documents package_create, package_update, package_patch, resource_create, resource_update and resource_patch for producers.
+    languageHandling: single-language-field
+    requiredFields:
+      - {name: title, kind: text, fpsotSource: "the title of the export in the language of the field language"}
+      - {name: notes, kind: text, fpsotSource: "the description with the grain and the generalization method"}
+      - {name: tag_string, kind: tags, fpsotSource: "keywords"}
+      - {name: owner_org, kind: choice, fpsotSource: "the organization of the body on the portal"}
+      - {name: extras_organisation_principale, kind: choice, fpsotSource: "the parent organization"}
+      - {name: license_id, kind: choice, fpsotSource: "fixed: cc-by"}
+      - {name: update_frequency, kind: choice, fpsotSource: "the refresh value through the crosswalk"}
+      - {name: language, kind: choice, fpsotSource: "FR, or FR_EN when both languages are given"}
+      - {name: ext_spatial, kind: choice, fpsotSource: "the territory of the body"}
+      - {name: inv_access_level, kind: choice, fpsotSource: "fixed: open"}
+    licenseIds: [cc-by]
+    frequencyField: update_frequency
+    frequencyCodes: [continuous, hourly, daily, weekly, monthly, bimonthly, quarterly, semiannual, annual, biennial, triennial, quinquennial, asNeeded, irregular, notPlanned, archives]
+    note: "The optional field extras_flag_donnees_normalise names the normalized standards of the portal, among them requetes_citoyennes_311_v1, which SRQ-084 maps for the ca-qc profile. A dataset of a partner city appears with the same UUID on the city portal and here, with a field extras_metadata_modified; the synchronization is not documented publicly."
+  - code: montreal
+    name: Données ouvertes de la Ville de Montréal
+    apiBase: https://donnees.montreal.ca/api/3/action/
+    ckanVersion: "2.11.5"
+    ckanVersionReadAt: "2026-12-12"
+    schemaSource: https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset
+    writesAllowed: true
+    writeNote: The schema accepts writes from an account of the city; no public write documentation was read.
+    languageHandling: single-language-field
+    requiredFields:
+      - {name: title, kind: text, fpsotSource: "the title of the export"}
+      - {name: tag_string, kind: tags, fpsotSource: "keywords"}
+      - {name: owner_org, kind: choice, fpsotSource: "the unit of the city"}
+      - {name: author, kind: text, fpsotSource: "the unit of the city, never a person"}
+      - {name: author_email, kind: choice, fpsotSource: "fixed by the portal to its open data address"}
+      - {name: license_id, kind: choice, fpsotSource: "fixed: cc-by"}
+      - {name: update_frequency, kind: choice, fpsotSource: "the refresh value through the crosswalk"}
+      - {name: language, kind: choice, fpsotSource: "FR, or FR_EN when both languages are given"}
+      - {name: ext_spatial, kind: choice, fpsotSource: "fixed: ville-montreal"}
+      - {name: territoire, kind: multiple-choice, fpsotSource: "the boroughs covered, or montreal"}
+    licenseIds: [cc-by, OGL-Canada-2.0]
+    frequencyField: update_frequency
+    frequencyCodes: [irregular, continuous, hourly, daily, weekly, monthly, quarterly, semiannual, annual, biennial, triennial, notPlanned, asNeeded, quinquennial]
+    aggregatedBy: donnees-quebec
+    note: "The portal emits dct:language as a plain literal and schema:license, and no dct:accrualPeriodicity triple on the permits dataset read."

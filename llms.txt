@@ -1,0 +1,36 @@
+# FPSOT integrations specification
+
+> An informative collection of integration notes, one page per outside product that an FPSOT service connects to: an adapter contract, a mapping onto the rules of the other FPSOT specifications and conformance remarks. The rules of a page bind only an adapter that claims that page. Ten conventions apply to every page: the FPSOT service stays the system of record, every target is pinned by tag, full commit and date, a callback is a hint until the object is read again, the adapter owns idempotency, one credential per direction, data minimization outbound, statuses mapped never replaced, both languages, eligibility and residency as jurisdiction data, the contract is the API not the SaaS. Targets: GC Notify and GOV.UK Notify, JSON Forms, GC Forms, Démarche Numérique, ODK, OpenCRVS with the DCI CRVS interface, DCI and G2P Connect benefits interfaces with OpenSPP, OpenG2P and openIMIS profiles, CKAN and DCAT-AP 3 open data, Decidim with Consul Democracy.
+
+## Specification
+
+- [Overview](spec/en/index.adoc): scope and nature, conformance classes, legal status, how a page is read; INT-001 to INT-004.
+- [Adapter conventions](spec/en/adapter-conventions.adoc): INT-010 to INT-019.
+- [Notify](spec/en/notify.adoc): GC Notify and GOV.UK Notify; INT-020 to INT-026.
+- [JSON Forms](spec/en/json-forms.adoc): a renderer profile; INT-030 to INT-033.
+- [GC Forms](spec/en/gc-forms.adoc): INT-040 to INT-045.
+- [Démarche Numérique](spec/en/demarche-numerique.adoc): INT-050 to INT-054.
+- [ODK](spec/en/odk.adoc): INT-060 to INT-062.
+- [Civil registration](spec/en/civil-registration.adoc): OpenCRVS and the DCI CRVS interface; INT-070 to INT-076.
+- [Benefits](spec/en/benefits.adoc): DCI and G2P Connect, OpenSPP, OpenG2P, openIMIS; INT-080 to INT-086.
+- [Open data](spec/en/open-data.adoc): CKAN and DCAT-AP 3; INT-090 to INT-097.
+- [Consultations](spec/en/consultations.adoc): Decidim and Consul Democracy; INT-100 to INT-103.
+- [Questions for counsel](spec/en/questions-for-counsel.adoc): informative, not legal advice.
+
+## Model, data and examples
+
+- [LinkML model](model/integrations.yaml)
+- [Pins and status mappings](adapters/)
+- [Portal profiles](adapters/open-data/portals.yaml) and [frequency crosswalk](adapters/open-data/frequency-crosswalk.yaml)
+- [Concept schemes](vocabularies/)
+- [Comparison data](jurisdictions/)
+- [Event schemas](registry/events/)
+- Examples: [Notify](examples/notify-gc/integrations.json), [JSON Forms](examples/json-forms-render/integrations.json), [GC Forms](examples/gc-forms-read/integrations.json), [Démarche Numérique](examples/demarche-numerique-read/integrations.json), [ODK](examples/odk-read/integrations.json), [OpenCRVS](examples/opencrvs-notify-and-trigger/integrations.json), [benefits](examples/benefits-dci/integrations.json), [open data](examples/open-data-permits/integrations.json), [Decidim](examples/decidim-proposals/integrations.json)
+- [Scenario](examples/features/en/integrations.feature)
+- [Callback flow diagram](diagrams/callback-flow-en.puml)
+- [How-to guide: connect a service to an outside product](docs/modules/en/pages/index.adoc)
+
+## Optional
+
+- [Agent skill](skill/SKILL.md)
+- [Français](spec/fr/index.adoc)

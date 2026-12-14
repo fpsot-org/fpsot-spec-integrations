@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the odk page (INT-011, INT-060). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: odk-central
+    target: odk
+    product: ODK Central (getodk/central)
+    repository: https://github.com/getodk/central
+    tag: v2026.4.1
+    commit: c0c6a0b3670f9f9a104649fcaaa1e97e540e8766
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-11"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "Central API v1, as docs.getodk.org describes it; forms are ODK XForms 1.0.0 of 2019-11-11"
+    endpoints:
+      - {method: POST, path: "/v1/sessions", purpose: "Open a session of 24 hours.", ruleIds: [INT-060]}
+      - {method: GET, path: "/v1/projects/{id}/forms/{xmlFormId}/versions/{version}.xml", purpose: "Read one published version.", ruleIds: [INT-060]}
+      - {method: GET, path: "/v1/projects/{id}/forms/{xmlFormId}/fields", purpose: "Read the fields in depth-first order with their stable names.", ruleIds: [INT-060]}
+      - {method: GET, path: "/v1/projects/{id}/forms/{xmlFormId}/submissions", purpose: "Poll the submissions; there is no webhook.", ruleIds: [INT-062]}
+      - {method: GET, path: "/v1/projects/{id}/forms/{xmlFormId}.svc", purpose: "Read submissions as OData.", ruleIds: [INT-062]}
+  - code: odk-central-backend
+    target: odk
+    product: ODK Central backend (getodk/central-backend)
+    repository: https://github.com/getodk/central-backend
+    tag: v2026.4.1
+    commit: e8e79703763fb06713b939f74fe010f51b39255f
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "the server behind the Central API; default.sessionLifetime of 24 hours"
+  - code: pyxform
+    target: odk
+    product: pyxform (XLSForm/pyxform)
+    repository: https://github.com/XLSForm/pyxform
+    tag: v5.0.0
+    commit: cd8aa0e58896d84ee1fa6d58fe0b826a85af8b4d
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-03"
+    license: BSD-2-Clause
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "converts XLSForm spreadsheets into ODK XForms"

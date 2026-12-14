@@ -1,0 +1,119 @@
+{
+  "adapters": [
+    {
+      "code": "notify-gc",
+      "target": "notify",
+      "profile": "gc",
+      "direction": "outbound",
+      "pinRef": "gc-notify",
+      "credentialKind": "api-key",
+      "credentialRef": "secret-store://notify/gc/live-key",
+      "callbackVerification": "bearer-token",
+      "statusMappingRef": "notify-delivery",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "allowedLinkDomains": [
+        "demandes.ville-exemple.example"
+      ],
+      "systemOfRecordNote": "The APP-087 notification record of the application file is kept by the FPSOT service; the provider keeps a copy for seven days."
+    }
+  ],
+  "notifications": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000101",
+      "fileId": "019b1000-0000-7000-8000-000000000102",
+      "kind": "action-needed",
+      "channel": "email",
+      "recipientRole": "applicant",
+      "language": "fr",
+      "template": "action-needed-fr",
+      "links": [
+        "https://demandes.ville-exemple.example/suivi"
+      ],
+      "sentAt": "2026-12-10T15:02:00Z",
+      "deliveryStatus": "delivered"
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000103",
+      "adapterCode": "notify-gc",
+      "kind": "send",
+      "at": "2026-12-10T15:02:00Z",
+      "endpoint": "/v2/notifications/email",
+      "providerObjectId": "test-notif-9f2a7c1e",
+      "idempotencyKey": "file-7K2M9QPX4-action-needed-1",
+      "recordRef": "019b1000-0000-7000-8000-000000000102",
+      "stateChanged": true,
+      "personalisation": [
+        {
+          "key": "reference",
+          "value": "7K2M-9QPX-4"
+        },
+        {
+          "key": "deadline",
+          "value": "2026-12-24"
+        },
+        {
+          "key": "link",
+          "value": "https://demandes.ville-exemple.example/suivi"
+        }
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000104",
+      "adapterCode": "notify-gc",
+      "kind": "callback-received",
+      "at": "2026-12-10T15:02:41Z",
+      "endpoint": "/integrations/notify/callbacks",
+      "providerObjectId": "test-notif-9f2a7c1e",
+      "verification": "bearer-token",
+      "verificationDetail": {
+        "constantTimeCompare": true
+      },
+      "outcome": "hint-recorded",
+      "stateChanged": false,
+      "productStatus": "delivered",
+      "note": "status_description In transit is display text and is not stored."
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000105",
+      "adapterCode": "notify-gc",
+      "kind": "re-read",
+      "at": "2026-12-10T15:02:42Z",
+      "endpoint": "/v2/notifications/{notification-id}",
+      "providerObjectId": "test-notif-9f2a7c1e",
+      "reReadOf": "019b1000-0000-7000-8000-000000000104",
+      "outcome": "applied",
+      "stateChanged": true,
+      "productStatus": "delivered",
+      "mappedValue": "delivered"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000106",
+      "adapterCode": "notify-gc",
+      "kind": "poll",
+      "at": "2026-12-10T15:20:00Z",
+      "endpoint": "/v2/notifications?reference=",
+      "idempotencyKey": "file-7K2M9QPX4-action-needed-1",
+      "outcome": "no-change",
+      "stateChanged": false,
+      "note": "Checked before any resend after a timeout: the reference already has a message, so nothing is resent."
+    }
+  ],
+  "notificationStatusReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000107",
+      "notificationId": "019b1000-0000-7000-8000-000000000101",
+      "providerId": "test-notif-9f2a7c1e",
+      "reference": "file-7K2M9QPX4-action-needed-1",
+      "readAt": "2026-12-10T15:02:42Z",
+      "hintedBy": "019b1000-0000-7000-8000-000000000104",
+      "productStatus": "delivered",
+      "mappedStatus": "delivered"
+    }
+  ]
+}

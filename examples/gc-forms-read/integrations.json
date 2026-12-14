@@ -1,0 +1,211 @@
+{
+  "adapters": [
+    {
+      "code": "gc-forms-reader",
+      "target": "gc-forms",
+      "direction": "read",
+      "pinRef": "gc-forms-api",
+      "credentialKind": "private-key-jwt",
+      "credentialRef": "secret-store://gc-forms/test-form-4821/private-key",
+      "callbackVerification": "none",
+      "statusMappingRef": "gc-forms-template-version",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": true,
+      "unsupportedFeatures": [
+        "richText",
+        "dynamicRow nested beyond one level",
+        "formattedDate as text only"
+      ],
+      "systemOfRecordNote": "The sealed submission and its application file are kept by the FPSOT service; the product keeps the encrypted copy until it is confirmed."
+    }
+  ],
+  "formDefinitions": [
+    {
+      "url": "https://formulaires.agence-exemple.example/forms/test-form-4821",
+      "version": "7",
+      "status": "active",
+      "title": [
+        {
+          "language": "en",
+          "text": "Grant application"
+        },
+        {
+          "language": "fr",
+          "text": "Demande de subvention"
+        }
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "profiles": [
+        "core",
+        "ca-federal"
+      ],
+      "publishedAt": "2026-11-02T14:00:00Z",
+      "collectionNotice": [
+        {
+          "language": "en",
+          "uri": "https://agence-exemple.example/en/privacy"
+        },
+        {
+          "language": "fr",
+          "uri": "https://agence-exemple.example/fr/confidentialite"
+        }
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Organization name"
+            },
+            {
+              "language": "fr",
+              "text": "Nom de l’organisation"
+            }
+          ],
+          "required": true,
+          "purpose": "identify-applicant"
+        },
+        {
+          "id": "e2",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Amount requested"
+            },
+            {
+              "language": "fr",
+              "text": "Montant demandé"
+            }
+          ],
+          "required": true,
+          "purpose": "assess-eligibility"
+        },
+        {
+          "id": "e3",
+          "kind": "attachment",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Budget"
+            },
+            {
+              "language": "fr",
+              "text": "Budget"
+            }
+          ],
+          "required": false,
+          "purpose": "assess-eligibility"
+        }
+      ],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "e1": {
+            "type": "string"
+          },
+          "e2": {
+            "type": "string"
+          },
+          "e3": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "e1",
+          "e2"
+        ]
+      }
+    }
+  ],
+  "formReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000301",
+      "adapterCode": "gc-forms-reader",
+      "productFormId": "test-form-4821",
+      "productVersion": "7",
+      "productVersionStatus": "PUBLISHED",
+      "formUrl": "https://formulaires.agence-exemple.example/forms/test-form-4821",
+      "formVersion": "7",
+      "mappedStatus": "active",
+      "readAt": "2026-12-09T13:00:00Z",
+      "elementCount": 4,
+      "mappedCount": 3,
+      "unsupportedElements": [
+        "richText"
+      ]
+    }
+  ],
+  "submissionReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000302",
+      "adapterCode": "gc-forms-reader",
+      "productSubmissionId": "02-12-a7f3",
+      "productFormVersion": "7",
+      "createdAtProduct": "2026-12-02T18:21:05Z",
+      "readAt": "2026-12-09T13:05:00Z",
+      "confirmedAt": "2026-12-09T13:05:30Z",
+      "confirmWindow": "P45D",
+      "answerKeys": [
+        "1",
+        "2",
+        "3"
+      ],
+      "integrity": {
+        "algorithm": "SHA-256",
+        "value": "5f0c1b7f6a2e4d9c3b8a7e6d5c4b3a291807f6e5d4c3b2a190f8e7d6c5b4a392"
+      },
+      "productFields": [
+        {
+          "name": "checksum",
+          "value": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "name": "attachments[0].md5",
+          "value": "9e107d9d372bb6826bd81d3542a419d6"
+        }
+      ],
+      "fileRef": "019b1000-0000-7000-8000-000000000303"
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000304",
+      "adapterCode": "gc-forms-reader",
+      "kind": "poll",
+      "at": "2026-12-09T13:05:00Z",
+      "endpoint": "/forms/{formID}/submission/new",
+      "outcome": "applied",
+      "stateChanged": false
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000305",
+      "adapterCode": "gc-forms-reader",
+      "kind": "submission-read",
+      "at": "2026-12-09T13:05:10Z",
+      "endpoint": "/forms/{formID}/submission/{submissionName}",
+      "providerObjectId": "02-12-a7f3",
+      "recordRef": "019b1000-0000-7000-8000-000000000303",
+      "stateChanged": true
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000306",
+      "adapterCode": "gc-forms-reader",
+      "kind": "action-confirmed",
+      "at": "2026-12-09T13:05:30Z",
+      "endpoint": "/forms/{formID}/submission/{submissionName}/confirm/{confirmationCode}",
+      "providerObjectId": "02-12-a7f3",
+      "outcome": "accepted",
+      "stateChanged": false
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The mapping of the civil-registration page (INT-016, INT-076): the action types of an OpenCRVS
+# event, as the router of the pinned commit names them, onto the file states of APP-030 for the
+# application file that the notifier opened. The filing that each action becomes in an FPSOT
+# register is text of the page, not a value of this table. The adapter stores the action type
+# beside the mapped state and never replaces it.
+statusMappings:
+  - code: opencrvs-action-to-filing
+    target: civil-registration
+    product: OpenCRVS
+    productField: action.type
+    fpsotEnumeration: FileState
+    owningRule: APP-030
+    rows:
+      - {productStatus: NOTIFY, fpsotValue: submitted, note: "The record is notified, not yet declared: the APP file is submitted."}
+      - {productStatus: DECLARE, fpsotValue: in-review}
+      - {productStatus: VALIDATE, fpsotValue: in-review}
+      - {productStatus: REGISTER, fpsotValue: decided, note: "The registration is a filing of the register and a decision record; the APP file is decided."}
+      - {productStatus: REJECT, fpsotValue: decided, note: "The decision record carries the outcome refused."}
+      - {productStatus: ARCHIVE, fpsotValue: closed}

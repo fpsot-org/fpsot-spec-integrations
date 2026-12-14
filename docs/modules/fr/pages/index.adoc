@@ -1,15 +1,81 @@
-= Guide
-:page-type: explanation
+= Relier un service FPSOT à un produit externe selon la spécification sur les intégrations
+:page-type: how-to
 include::_fpsot-terms.adoc[]
 
-Cette page explique la spécification aux personnes qui l’adoptent.
-Chaque page de guide a un seul type.
-C’est un tutoriel, un guide pratique, une référence ou une explication.
+Ce guide mène un organisme public d’un produit qu’il emploie déjà à un adaptateur qui revendique une page.
+Chaque étape cite la règle qu’elle respecte.
+Il ne constitue pas un avis juridique.
+La page des questions pour les conseillers juridiques énumère les points qu’un juriste doit régler.
+Les fichiers de `examples/` suivent neuf adaptateurs synthétiques à travers chaque étape.
+
+== Décider si vous avez besoin d’une page
+
+Lisez INT-001.
+Le recueil est informatif pour toute autre spécification de la {abbr-fpsot-first}.
+Vous avez besoin d’une page seulement quand vous reliez une de ses neuf cibles.
+Un organisme qui n’emploie aucun des produits s’arrête ici.
+
+== Nommer la cible et son épingle
+
+Trouvez la page de votre produit et lisez sa section « Version épinglée », selon INT-011.
+Comparez l’étiquette, le commit et la date de lecture avec `adapters/<target>.yaml`.
+Si votre déploiement tourne sur une autre version, lisez les lacunes connues avant de revendiquer la page.
+Ne revendiquez jamais une page contre `latest`.
+
+== Garder le service FPSOT comme enregistrement
+
+Décidez quel enregistrement de la {abbr-fpsot} votre adaptateur sert, selon INT-010.
+Un adaptateur Notify sert l’enregistrement de notification d’APP-087.
+Un adaptateur de propriétaire de formulaire sert les réponses scellées d’APP-020.
+Écrivez cette phrase dans `systemOfRecordNote` de votre `AdapterDeclaration`, selon INT-004.
+
+== Traiter chaque rappel comme un indice
+
+Vérifiez ce que le produit offre, selon INT-012.
+Comparez un jeton porteur en temps constant, ou vérifiez une signature sur le corps brut dans sa fenêtre.
+Relisez l’objet chez le produit avant de fixer un état.
+Consignez un rappel rejeté et ne changez rien.
+L’exemple `examples/notify-gc/` et l’exemple `examples/demarche-numerique-read/` montrent les deux formes.
+
+== Être responsable de l’idempotence et des justificatifs
+
+Envoyez chaque message avec une référence qui vous appartient et stockez l’identifiant que le produit retourne, selon INT-013.
+Lisez la référence chez le produit avant tout renvoi.
+Détenez un justificatif par direction et par cible, avec les plus petites portées, selon INT-014.
+Gardez chaque secret dans un coffre, selon SEC-020 à SEC-024.
+
+== Mettre les états en correspondance, jamais les remplacer
+
+Prenez la table de correspondance de votre page dans `adapters/<target>-status-mapping.yaml`, selon INT-016.
+Stockez l’état du produit à côté de la valeur mise en correspondance.
+Ne stockez jamais un texte d’affichage comme état.
+Quand la table n’a pas un mot du produit, signalez une lacune de la table et n’inventez pas de valeur.
+
+== Garder les renseignements personnels à leur place
+
+Ne mettez rien dans une personnalisation sauf une référence, une date et un lien complet de votre organisme.
+Cela suit INT-015 et INT-023.
+Ne nommez aucune personne physique dans un jeu de données, selon INT-094.
+Ne relisez aucune identité d’auteur d’une plateforme de consultation, selon INT-102.
+Transmettez un déclencheur par ses seuls identifiants, selon INT-074.
+
+== Lire les données juridictionnelles
+
+Ouvrez `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml`, `jurisdictions/fr.yaml` ou `jurisdictions/gb.yaml`.
+Ils disent qui peut utiliser un produit hébergé et où résident ses données, selon INT-018.
+Quand une ligne dit « à vérifier », consultez un juriste.
+Un organisme hors de l’admissibilité d’un service hébergé exploite une copie autohébergée selon INT-019.
+
+== Tester et déclarer
+
+Écrivez votre `AdapterDeclaration` et vos épingles comme le font les exemples.
+Exécutez `bash examples/test-examples.sh` sur vos propres fichiers.
+Revendiquez `adapter for <target>` ou `renderer for json-forms`, selon INT-002.
 
 == Historique du document
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.0 |2026-11-03 |Première version.
+|0.1.0 |Non publiée |Première version.
 |===

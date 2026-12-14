@@ -1,0 +1,233 @@
+= Benefits
+include::_fpsot-terms.adoc[]
+
+Four products deliver social benefits with open code: OpenSPP, OpenG2P, openIMIS and the registrar of the civil registration page.
+Three of them speak one interface family.
+The Digital Convergence Initiative and G2P Connect publish the same `/registry/search` and `/registry/on-search` pattern.
+Both use a signed envelope and four request statuses.
+G2P Connect adds a mapper and a disbursement interface that the other family lacks.
+The products change their shape every year, and the interface files change less.
+
+This page sets the interface as the adapter contract and the products as half-page profiles.
+Section 1 pins the interface files by commit.
+Section 2 pins each product.
+Section 3 maps the vocabularies of GovStack onto the {abbr-fpsot-first} specifications, as tables only.
+A disbursement status maps onto the fees specification and never replaces it.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|DCI api-standards, spdci/api-standards |none |`a406e097010e6bf2a0de203acf8324a0d6f3ac4a` |2026-12-12 |Apache-2.0
+|G2P Connect specs, G2P-Connect/specs |none |`a8d7985fef017caa86493aa1747d8d5ec92cadf5` |2026-12-12 |CC0-1.0
+|OpenSPP v2, OpenSPP/OpenSPP2 |2026.09 |`e85e79e23cbf9b58ef45daf1f7be4c3e59a1f30b` |2026-12-12 |LGPL-3.0
+|OpenG2P registry platform, OpenG2P/registry-platform |1.2.2 |`60b9b4acdd713928b2059e3ca71a69ad1d4e749c` |2026-12-12 |MPL-2.0
+|openIMIS backend, openimis/openimis-be_py |26.10.2 |`2406d7c44373f2501e240ba661d6dc214e101c97` |2026-12-12 |AGPL-3.0
+|GovStack Registration, GovStackWorkingGroup/bb-registration |none |`f439f802c93a43a6d2083971e973e88552e04a24` |2026-12-12 |Apache-2.0
+|GovStack Digital Registries, GovStackWorkingGroup/bb-digital-registries |none |`8588a219df9a8406e66c4392d0bef664b34e4e30` |2026-12-12 |Apache-2.0
+|GovStack Payments, GovStackWorkingGroup/bb-payments |none |`4b63a6b5efbb20123c442e0b09fb44ec2d7e6b6a` |2026-12-12 |Apache-2.0
+|===
+
+The DCI files are `crvs_api_v1.0.0.yaml`, `social_api_v1.0.0.yaml`, `ibr_api_v1.0.0.yaml`, `registry_core_api_v1.0.0.yaml` and `jwks_core_api_v1.0.0.yaml` under `release/yaml`.
+The G2P Connect files are `registry_core_api_v1.0.0.yaml`, `disburse_core_api_v1.0.0.yaml`, `mapper_core_api_v1.0.0.yaml` and `authz_core_api_v1.0.0.yaml`.
+Each G2P Connect file states a specification level of Draft, and the repository had no commit after 2025-04-01.
+The DCI repository had commits in November 2026 and compliance test suites per registry.
+The OpenG2P pin is a footnote, not a contract: the adapter targets the interfaces that the platform implements.
+
+== Adapter contract
+
+=== The interface
+
+[[INT-080]]
+*INT-080.* An adapter MUST follow the registry interface of the pinned DCI and G2P Connect files.
+That interface covers searches, subscriptions and notifications.
+It MUST use `/registry/search` with `/registry/on-search`, `/registry/subscribe` with `/registry/notify`, or `/registry/sync/search`.
+Where it disburses or resolves an address, it MUST follow the disbursement and mapper files of the G2P Connect pin.
+It MUST declare the file and the commit it follows, since the two families differ in what they cover.
+
+The registry file of G2P Connect embeds the data objects of DCI, and the path sets are identical.
+G2P Connect alone has `/disburse` and `/mapper/resolve`.
+DCI alone has the compliance suites and the newer commits.
+
+[[INT-081]]
+*INT-081.* An adapter MUST declare its signature profile: an Ed25519 envelope signature, an RSA envelope signature or a detached JWS.
+It MUST publish the keys that verify its signatures at `/.well-known/jwks.json`, as the signed records specification publishes its keys.
+It MAY encrypt the message as a JWE when the counterpart asks for it.
+It MUST NOT accept a message whose signature it cannot verify against the published keys of the sender.
+
+The implementers do not sign alike.
+OpenSPP signs an envelope in the style of a draft {abbr-http-first} signature.
+OpenG2P signs a detached JWS through its partner management.
+A declared profile lets two parties agree before the first message.
+
+[[INT-082]]
+*INT-082.* An adapter MUST treat each `on-search`, `on-subscribe`, `on-status` and `notify` message as a hint, under INT-012.
+It MUST verify the signature over the raw body.
+It MUST then read the transaction with `/registry/txn/status` or the record itself before it records anything.
+The request status `rcvd`, `pdng`, `succ` or `rjct` MUST stay stored beside what the read gave.
+
+[[INT-083]]
+*INT-083.* A disbursement status MUST map onto the `PaymentStatus` of FEE-043 with the table of `adapters/benefits-status-mapping.yaml`.
+The adapter MUST NOT replace a FEE status by `succ` or any other product word, under INT-016.
+It MUST NOT treat `succ` as proof that funds reached an account, as FEE-044 says of a payee-side attempt.
+
+[cols="1,1,2",options="header"]
+|===
+|Request status |FEE-043 value |Note
+|`rcvd` |`created` |Received.
+|`pdng` |`submitted` |In progress; read the transaction status again.
+|`succ` |`success` |Success at the disbursing system.
+|`rjct` |`failed` |
+|===
+
+The fees specification covers attempts on the payee side.
+A disbursement sits on the payer side, and G2P Bridge is a batch orchestrator with its own reconciliation.
+The known gaps list the request to the fees specification.
+
+=== Product profiles
+
+[[INT-084]]
+*INT-084.* An adapter for OpenSPP MUST follow the monthly tag of the pin.
+It MUST call the {abbr-rest-first} {abbr-api-first} v2 at `/api/v2/spp` with the header `X-API-Version: 2.0.0`.
+It MUST authenticate with OAuth 2.0 client credentials and `resource:action` scopes, the smallest that the direction needs.
+It MUST use external identifiers only, since the product exposes no database id.
+It MUST poll or subscribe through the DCI interface for status, since the product offers no webhook.
+
+Where the {abbr-fpsot} service is itself a registry, it SHOULD serve the DCI interface.
+OpenSPP then acts as the client.
+
+The release of 2026.09 removed rights that earlier releases granted by accident.
+A pin on the month, not on the major, is the point.
+The product offers no payments resource, so a disbursement status comes from the payment rail.
+
+[[INT-085]]
+*INT-085.* An adapter for OpenG2P MUST target the G2P Connect and DCI interfaces that the platform implements.
+It MUST NOT target a product pin.
+It MUST sign partner calls with a detached JWS whose keys the partner service of the platform holds.
+A declaration MAY list the releases that the adapter ran against, as footnotes.
+They are the registry platform 1.2.2, g2p-bridge 1.0.0, spar 1.0.0 and the PBMS chart 4.0.0.
+
+The platform re-founded most of its services in 2025 and 2026.
+A page that named one of them as a contract would be wrong within a year.
+
+[[INT-086]]
+*INT-086.* An adapter for openIMIS MUST follow the release of the pin with its modules `api_fhir_r4` 1.11.2 and `social_protection` 1.6.3.
+It MUST use the FHIR R4 interface for insurance entities and GraphQL for social-protection entities.
+It MUST take push through a FHIR `Subscription` or a GraphQL subscription, then read the entity again under INT-012.
+It MUST treat the implementation guide of 2022 as informative only.
+
+The product is the system of record for its enrollment.
+The {abbr-fpsot} service MUST keep sealed copies of what it sent and received, under LOG-010.
+The network clause of AGPL-3.0 concerns a body that embeds the code, under INT-019.
+
+The implementation guide dates from 2022, and the FHIR module moved eleven minor versions since.
+The social-protection entities have no FHIR profile in that guide.
+
+=== Vocabulary tables
+
+The three GovStack building blocks are vocabularies with OpenAPI files and no production implementer in the pages read.
+This page maps their names and claims no conformance to them.
+
+[cols="1,1,1",options="header"]
+|===
+|FEE term |G2P Connect disburse |GovStack Payments 3.0
+|Payment attempt |`Disburse` entity |Credit instruction in `/batchtransactions`
+|Payee |Beneficiary with a functional id |Beneficiary in `/identityAccountMapper/beneficiary`
+|Financial address |`cdpi_FinancialAddress` of the mapper |Financial address
+|Status read |`/disburse/txn/status` |`POST /api/v1/batch`
+|Callback |`/on-disburse` |`POST /callback`
+|===
+
+[cols="1,1",options="header"]
+|===
+|APP term |GovStack Registration 0.1.1
+|Application file |Application with a `fileId`
+|Service declaration |Service in `GET /services`
+|Form definition |eForm in `GET /eForms/{eFormId}`
+|File state |Status decision options 0 to 3 of a role
+|Decision record of DEC-040 |Approve, reject or send back of the operator
+|===
+
+[cols="1,1",options="header"]
+|===
+|REG term |GovStack Digital Registries 3.0-alpha
+|Register |Registry with a schema version in the path
+|Filing |`create` of `/data/{registry}/{version}`
+|Correction as a new filing |`updateOrCreate`, which REG-021 does not allow as an upsert
+|Visibility class of REG-070 |Personal data usage of the applicant APIs
+|===
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|Disbursement status |FEE-043, FEE-044 |Mapped onto the payment status, product status beside it, never proof of funds.
+|Payee-side adapter |FEE-070, FEE-071 |The pattern that INT-082 generalizes to signed envelopes.
+|Registry search |REG-080 to REG-083 |A search the register declares; a search on persons by `POST`.
+|Sealed copies |LOG-010 |What the service sent and received.
+|Keys |SEC-020 to SEC-024 |Signing keys in a secret store, public keys published.
+|Credentials |INT-014 |One client or key per direction.
+|===
+
+== Conformance remarks
+
+A test can run the DCI compliance suite of a registry against the {abbr-fpsot} service acting as a server.
+It can send an `on-search` with a wrong signature and expect a rejection.
+It can send a valid `on-disburse` with `succ` and expect no FEE status change until the transaction read.
+The example `examples/benefits-dci/` shows a declared signature profile, a verified callback, the read and the mapping.
+
+== Jurisdiction note
+
+The pages read name no Canadian or Québec benefits system as an implementer of these interfaces.
+The National Routing System of the civil registration page is the local analogue of a registry notify flow.
+
+== Known gaps
+
+* The fees specification covers adapters on the payee side.
+A disbursement on the payer side is a request for a FEE minor.
+* The DCI YAML files, the repository and the documentation name three different licenses.
+* The release dates of the DCI registry documents are not stated beyond the GitHub release of 2023-11-22.
+* Nobody read the GraphQL schema of the social-protection entities of openIMIS.
+* The FHIR base path of openIMIS stays unconfirmed [unverified].
+* The PBMS repository of OpenG2P holds no license file that the forge detects, and the documentation asserts MPL-2.0 [unverified].
+* The pages read state no Odoo edition for OpenSPP [unverified].
+
+== References
+
+=== Informative
+
+* link:https://raw.githubusercontent.com/spdci/api-standards/a406e097010e6bf2a0de203acf8324a0d6f3ac4a/release/yaml/crvs_api_v1.0.0.yaml[crvs_api_v1.0.0.yaml of the DCI API standards], Digital Convergence Initiative, commit a406e09, 2026-11-04, read 2026-12-12.
+* link:https://raw.githubusercontent.com/spdci/api-standards/a406e097010e6bf2a0de203acf8324a0d6f3ac4a/release/yaml/registry_core_api_v1.0.0.yaml[registry_core_api_v1.0.0.yaml of the DCI API standards], Digital Convergence Initiative, commit a406e09, 2026-11-04, read 2026-12-12.
+* link:https://raw.githubusercontent.com/G2P-Connect/specs/a8d7985fef017caa86493aa1747d8d5ec92cadf5/release/yaml/registry_core_api_v1.0.0.yaml[registry_core_api_v1.0.0.yaml of G2P Connect], G2P Connect, commit a8d7985, 2025-04-01, read 2026-12-12.
+* link:https://raw.githubusercontent.com/G2P-Connect/specs/a8d7985fef017caa86493aa1747d8d5ec92cadf5/release/yaml/disburse_core_api_v1.0.0.yaml[disburse_core_api_v1.0.0.yaml of G2P Connect], G2P Connect, commit a8d7985, 2025-04-01, read 2026-12-12.
+* link:https://raw.githubusercontent.com/G2P-Connect/specs/a8d7985fef017caa86493aa1747d8d5ec92cadf5/release/yaml/mapper_core_api_v1.0.0.yaml[mapper_core_api_v1.0.0.yaml of G2P Connect], G2P Connect, commit a8d7985, 2025-04-01, read 2026-12-12.
+* link:https://standards.spdci.org/standards/standards-for-interoperability-interfaces/common-standards-for-interoperability-interfaces/api/design-principles[DCI standards: API design principles], Digital Convergence Initiative, read 2026-12-12. link:https://web.archive.org/web/20260720133255/https://standards.spdci.org/standards/standards-for-interoperability-interfaces/common-standards-for-interoperability-interfaces/api/design-principles[Archived copy of 2026-07-20, older than the text read]
+* link:https://standards.spdci.org/standards/dci/licensing[DCI standards: Licensing], Digital Convergence Initiative, read 2026-12-12. link:https://web.archive.org/web/20260817020719/https://standards.spdci.org/standards/dci/licensing[Archived copy of 2026-08-17, older than the text read]
+* link:https://g2pconnect.cdpi.dev/protocol/interfaces/social-program-management/disbursement[G2P Connect: Disbursement], CDPI, read 2026-12-12. link:https://web.archive.org/web/20260607105532/https://g2pconnect.cdpi.dev/protocol/interfaces/social-program-management/disbursement[Archived copy of 2026-06-07, older than the text read]
+* link:https://docs.openspp.org/developer_guide/api_v2/overview.html[OpenSPP documentation: API v2 overview], OpenSPP, read 2026-12-12. link:https://web.archive.org/web/20261214021445/https://docs.openspp.org/developer_guide/api_v2/overview[Archived copy]
+* link:https://docs.openspp.org/developer_guide/dci/overview.html[OpenSPP documentation: DCI overview], OpenSPP, read 2026-12-12. link:https://web.archive.org/web/20261214021507/https://docs.openspp.org/developer_guide/dci/overview[Archived copy]
+* link:https://docs.openspp.org/developer_guide/dci/protocol.html[OpenSPP documentation: DCI protocol], OpenSPP, read 2026-12-12. link:https://web.archive.org/web/20261214021528/https://docs.openspp.org/developer_guide/dci/protocol[Archived copy]
+* link:https://github.com/OpenSPP/OpenSPP2/releases/tag/2026.09[OpenSPP v2 2026.09, release], OpenSPP, 2026-09-15, read 2026-12-12. link:https://web.archive.org/web/20261214021618/https://github.com/OpenSPP/OpenSPP2/releases/tag/2026.09[Archived copy]
+* link:https://docs.openg2p.org/platform/platform-services/interoperability[OpenG2P documentation: Interoperability], OpenG2P, read 2026-12-12. link:https://web.archive.org/web/20260615140902/https://docs.openg2p.org/platform/platform-services/interoperability[Archived copy of 2026-06-15, older than the text read]
+* link:https://docs.openg2p.org/products/pbms/versions[OpenG2P documentation: PBMS versions], OpenG2P, read 2026-12-12. link:https://web.archive.org/web/20260810101705/https://docs.openg2p.org/products/pbms/versions[Archived copy of 2026-08-10, older than the text read]
+* link:https://docs.openg2p.org/resources/license[OpenG2P documentation: License], OpenG2P, read 2026-12-12. link:https://web.archive.org/web/20260813121741/https://docs.openg2p.org/resources/license[Archived copy of 2026-08-13, older than the text read]
+* link:https://raw.githubusercontent.com/openimis/openimis-be_py/2406d7c44373f2501e240ba661d6dc214e101c97/openimis.json[openimis.json of the openIMIS backend], openIMIS, tag 26.10.2, commit 2406d7c, read 2026-12-12.
+* link:https://github.com/openimis/openimis-be_py/releases/tag/26.10[openIMIS backend 26.10, release], openIMIS, 2026-11-02, read 2026-12-12. link:https://web.archive.org/web/20261214021645/https://github.com/openimis/openimis-be_py/releases/tag/26.10[Archived copy]
+* link:http://fhir.openimis.org/[openIMIS FHIR R4 Implementation Guide, v1.0.0], openIMIS Initiative, 2022-05-31, read 2026-12-12. link:https://web.archive.org/web/20260817113009/http://fhir.openimis.org/[Archived copy of 2026-08-17, older than the text read]
+* link:https://raw.githubusercontent.com/GovStackWorkingGroup/bb-registration/f439f802c93a43a6d2083971e973e88552e04a24/api/GovStack_Registration_BB_API.json[GovStack Registration building block API, OpenAPI 3.0.0, version 0.1.1], GovStack, commit f439f80, 2024-12-24, read 2026-12-12.
+* link:https://specs.govstack.global/registries/8-service-apis[GovStack Digital Registries, 3.0-alpha: Service APIs], GovStack, June 2026, read 2026-12-12. link:https://web.archive.org/web/20260615135227/https://specs.govstack.global/registries/8-service-apis[Archived copy of 2026-06-15, older than the text read]
+* link:https://specs.govstack.global/payments/8-service-apis/8.1-government-to-person-g2p-payments[GovStack Payments 3.0: Government to person payments], GovStack, December 2025, read 2026-12-12. link:https://web.archive.org/web/20260718234644/https://specs.govstack.global/payments/8-service-apis/8.1-government-to-person-g2p-payments[Archived copy of 2026-07-18, older than the text read]
+* link:https://www.rfc-editor.org/info/rfc7515[RFC 7515, JSON Web Signature], IETF, 2015-05, read 2026-12-12. link:https://web.archive.org/web/20261211174616/https://www.rfc-editor.org/info/rfc7515/[Archived copy of 2026-12-11, older than the text read]
+* link:https://www.rfc-editor.org/info/rfc7516[RFC 7516, JSON Web Encryption], IETF, 2015-05, read 2026-12-12. link:https://web.archive.org/web/20261209075551/https://www.rfc-editor.org/info/rfc7516/[Archived copy of 2026-12-09, older than the text read]
+* link:https://www.rfc-editor.org/info/rfc7517[RFC 7517, JSON Web Key], IETF, 2015-05, read 2026-12-12. link:https://web.archive.org/web/20261209120822/https://www.rfc-editor.org/info/rfc7517/[Archived copy of 2026-12-09, older than the text read]
+* link:https://www.rfc-editor.org/info/rfc8032[RFC 8032, Edwards-Curve Digital Signature Algorithm], IETF, 2017-01, read 2026-12-12. link:https://web.archive.org/web/20261211060304/https://www.rfc-editor.org/info/rfc8032/[Archived copy of 2026-12-11, older than the text read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

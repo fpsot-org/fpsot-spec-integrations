@@ -1,0 +1,149 @@
+= Consultations
+include::_fpsot-terms.adoc[]
+
+Decidim est une plateforme de participation qu’une association maintient depuis 2019.
+La plateforme de consultation du gouvernement du Québec déclare fonctionner avec elle.
+Son {abbr-api-first} GraphQL à `POST /api` est publique en lecture.
+Les écritures exigent soit une application OAuth avec PKCE, soit des justificatifs machine qui portent des droits d’administration.
+Chaque mutation vue agit dans un seul composant, comme les propositions d’un processus.
+Aucune ne crée d’espace.
+
+Cette page fixe Decidim comme contrat principal et Consul Democracy comme annexe en lecture seule.
+Une consultation selon la spécification sur les décisions ou sur les affaires correspond à un processus créé par un administrateur.
+Ce processus tient un composant de propositions.
+L’adaptateur publie des propositions et relit des nombres et du texte publié.
+Il ne copie jamais l’identité d’un auteur hors de la plateforme.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|Decidim, decidim/decidim |v0.32.3 |`3f3c20683d32562dc2c4aa88ec7076f16ceeea77` |2026-12-12 |AGPL-3.0
+|Consul Democracy, consuldemocracy/consuldemocracy |2.6.1 |`0f268cbe6c1253fc13f4f2fc0613f032e8a502a5` |2026-12-12 |AGPL-3.0
+|===
+
+Le Decidim épinglé livre les locales `en`, `fr` et `fr-CA` dans `decidim-core/config/locales`.
+Sa politique de sécurité couvre les deux dernières versions mineures, 0.32.x et 0.31.x à la date de lecture.
+Les justificatifs machine se connectent à `/api/sign_in` et se déconnectent à `DELETE /api/sign_out`.
+Une application OAuth porte les portées `api:read` et `api:write`.
+Elle envoie le jeton comme porteur et l’identifiant de client dans `X-Jwt-Aud`.
+La limite de débit par défaut est de cent requêtes par minute et par adresse.
+
+Consul Democracy sert une {abbr-api} GraphQL en lecture seule à `/graphql`.
+Elle donne vingt-cinq éléments par page à une profondeur de huit, avec des types que chaque instance définit.
+La clause réseau d’AGPL-3.0 concerne un organisme qui intègre le code de l’un ou l’autre produit, selon INT-019.
+
+== Contrat d’adaptateur
+
+[[INT-100]]
+*INT-100.* Un adaptateur DOIT suivre l’épingle de Decidim et son {abbr-api} GraphQL à `/api`.
+Les écritures machine DOIVENT employer les justificatifs de `/api/sign_in`, gardés dans un coffre de secrets selon SEC-020 à SEC-024.
+Les lectures destinées aux participants DOIVENT employer une application OAuth avec PKCE et la portée `api:read`.
+Elles NE DOIVENT PAS employer les justificatifs machine, selon INT-014.
+Les lectures publiques PEUVENT employer l’{abbr-api} sans authentification.
+L’adaptateur DOIT rester sous la limite de débit de l’instance.
+
+Ces justificatifs portent les droits d’un administrateur.
+Une lecture avec eux est un justificatif pour deux tâches.
+
+[[INT-101]]
+*INT-101.* Une consultation selon DEC-040 ou CAS-083 DOIT correspondre à un processus participatif qu’un administrateur a créé.
+Ce processus DOIT tenir un composant de propositions.
+L’adaptateur DOIT publier les propositions dans ce composant et NE DOIT PAS créer d’espace, de processus ni de composant.
+Chaque proposition publiée DOIT porter une clé d’idempotence de l’adaptateur, selon INT-013.
+
+Les mutations de la version épinglée agissent dans les composants.
+Un processus tient les dates, les phases et les règles que l’administrateur a fixées.
+
+[[INT-102]]
+*INT-102.* L’adaptateur DOIT relire seulement des nombres et du texte publié : propositions, commentaires, appuis, rencontres et résultats.
+Il NE DOIT PAS copier un nom d’auteur, un pseudonyme, un courriel ou un avatar hors de la plateforme.
+Cela suit INT-015.
+Il PEUT lire l’exportation nocturne de `/open-data/download` au lieu de l’{abbr-api}, sous la même règle.
+
+Le sérialiseur de propositions de la version épinglée écrit des champs d’auteur dans l’exportation.
+L’adaptateur les retire avant que quoi que ce soit n’atteigne l’enregistrement de la {abbr-fpsot-first}.
+
+[[INT-103]]
+*INT-103.* L’adaptateur DOIT consigner les identifiants du processus, du composant et de chaque proposition.
+Ils vont sur l’enregistrement de décision ou d’affaire qu’il sert.
+L’enregistrement de la {abbr-fpsot} DOIT tenir une copie des nombres et des résultats publiés, selon INT-010.
+L’instance DOIT avoir les locales `fr-CA` et `en` présentes, selon INT-017.
+Un adaptateur pour Consul Democracy DOIT lire seulement, par l’{abbr-api} GraphQL publique de l’épingle.
+Il DOIT remettre une proposition hors ligne.
+
+Consul Democracy n’a aucune {abbr-api} d’écriture et chaque déploiement est une version dérivée.
+Le contrat épingle les champs que l’adaptateur lit, non une version des types.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La consultation |DEC-040, CAS-083 |Un processus avec un composant de propositions, nommé sur l’enregistrement par ses identifiants.
+|Les résultats |INT-010 |Nombres et texte publié copiés sur l’enregistrement.
+|Contributions |CAS-076 |Une pièce de l’enregistrement quand l’organisme s’y appuie, comme texte publié sans auteur.
+|Justificatifs |INT-014, SEC-020 à SEC-024 |Justificatifs machine pour les écritures, OAuth pour les lectures des participants.
+|Idempotence |INT-013 |Une clé par proposition publiée.
+|===
+
+== Remarques de conformité
+
+Un test peut publier une proposition deux fois avec une clé et attendre une seule proposition.
+Il peut lire une proposition et attendre aucun champ d’auteur dans l’enregistrement.
+Il peut tenter une mutation d’espace et attendre que la vérification refuse la déclaration.
+L’exemple `examples/decidim-proposals/` montre une proposition publiée et une lecture de nombres et de texte.
+
+== Note juridictionnelle
+
+La plateforme que le gouvernement du Québec offre aux organismes publics et ce qu’elle partage des participants vivent dans `jurisdictions/ca/qc.yaml`.
+Son chemin d’{abbr-api} a répondu 403 à une requête simple à la date de lecture.
+La recherche n’a trouvé aucune cible fédérale, et le fournisseur de la plateforme de Montréal est inconnu [à vérifier].
+La question 6 pour les conseillers juridiques porte sur les contributions relues sans leur auteur.
+
+== Comparaison
+
+Cap Collectif est une plateforme hébergée et commerciale dont le dépôt source est sous AGPL-3.0.
+Go Vocal et EngagementHQ sont des plateformes commerciales sans code publié lu.
+Aucune n’est une cible de cette version.
+
+== Lacunes connues
+
+* Personne n’a lu quelle version de Decidim a introduit les mutations de l’{abbr-api} et les justificatifs machine [à vérifier].
+* Une instance publique a donné les noms exacts des mutations de la version épinglée.
+Aucune seconde instance ne les a confirmés.
+* Personne n’a lu la liste des fichiers de l’exportation nocturne ni ses règles d’anonymisation [à vérifier].
+* Les pages de fonctions de Consul Democracy n’ont pas été atteintes, hormis les pages GraphQL et de mise à jour.
+* La page de gouvernance de Decidim a retourné 404.
+
+== Références
+
+=== Références informatives
+
+* link:https://docs.decidim.org/en/develop/develop/api/authentication[Decidim documentation: API authentication], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20260805040645/https://docs.decidim.org/en/develop/develop/api/authentication[Copie archivée du 2026-08-05, antérieure au texte lu]
+* link:https://docs.decidim.org/en/develop/develop/api[Decidim documentation: API], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20260417035552/https://docs.decidim.org/en/develop/develop/api/[Copie archivée du 2026-04-17, antérieure au texte lu]
+* link:https://docs.decidim.org/en/develop/open-data[Decidim documentation: Open data], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20210515143112/https://docs.decidim.org/en/develop/open-data/[Copie archivée du 2021-05-15, antérieure au texte lu]
+* link:https://docs.decidim.org/en/develop/admin/spaces/processes/components[Decidim documentation: Components of a process], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20260812153839/https://docs.decidim.org/en/develop/admin/spaces/processes/components[Copie archivée du 2026-08-12, antérieure au texte lu]
+* link:https://meta.decidim.org/api/docs/operation/mutation[Mutation, documentation GraphQL de meta.decidim.org], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20251215123455/https://meta.decidim.org/api/docs/operation/mutation[Copie archivée du 2025-12-15, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/decidim/decidim/3f3c20683d32562dc2c4aa88ec7076f16ceeea77/SECURITY.md[SECURITY.md de Decidim], Decidim, étiquette v0.32.3, commit 3f3c206, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/decidim/decidim/3f3c20683d32562dc2c4aa88ec7076f16ceeea77/decidim-proposals/lib/decidim/proposals/proposal_serializer.rb[decidim-proposals/lib/decidim/proposals/proposal_serializer.rb de Decidim], Decidim, étiquette v0.32.3, commit 3f3c206, lu le 2026-12-12.
+* link:https://github.com/decidim/decidim/releases/tag/v0.32.3[Decidim v0.32.3, version], Decidim, 2026-11-24, lu le 2026-12-12. link:https://web.archive.org/web/20261202100002/https://github.com/decidim/decidim/releases/tag/v0.32.3[Copie archivée du 2026-12-02, antérieure à la page lue]
+* link:https://decidim.org/about[About Decidim], Decidim, lu le 2026-12-12. link:https://web.archive.org/web/20261121075745/https://decidim.org/about[Copie archivée du 2026-11-21, antérieure au texte lu]
+* link:https://consultation.quebec.ca/pages/faq?locale=en[Foire aux questions, plateforme de consultation du gouvernement du Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20260707133428/https://consultation.quebec.ca/pages/faq?locale=en[Copie archivée du 2026-07-07, antérieure au texte lu]
+* link:https://www.quebec.ca/gouvernement/services-organisations-publiques/services-transformation-numerique/plateforme-gouvernementale-consultation-publique[Plateforme gouvernementale de consultation publique], Québec.ca, 2026-03-19, lu le 2026-12-12. link:https://web.archive.org/web/20261214021910/https://www.quebec.ca/gouvernement/services-organisations-publiques/services-transformation-numerique/plateforme-gouvernementale-consultation-publique[Copie archivée]
+* link:https://montreal.ca/services/realisons-montreal[Réalisons Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20260613213908/https://montreal.ca/services/realisons-montreal[Copie archivée du 2026-06-13, antérieure au texte lu]
+* link:https://docs.consuldemocracy.org/tech_docs/features/graphql[Consul Democracy documentation: GraphQL API], Consul Democracy Foundation, lu le 2026-12-12. link:https://web.archive.org/web/20260314200027/https://docs.consuldemocracy.org/tech_docs/features/graphql[Copie archivée du 2026-03-14, antérieure au texte lu]
+* link:https://docs.consuldemocracy.org/tech_docs/getting_started/update[Consul Democracy documentation: Update], Consul Democracy Foundation, lu le 2026-12-12. link:https://web.archive.org/web/20260314201039/https://docs.consuldemocracy.org/tech_docs/getting_started/update[Copie archivée du 2026-03-14, antérieure au texte lu]
+* link:https://github.com/consuldemocracy/consuldemocracy/releases/tag/2.6.1[Consul Democracy 2.6.1, version], Consul Democracy Foundation, 2026-10-08, lu le 2026-12-12. link:https://web.archive.org/web/20261009054622/https://github.com/consuldemocracy/consuldemocracy/releases/tag/2.6.1[Copie archivée du 2026-10-09, antérieure à la page lue]
+* link:https://consuldemocracy.org/the-foundation/[The Foundation], Consul Democracy Foundation, lu le 2026-12-12. link:https://web.archive.org/web/20261208152134/https://consuldemocracy.org/the-foundation/[Copie archivée du 2026-12-08, antérieure au texte lu]
+* link:https://developers.cap-collectif.com/[Cap Collectif developer documentation], Cap Collectif, lu le 2026-12-12. link:https://web.archive.org/web/20241128222535/https://developers.cap-collectif.com/[Copie archivée du 2024-11-28, antérieure au texte lu]
+* link:https://www.govocal.com/news/citizenlab-rebrands-to-go-vocal[CitizenLab rebrands to Go Vocal], Go Vocal, lu le 2026-12-12. link:https://web.archive.org/web/20260807113840/https://www.govocal.com/news/citizenlab-rebrands-to-go-vocal[Copie archivée du 2026-08-07, antérieure au texte lu]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

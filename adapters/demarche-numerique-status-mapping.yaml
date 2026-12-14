@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the demarche-numerique page (INT-016, INT-052): the DossierState of the
+# GraphQL schema at the pinned commit onto the file states of APP-030. The adapter stores the
+# product state beside the mapped value and never replaces it. A decided dossier also carries a
+# decision outcome of DEC-024 that this table does not set.
+statusMappings:
+  - code: demarche-numerique-dossier-state
+    target: demarche-numerique
+    product: Démarche Numérique
+    productField: DossierState
+    fpsotEnumeration: FileState
+    owningRule: APP-030
+    rows:
+      - {productStatus: en_construction, fpsotValue: submitted, note: "The usager may still edit the dossier; the body has received it."}
+      - {productStatus: en_instruction, fpsotValue: in-review}
+      - {productStatus: accepte, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome granted."}
+      - {productStatus: refuse, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome refused."}
+      - {productStatus: sans_suite, fpsotValue: closed, note: "Closed without a decision on the merits. Whether withdrawn fits better is a question for the French review (TERMS-NEEDED, decision 20)."}

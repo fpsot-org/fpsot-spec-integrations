@@ -1,0 +1,22 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000109",
+  "source": "https://demandes.ville-exemple.example/integrations",
+  "type": "org.fpsot.integrations.callback.received",
+  "subject": "019b1000-0000-7000-8000-000000000101",
+  "time": "2026-12-10T15:02:41Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "notify-gc",
+    "target": "notify",
+    "exchangeId": "019b1000-0000-7000-8000-000000000104",
+    "at": "2026-12-10T15:02:41Z",
+    "verification": "bearer-token",
+    "providerObjectId": "test-notif-9f2a7c1e",
+    "reReadExchangeId": "019b1000-0000-7000-8000-000000000105",
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

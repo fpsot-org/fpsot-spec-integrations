@@ -1,0 +1,193 @@
+{
+  "@context": {
+    "dct": "http://purl.org/dc/terms/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications",
+      "@type": "skos:ConceptScheme",
+      "dct:license": {
+        "@id": "https://spdx.org/licenses/Community-Spec-1.0"
+      },
+      "dct:modified": {
+        "@type": "xsd:date",
+        "@value": "2026-12-13"
+      },
+      "dct:publisher": {
+        "@id": "https://fpsot.org/"
+      },
+      "owl:versionInfo": "0.1.0",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "How an adapter verifies a callback before it reads the object again at the product (INT-012). Closed list."
+        },
+        {
+          "@language": "fr",
+          "@value": "Comment un adaptateur vérifie un rappel avant de relire l’objet chez le produit (INT-012). Liste fermée."
+        }
+      ],
+      "skos:hasTopConcept": [
+        {
+          "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/bearer-token"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/none"
+        }
+      ],
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Callback verifications"
+        },
+        {
+          "@language": "fr",
+          "@value": "Vérifications des rappels"
+        }
+      ],
+      "skos:scopeNote": [
+        {
+          "@language": "en",
+          "@value": "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."
+        },
+        {
+          "@language": "fr",
+          "@value": "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."
+        }
+      ]
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/bearer-token",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "A static bearer token that the product places in the Authorization header, compared in constant time."
+        },
+        {
+          "@language": "fr",
+          "@value": "Jeton porteur statique que le produit place dans l’en-tête Authorization, comparé en temps constant."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      },
+      "skos:notation": "bearer-token",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Bearer token"
+        },
+        {
+          "@language": "fr",
+          "@value": "Jeton porteur"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "A signature over the raw body of the callback, checked in constant time before any parsing."
+        },
+        {
+          "@language": "fr",
+          "@value": "Signature sur le corps brut du rappel, vérifiée en temps constant avant toute analyse."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      },
+      "skos:notation": "body-signature",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Body signature"
+        },
+        {
+          "@language": "fr",
+          "@value": "Signature du corps"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The source address of the callback is on the list that the product publishes, checked beside another verification."
+        },
+        {
+          "@language": "fr",
+          "@value": "L’adresse source du rappel figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      },
+      "skos:notation": "ip-allow-list",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "IP allow-list"
+        },
+        {
+          "@language": "fr",
+          "@value": "Liste d’adresses IP autorisées"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/callback-verifications/concepts/none",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The product offers no callback, or the adapter ignores callbacks and polls the product."
+        },
+        {
+          "@language": "fr",
+          "@value": "Le produit n’offre aucun rappel, ou l’adaptateur ignore les rappels et interroge le produit."
+        }
+      ],
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      },
+      "skos:notation": "none",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "None"
+        },
+        {
+          "@language": "fr",
+          "@value": "Aucune"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/callback-verifications"
+      }
+    }
+  ]
+}

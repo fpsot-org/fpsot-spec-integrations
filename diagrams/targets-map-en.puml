@@ -1,0 +1,27 @@
+@startuml targets-map-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' The nine targets around the sibling specifications they serve (spec/en/index.adoc, INT-002).
+title The nine targets and the specifications they serve
+skinparam monochrome true
+rectangle "Applications (APP)\nnotifications APP-084 to APP-087\nforms APP-020 to APP-025" as app
+rectangle "Registry (REG)\nfilings, extracts REG-084" as reg
+rectangle "Fees (FEE)\nstatuses FEE-043, adapters FEE-070" as fee
+rectangle "Decisions (DEC) and Case (CAS)\nconsultation tasks CAS-083" as dec
+rectangle "Permits (PRM), Service requests (SRQ),\nVocabularies (VOC)\nexports PRM-100, SRQ-084, schemes VOC-035" as exp
+rectangle "notify\nGC Notify, GOV.UK Notify" as notify
+rectangle "json-forms\nrenderer profile" as jf
+rectangle "gc-forms\ndemarche-numerique\nodk\nread adapters" as owners
+rectangle "civil-registration\nOpenCRVS, DCI CRVS" as crvs
+rectangle "benefits\nDCI, G2P Connect,\nOpenSPP, OpenG2P, openIMIS" as ben
+rectangle "open-data\nCKAN, DCAT-AP 3" as od
+rectangle "consultations\nDecidim, Consul Democracy" as cons
+notify -up-> app : sends, records APP-087
+jf -up-> app : renders APP-020
+owners -up-> app : form definitions, sealed answers
+crvs -up-> reg : events as filings
+crvs -up-> app : tracking id on the file
+ben -up-> fee : disbursement status mapped
+ben -up-> reg : registry search
+od -up-> exp : datasets per declared export
+cons -up-> dec : proposals, counts on the record
+@enduml

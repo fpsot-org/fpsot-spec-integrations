@@ -1,0 +1,86 @@
+{
+  "adapters": [
+    {
+      "code": "benefits-dci",
+      "target": "benefits",
+      "profile": "dci-registry-client",
+      "direction": "outbound",
+      "pinRef": "dci-api-standards",
+      "credentialKind": "signed-envelope",
+      "credentialRef": "secret-store://dci/signing-key-2026",
+      "signatureProfile": "ed25519-envelope",
+      "jwksUri": "https://prestations.exemple.example/.well-known/jwks.json",
+      "callbackVerification": "body-signature",
+      "statusMappingRef": "dci-disbursement-status",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The fee order of the FPSOT service keeps the FEE status; the disbursing system keeps its own status, which the adapter stores beside it."
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000701",
+      "adapterCode": "benefits-dci",
+      "kind": "send",
+      "at": "2026-12-03T10:00:00Z",
+      "endpoint": "/registry/search",
+      "idempotencyKey": "test-msg-0c91",
+      "stateChanged": false
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000702",
+      "adapterCode": "benefits-dci",
+      "kind": "callback-received",
+      "at": "2026-12-03T10:00:04Z",
+      "endpoint": "/registry/on-search",
+      "idempotencyKey": "test-msg-0c91",
+      "verification": "body-signature",
+      "verificationDetail": {
+        "constantTimeCompare": true,
+        "signedOverRawBody": true
+      },
+      "outcome": "hint-recorded",
+      "stateChanged": false,
+      "productStatus": "succ"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000703",
+      "adapterCode": "benefits-dci",
+      "kind": "re-read",
+      "at": "2026-12-03T10:00:05Z",
+      "endpoint": "/registry/txn/status",
+      "idempotencyKey": "test-msg-0c91",
+      "reReadOf": "019b1000-0000-7000-8000-000000000702",
+      "outcome": "applied",
+      "stateChanged": true,
+      "productStatus": "succ",
+      "mappedValue": "success"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000704",
+      "adapterCode": "benefits-dci",
+      "kind": "send",
+      "at": "2026-12-03T11:00:00Z",
+      "endpoint": "/disburse",
+      "idempotencyKey": "test-disb-7a20",
+      "recordRef": "019b1000-0000-7000-8000-000000000705",
+      "stateChanged": false
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000706",
+      "adapterCode": "benefits-dci",
+      "kind": "re-read",
+      "at": "2026-12-03T11:30:00Z",
+      "endpoint": "/disburse/txn/status",
+      "idempotencyKey": "test-disb-7a20",
+      "outcome": "applied",
+      "stateChanged": true,
+      "productStatus": "pdng",
+      "mappedValue": "submitted",
+      "recordRef": "019b1000-0000-7000-8000-000000000705"
+    }
+  ]
+}

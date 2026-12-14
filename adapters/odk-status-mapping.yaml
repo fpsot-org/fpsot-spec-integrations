@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the odk page (INT-016, INT-060): the state of a form version at ODK
+# Central onto the FormStatus of APP-021. A draft has no published version string; a published
+# version is read-only; a form closed to new submissions still serves its submissions.
+statusMappings:
+  - code: odk-form-version
+    target: odk
+    product: ODK Central
+    productField: form version state
+    fpsotEnumeration: FormStatus
+    owningRule: APP-021
+    rows:
+      - {productStatus: draft, fpsotValue: draft, note: "The draft of a form, before POST /draft/publish."}
+      - {productStatus: published, fpsotValue: active, note: "A published version, read-only under /versions."}
+      - {productStatus: closed, fpsotValue: retired, note: "The form state closed or closing: the version still serves its submissions, and no new submission starts on it."}

@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Concept scheme callback-verifications of the FPSOT integrations specification, release 0.1.0 (VOC-050, VOC-051).
+# This Turtle file is the source; callback-verifications.jsonld and callback-verifications.csv are generated from it with check-scheme.py.
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://fpsot.org/vocabularies/callback-verifications/concepts/bearer-token> a skos:Concept ;
+    skos:definition "A static bearer token that the product places in the Authorization header, compared in constant time."@en,
+        "Jeton porteur statique que le produit place dans l’en-tête Authorization, comparé en temps constant."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
+    skos:notation "bearer-token" ;
+    skos:prefLabel "Bearer token"@en,
+        "Jeton porteur"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
+
+<https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature> a skos:Concept ;
+    skos:definition "A signature over the raw body of the callback, checked in constant time before any parsing."@en,
+        "Signature sur le corps brut du rappel, vérifiée en temps constant avant toute analyse."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
+    skos:notation "body-signature" ;
+    skos:prefLabel "Body signature"@en,
+        "Signature du corps"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
+
+<https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list> a skos:Concept ;
+    skos:definition "The source address of the callback is on the list that the product publishes, checked beside another verification."@en,
+        "L’adresse source du rappel figure sur la liste que publie le produit, vérifiée en plus d’une autre vérification."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
+    skos:notation "ip-allow-list" ;
+    skos:prefLabel "IP allow-list"@en,
+        "Liste d’adresses IP autorisées"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
+
+<https://fpsot.org/vocabularies/callback-verifications/concepts/none> a skos:Concept ;
+    skos:definition "The product offers no callback, or the adapter ignores callbacks and polls the product."@en,
+        "Le produit n’offre aucun rappel, ou l’adaptateur ignore les rappels et interroge le produit."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/callback-verifications> ;
+    skos:notation "none" ;
+    skos:prefLabel "None"@en,
+        "Aucune"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/callback-verifications> .
+
+<https://fpsot.org/vocabularies/callback-verifications> a skos:ConceptScheme ;
+    dct:license <https://spdx.org/licenses/Community-Spec-1.0> ;
+    dct:modified "2026-12-13"^^xsd:date ;
+    dct:publisher <https://fpsot.org/> ;
+    owl:versionInfo "0.1.0" ;
+    skos:definition "How an adapter verifies a callback before it reads the object again at the product (INT-012). Closed list."@en,
+        "Comment un adaptateur vérifie un rappel avant de relire l’objet chez le produit (INT-012). Liste fermée."@fr ;
+    skos:hasTopConcept <https://fpsot.org/vocabularies/callback-verifications/concepts/bearer-token>,
+        <https://fpsot.org/vocabularies/callback-verifications/concepts/body-signature>,
+        <https://fpsot.org/vocabularies/callback-verifications/concepts/ip-allow-list>,
+        <https://fpsot.org/vocabularies/callback-verifications/concepts/none> ;
+    skos:prefLabel "Callback verifications"@en,
+        "Vérifications des rappels"@fr ;
+    skos:scopeNote "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."@en,
+        "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."@fr .

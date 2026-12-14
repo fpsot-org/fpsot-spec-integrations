@@ -1,0 +1,146 @@
+= Démarche Numérique
+include::_fpsot-terms.adoc[]
+
+Démarche Numérique is the form and case platform of the French State, formerly demarches-simplifiees.fr.
+A body authors a démarche, and each dossier that an applicant files follows one revision of it.
+Its GraphQL {abbr-api-first} exposes the descriptors of each revision, the dossiers and their state.
+Its webhooks follow the Standard Webhooks scheme: a signature over the raw body, with a five-minute window.
+That is the one exact fit of FEE-070 among the form owners of this specification.
+
+This page sets a read adapter for a form owner.
+It is a comparison target for Québec and a working target for a French body.
+The adapter reads a revision into a {term-form-definition} and each dossier into sealed answers.
+It maps the dossier state onto APP-030.
+It writes nothing to a démarche.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|Démarche Numérique, demarches-simplifiees/demarches-simplifiees.fr |2026-12-08-01 |`6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701` |2026-12-12 |AGPL-3.0
+|Standard Webhooks, standard-webhooks/standard-webhooks |none |`d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf` |2026-12-12 |not asserted
+|===
+
+The repository redirected to `demarche-numerique/demarche.numerique.gouv.fr` on 2026-12-14, and the pinned commit resolves under both names.
+The schema `app/graphql/schema.graphql` of the pinned commit defines `DossierState` with five values: `en_construction`, `en_instruction`, `accepte`, `refuse` and `sans_suite`.
+It defines forty-two types that implement `ChampDescriptor`.
+The endpoint is `/api/v2/graphql` with the header `Authorization: Bearer token=<token>`.
+Tokens created from 2026-07-01 need an address allow-list.
+The network clause of AGPL-3.0 concerns a body that embeds the code, under INT-019.
+
+== Adapter contract
+
+[[INT-050]]
+*INT-050.* The adapter MUST call the GraphQL {abbr-api} v2 of the pin.
+Its token MUST carry read rights only, on the démarches it reads and no other.
+It MUST register the addresses from which it calls, since the product requires an allow-list for new tokens.
+The token MUST live in a secret store, under SEC-020 to SEC-024 and INT-014.
+
+[[INT-051]]
+*INT-051.* The adapter MUST read the `champDescriptors` of a revision and produce a {term-form-definition} under APP-020.
+The schema MUST hold one property per descriptor, keyed by a stable id derived from the descriptor `id`.
+It MUST take `required` from the `required` flag of the descriptor.
+The adapter MUST declare the descriptor types that it does not carry, under INT-061.
+A dossier MUST keep the revision on which the applicant filed it as its form version, under APP-021.
+
+The product pins each dossier to its revision, and a descriptor id matches one revision.
+The derived id of a descriptor starts with a letter, such as `champ` before a number.
+It then meets APP-020.
+
+[[INT-052]]
+*INT-052.* The adapter MUST map `DossierState` onto the file state of APP-030 with the table of `adapters/demarche-numerique-status-mapping.yaml`.
+It MUST store the product state beside the mapped value, under INT-016.
+A decided dossier MUST also give a decision record under DEC-040 whose outcome the table does not set.
+
+[cols="1,1,2",options="header"]
+|===
+|`DossierState` |APP-030 state |Note
+|`en_construction` |`submitted` |The applicant may still edit; the body has received it.
+|`en_instruction` |`in-review` |
+|`accepte` |`decided` |Decision record with the outcome granted.
+|`refuse` |`decided` |Decision record with the outcome refused.
+|`sans_suite` |`closed` |Closed without a decision on the merits. Whether `withdrawn` fits better is a question for the French review.
+|===
+
+[[INT-053]]
+*INT-053.* The adapter MUST verify each webhook under the Standard Webhooks scheme of the pin.
+It MUST compute the HMAC-SHA256 over `webhook-id`, `webhook-timestamp` and the raw body, in that order with dots between them.
+It MUST compare the result with `webhook-signature` in constant time, and MUST reject a timestamp older than five minutes.
+It MUST then read the dossier with the `dossier` query and set the state from that read, under INT-012.
+A webhook alone MUST NOT change a state.
+
+The product sends batches of one to one hundred events with a `sequence`, a `type` and an `application_number`.
+It retries over twenty-four hours and deactivates a webhook after ten consecutive failures.
+It keeps events seven days, and the `updatedSince` filter resynchronizes a missed one.
+
+[[INT-054]]
+*INT-054.* The adapter MUST seal the answers of a dossier under LOG-010, keyed by `champDescriptorId`.
+They are the answers of an application file.
+It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
+The labels of the product are French.
+The adapter MUST take the English labels from the message catalog of the {abbr-fpsot-first} service, under APP-025 and INT-017.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The form definition |APP-020 |Revision descriptors to `FormDefinition` with a generated 2020-12 schema.
+|Version immutability |APP-021 |A dossier keeps its revision.
+|File states |APP-030 |`DossierState` mapped, product state kept beside.
+|Decisions |DEC-040 |`accepte` and `refuse` give a decision record.
+|Webhooks |FEE-070, INT-012 |Signature over the raw body, five-minute window, then the dossier read.
+|Sealed submission |LOG-010, APP-062 |Answers keyed by descriptor id, SHA-256 digests.
+|Labels |APP-025, LOC-020 |French from the product, English from the catalog.
+|===
+
+== Conformance remarks
+
+A test can register a webhook on a test démarche and replay a signed batch with a stale timestamp.
+It expects a rejection and no state change.
+It can replay a valid batch and expect no state change until the dossier read.
+The example `examples/demarche-numerique-read/` shows the descriptor read, the verified webhook, the rejected webhook and the dossier read.
+
+== Jurisdiction note
+
+Who may use the platform and where it hosts its data live in `jurisdictions/fr.yaml`.
+The platform is French-first, and the pages read name no Québec body as a user.
+
+== Comparison
+
+This page is the comparison target of the form owners for Québec.
+GC Forms has no webhook and an encrypted envelope.
+Démarche Numérique has a signed webhook and a GraphQL read.
+Both pin a form version and both key answers by a stable id.
+
+== Known gaps
+
+* Nobody read the mutations that create or change a démarche [unverified], so this page sets a read adapter only.
+* The declaration on accessibility says "partiellement conforme", and the research did not extract its share.
+* Nobody read whether the public interface offers English to applicants.
+The code holds an `en` locale.
+* The French form of `sans_suite` in the mapping table waits for the French review.
+
+== References
+
+=== Informative
+
+* link:https://raw.githubusercontent.com/demarches-simplifiees/demarches-simplifiees.fr/6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701/app/graphql/schema.graphql[app/graphql/schema.graphql of Démarche Numérique], DINUM, tag 2026-12-08-01, commit 6afb239, read 2026-12-12. link:https://web.archive.org/web/20261214022835/https://raw.githubusercontent.com/demarches-simplifiees/demarches-simplifiees.fr/6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701/app/graphql/schema.graphql[Archived copy]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/point-dentree-et-schema-graphql[Point d'entrée et schéma GraphQL], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260606072751/https://doc.demarches-simplifiees.fr/api-graphql/point-dentree-et-schema-graphql[Archived copy of 2026-06-06, older than the text read]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/jeton-dauthentification[Jeton d'authentification], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260722143810/https://doc.demarches-simplifiees.fr/api-graphql/jeton-dauthentification[Archived copy of 2026-07-22, older than the text read]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/les-queries/getdemarchedescriptor[getDemarcheDescriptor], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260606075831/https://doc.demarches-simplifiees.fr/api-graphql/les-queries/getdemarchedescriptor[Archived copy of 2026-06-06, older than the text read]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/webhooks/recevoir-les-notifications[Recevoir les notifications], DINUM, read 2026-12-12. link:https://web.archive.org/web/20261214020910/https://doc.demarches-simplifiees.fr/api-graphql/webhooks/recevoir-les-notifications[Archived copy]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/webhooks/gerer-ses-webhooks[Gérer ses webhooks], DINUM, read 2026-12-12. link:https://web.archive.org/web/20261214021015/https://doc.demarches-simplifiees.fr/api-graphql/webhooks/gerer-ses-webhooks[Archived copy]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/les-mutations/modifier-letat-dun-dossier[Modifier l'état d'un dossier], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260606070107/https://doc.demarches-simplifiees.fr/api-graphql/les-mutations/modifier-letat-dun-dossier[Archived copy of 2026-06-06, older than the text read]
+* link:https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/expiration-et-suppression-des-dossiers[Expiration et suppression des dossiers], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260720191753/https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/expiration-et-suppression-des-dossiers[Archived copy of 2026-07-20, older than the text read]
+* link:https://www.demarches-simplifiees.fr/declaration-accessibilite[Déclaration d'accessibilité], DINUM, read 2026-12-12. link:https://web.archive.org/web/20260722143604/https://www.demarches-simplifiees.fr/declaration-accessibilite[Archived copy of 2026-07-22, older than the text read]
+* link:https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf/spec/standard-webhooks.md[Standard Webhooks specification], Standard Webhooks, commit d897a9f, 2026-12-04, read 2026-12-12.
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

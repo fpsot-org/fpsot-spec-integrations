@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the gc-forms page (INT-011, INT-040). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: gc-forms-client
+    target: gc-forms
+    product: GC Forms (cds-snc/platform-forms-client)
+    repository: https://github.com/cds-snc/platform-forms-client
+    tag: v4.35.1
+    commit: cc45e2cd416db723bed6713dfc462385371fc393
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-11"
+    license: MIT
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "template version model of lib/types/template-types.ts: DRAFT, PUBLISHED, SUPERSEDED with versionNumber"
+    note: The element type list of lib/types/form-types.ts moved and was not read at this tag [unverified].
+  - code: gc-forms-api
+    target: gc-forms
+    product: GC Forms API (cds-snc/forms-api)
+    repository: https://github.com/cds-snc/forms-api
+    tag: v1.9.1
+    commit: d1cbb689707472a7c1e7a8fa70c0f877e13325fc
+    dateRead: "2026-12-12"
+    releaseDate: "2026-10-21"
+    license: MIT
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "v1, base path /v1, OAuth 2.0 private-key JWT through Zitadel, 30-minute tokens"
+    endpoints:
+      - {method: GET, path: "/forms/{formID}/template", purpose: "Read the form template, with ?version= for one version.", ruleIds: [INT-040]}
+      - {method: GET, path: "/forms/{formID}/submission/new", purpose: "List up to 100 oldest new submissions.", ruleIds: [INT-043]}
+      - {method: GET, path: "/forms/{formID}/submission/{submissionName}", purpose: "Read one encrypted submission.", ruleIds: [INT-042]}
+      - {method: PUT, path: "/forms/{formID}/submission/{submissionName}/confirm/{confirmationCode}", purpose: "Confirm receipt within the window.", ruleIds: [INT-043]}
+      - {method: POST, path: "/forms/{formID}/submission/{submissionName}/problem", purpose: "Report a submission that cannot be read.", ruleIds: [INT-043]}

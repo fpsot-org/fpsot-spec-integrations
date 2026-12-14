@@ -1,0 +1,80 @@
+= Questions pour les conseillers juridiques
+include::_fpsot-terms.adoc[]
+
+Cette page est informative.
+Elle ne fixe aucune règle, et elle ne constitue pas un avis juridique.
+Elle énumère les questions juridiques que cette spécification soulève sans pouvoir y répondre.
+Un juriste doit répondre à chacune avant que la {abbr-fpsot-first} ou un organisme qui exploite un adaptateur ne s’y appuie.
+
+La recherche a lu les conditions et la documentation de chaque produit le 2026-12-12.
+Elle a lu la loi québécoise sur les ressources informationnelles à LégisQuébec, à jour au 2026-10-15.
+La directive fédérale sur le gouvernement ouvert a répondu 403 aux lecteurs automatisés.
+La politique sur les services et le numérique aussi.
+Un point marqué _[à vérifier]_ repose sur une copie archivée, un résumé ou un résultat de recherche.
+Les questions portent les numéros 1 à 7, et les pages les nomment par ce numéro.
+
+== Notifications
+
+. *Un service hébergé par le gouvernement fédéral et un organisme québécois.* Le gouvernement fédéral héberge GC Notify.
+Un organisme public du Québec peut-il transmettre des renseignements personnels par ce service?
+Selon quelle entente, et avec quelles garanties selon la loi québécoise sur l’accès?
+Les conditions de GC Notify nomment les fonctionnaires fédéraux, et `jurisdictions/ca/qc.yaml` porte la marque [à vérifier].
+
+. *Le devoir de consentement des conditions.* Les conditions de GC Notify placent deux devoirs sur l’organisme émetteur.
+Il obtient le consentement et répond aux demandes d’accès.
+Un avis dit seulement qu’un dossier a changé et renvoie à une page protégée par une connexion.
+Un tel avis exige-t-il un consentement distinct?
+APP-085 garde chaque réponse et chaque décision hors du message.
+
+. *L’enregistrement après la purge.* Le fournisseur supprime le message après sept jours et ne garde rien de personnel après dix.
+L’organisme garde un enregistrement de notification selon APP-087, avec le genre, le canal, l’instant et l’état.
+Cet enregistrement répond-il à la finalité probatoire de la règle selon la loi québécoise sur l’accès?
+INT-021 garde cet enregistrement chez l’organisme.
+
+== Données ouvertes
+
+. *Deux licences, deux directions.* Une ville republie des données fédérales sous son portail CC BY 4.0.
+Un organisme du gouvernement fédéral republie les données d’une ville sous sa licence du gouvernement ouvert, version 2.0.
+Les conditions d’attribution des deux licences sont-elles compatibles dans chaque direction?
+La liste de licences du portail fédéral nomme la licence CC BY du Québec à côté de la sienne.
+
+. *Les modalités du gestionnaire des données.* L’article 12.20 de la loi québécoise permet de confier un mandat de publication.
+Les modalités de ce mandat lient les organismes publics.
+Ces modalités lient-elles une municipalité qui publie sur son propre portail?
+INT-096 met les champs de déclaration en correspondance avec les modalités que l’article nomme.
+Ce sont la qualité, les formats, la documentation et la conformité.
+
+== Consultations
+
+. *Des contributions sans leur auteur.* Un adaptateur relit le texte des propositions et des commentaires sans le champ d’auteur.
+Un tel texte est-il un renseignement personnel selon la loi québécoise sur l’accès une fois qu’aucun auteur ne paraît?
+INT-102 écarte l’auteur.
+La question est de savoir si le texte lui-même peut identifier une personne.
+
+== Licences des produits
+
+. *La clause réseau.* Un organisme modifie un produit sous AGPL-3.0 et l’offre par un réseau derrière un adaptateur.
+Quelles obligations la clause réseau place-t-elle sur cet organisme?
+Un adaptateur qui n’appelle que l’{abbr-api-first} d’un produit non modifié y échappe-t-il?
+INT-019 note la clause et n’affirme rien sur sa portée.
+C’est une question de licence, signalée comme telle.
+
+== Références
+
+=== Références informatives
+
+* link:https://notification.canada.ca/terms[GC Notify: Terms of use], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/terms[Copie archivée du 2026-10-03, antérieure au texte lu]
+* link:https://notification.canada.ca/security[GC Notify: Security], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/security[Copie archivée du 2026-10-03, antérieure au texte lu]
+* link:https://www.legisquebec.gouv.qc.ca/fr/document/lc/G-1.03[Loi sur la gouvernance et la gestion des ressources informationnelles des organismes publics et des entreprises du gouvernement, RLRQ, chapitre G-1.03, articles 12.10, 12.12, 12.14 et 12.20], Québec, à jour au 2026-10-15. link:https://web.archive.org/web/20260302093338/https://www.legisquebec.gouv.qc.ca/fr/document/lc/G-1.03[Copie archivée du 2026-03-02, antérieure au texte lu]
+* link:https://open.canada.ca/en/open-government-licence-canada[Licence du gouvernement ouvert – Canada, version 2.0], Gouvernement du Canada, lu le 2026-12-12. link:https://web.archive.org/web/20261211004404/https://open.canada.ca/en/open-government-licence-canada[Copie archivée du 2026-12-11, antérieure au texte lu]
+* link:https://www.donneesquebec.ca/recherche/api/3/action/license_list[license_list de Données Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20261214022424/https://www.donneesquebec.ca/recherche/api/3/action/license_list[Copie archivée]
+* link:https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108[Directive sur le gouvernement ouvert], Secrétariat du Conseil du Trésor du Canada, non lue à la source [à vérifier]. link:https://web.archive.org/web/20261202083620/https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108[Copie archivée du 2026-12-02]
+* link:https://consultation.quebec.ca/pages/faq?locale=en[Foire aux questions, plateforme de consultation du gouvernement du Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20260707133428/https://consultation.quebec.ca/pages/faq?locale=en[Copie archivée du 2026-07-07, antérieure au texte lu]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

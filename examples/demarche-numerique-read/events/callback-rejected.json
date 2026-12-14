@@ -1,0 +1,20 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000407",
+  "source": "https://collectivite-exemple.example/integrations",
+  "type": "org.fpsot.integrations.callback.rejected",
+  "subject": "019b1000-0000-7000-8000-000000000404",
+  "time": "2026-12-08T11:40:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "dn-reader",
+    "target": "demarche-numerique",
+    "exchangeId": "019b1000-0000-7000-8000-000000000405",
+    "at": "2026-12-08T11:40:00Z",
+    "reason": "outside-window",
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

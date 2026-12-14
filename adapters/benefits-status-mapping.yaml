@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the benefits page (INT-016, INT-083): the request status of the DCI and
+# G2P Connect envelopes, as the pinned YAML files enumerate it, onto the PaymentStatus of FEE-042
+# and FEE-043 for a disbursement. The adapter stores the product status beside the mapped value
+# and never replaces it. FEE models payee-side attempts; a disbursement is payer-side, so this
+# table is a mapping for a FEE minor to confirm (known gap 2).
+statusMappings:
+  - code: dci-disbursement-status
+    target: benefits
+    product: DCI and G2P Connect
+    productField: status
+    fpsotEnumeration: PaymentStatus
+    owningRule: FEE-043
+    rows:
+      - {productStatus: rcvd, fpsotValue: created, note: "The request was received."}
+      - {productStatus: pdng, fpsotValue: submitted, reRead: true, note: "The request is in progress; the adapter reads the transaction status again."}
+      - {productStatus: succ, fpsotValue: success, note: "Success at the disbursing system is not proof that funds reached the account, as FEE-044 says of a payee-side attempt."}
+      - {productStatus: rjct, fpsotValue: failed}

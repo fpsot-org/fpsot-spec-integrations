@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Concept scheme adapter-directions of the FPSOT integrations specification, release 0.1.0 (VOC-050, VOC-051).
+# This Turtle file is the source; adapter-directions.jsonld and adapter-directions.csv are generated from it with check-scheme.py.
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://fpsot.org/vocabularies/adapter-directions/concepts/inbound> a skos:Concept ;
+    skos:definition "The adapter receives messages or triggers from the product and forwards them to the FPSOT service."@en,
+        "L’adaptateur reçoit des messages ou des déclencheurs du produit et les transmet au service FPSOT."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-directions> ;
+    skos:notation "inbound" ;
+    skos:prefLabel "Inbound"@en,
+        "Entrant"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-directions> .
+
+<https://fpsot.org/vocabularies/adapter-directions/concepts/outbound> a skos:Concept ;
+    skos:definition "The adapter sends records or messages of the FPSOT service to the product."@en,
+        "L’adaptateur envoie des enregistrements ou des messages du service FPSOT au produit."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-directions> ;
+    skos:notation "outbound" ;
+    skos:prefLabel "Outbound"@en,
+        "Sortant"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-directions> .
+
+<https://fpsot.org/vocabularies/adapter-directions/concepts/read> a skos:Concept ;
+    skos:definition "The adapter reads form descriptors, submissions, records or contributions at the product."@en,
+        "L’adaptateur lit des descripteurs de formulaire, des soumissions, des enregistrements ou des contributions chez le produit."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-directions> ;
+    skos:notation "read" ;
+    skos:prefLabel "Read"@en,
+        "Lecture"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-directions> .
+
+<https://fpsot.org/vocabularies/adapter-directions/concepts/render> a skos:Concept ;
+    skos:definition "The adapter is a renderer profile of a front end and exchanges nothing with a product."@en,
+        "L’adaptateur est un profil de moteur de rendu d’une interface et n’échange rien avec un produit."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-directions> ;
+    skos:notation "render" ;
+    skos:prefLabel "Render"@en,
+        "Rendu"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-directions> .
+
+<https://fpsot.org/vocabularies/adapter-directions> a skos:ConceptScheme ;
+    dct:license <https://spdx.org/licenses/Community-Spec-1.0> ;
+    dct:modified "2026-12-13"^^xsd:date ;
+    dct:publisher <https://fpsot.org/> ;
+    owl:versionInfo "0.1.0" ;
+    skos:definition "The direction in which an adapter moves data between the FPSOT service and an outside product (INT-004). Closed list."@en,
+        "Direction dans laquelle un adaptateur déplace des données entre le service FPSOT et un produit externe (INT-004). Liste fermée."@fr ;
+    skos:hasTopConcept <https://fpsot.org/vocabularies/adapter-directions/concepts/inbound>,
+        <https://fpsot.org/vocabularies/adapter-directions/concepts/outbound>,
+        <https://fpsot.org/vocabularies/adapter-directions/concepts/read>,
+        <https://fpsot.org/vocabularies/adapter-directions/concepts/render> ;
+    skos:prefLabel "Adapter directions"@en,
+        "Directions des adaptateurs"@fr ;
+    skos:scopeNote "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."@en,
+        "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."@fr .

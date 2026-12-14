@@ -1,0 +1,24 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000805",
+  "source": "https://permis.ville-exemple.example/integrations",
+  "type": "org.fpsot.integrations.dataset.published",
+  "subject": "019b1000-0000-7000-8000-000000000802",
+  "time": "2026-12-11T05:10:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "permits-ckan-push-dq",
+    "target": "open-data",
+    "exchangeId": "019b1000-0000-7000-8000-000000000804",
+    "at": "2026-12-11T05:10:00Z",
+    "datasetPublicationId": "019b1000-0000-7000-8000-000000000802",
+    "exportCode": "permits-public-export",
+    "mode": "ckan-push",
+    "portalCode": "donnees-quebec",
+    "asOf": "2026-12-11T05:00:00Z",
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+= GC Forms
+include::_fpsot-terms.adoc[]
+
+GC Forms is the form builder that the Canadian federal government offers its departments.
+A department authors a form in its builder, publishes a version and collects responses.
+Its {abbr-api-first} reads the template of a version and the encrypted responses.
+It offers no call that creates a form from an outside schema.
+The department must confirm each response within forty-five days, and the product keeps a response for thirty.
+
+This page sets a read adapter for a form owner.
+The adapter reads the template into a {term-form-definition} with a generated {abbr-json-first} Schema 2020-12.
+It reads each response into sealed answers keyed by the element id of the product.
+The {abbr-fpsot-first} service keeps the file and the answers, and the product keeps its encrypted copy until the adapter confirms.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|GC Forms, cds-snc/platform-forms-client |v4.35.1 |`cc45e2cd416db723bed6713dfc462385371fc393` |2026-12-12 |MIT
+|GC Forms API, cds-snc/forms-api |v1.9.1 |`d1cbb689707472a7c1e7a8fa70c0f877e13325fc` |2026-12-12 |MIT
+|===
+
+The file `lib/types/template-types.ts` of the pinned client commit defines the version statuses `DRAFT`, `PUBLISHED` and `SUPERSEDED` and a `versionNumber`.
+The file `lib/types/form-builder-types.ts` defines the languages `en` and `fr` and a title with `titleEn` and `titleFr`.
+The {abbr-api} serves `GET /forms/{formID}/template`, `GET /forms/{formID}/submission/new`, `GET /forms/{formID}/submission/{submissionName}`, `PUT .../confirm/{confirmationCode}` and `POST .../problem` under `/v1`.
+It authenticates with a {abbr-json} Web Token signed with a private key.
+A Zitadel identity provider exchanges it for an access token of thirty minutes.
+
+== Adapter contract
+
+[[INT-040]]
+*INT-040.* The adapter MUST read a template version with `GET /forms/{formID}/template?version=` and produce a {term-form-definition} under APP-020.
+The schema MUST hold one property per element, keyed by a stable id derived from the element `id`.
+The derived id MUST start with a letter, such as `e` before the number.
+It then meets the question id pattern of APP-020.
+
+The schema MUST take `required` from the `validation.required` flag of the element.
+The adapter MUST map the version status with `adapters/gc-forms-status-mapping.yaml`: `DRAFT` to `draft`, `PUBLISHED` to `active` and `SUPERSEDED` to `retired`.
+It MUST keep the `versionNumber` as the version of the form definition.
+
+A superseded version still serves the responses filed on it.
+That is the meaning of `retired` in APP-021.
+
+[[INT-041]]
+*INT-041.* The adapter MUST authenticate with a private key that lives in a secret store, under SEC-020 to SEC-024.
+It MUST request a new access token at least every thirty minutes.
+It MUST NOT cache a token past its life.
+One key MUST serve one form or one group of forms of one body, under INT-014.
+
+[[INT-042]]
+*INT-042.* The adapter MUST decrypt the envelope of a response with its private key.
+It MUST read the `answers` keyed by element id.
+It MUST seal the answers under LOG-010 as the answers of an application file, under APP-020 and APP-021.
+It MUST record the `version` of the response as the form version of the file.
+It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
+
+The envelope holds `encryptedResponses`, `encryptedKey`, `encryptedNonce` and `encryptedAuthTag`.
+The download link of an attachment lives ten seconds.
+The adapter downloads first and seals once.
+
+[[INT-043]]
+*INT-043.* The adapter MUST poll `GET /forms/{formID}/submission/new`, since the product offers no callback.
+It MUST confirm each response with `PUT .../confirm/{confirmationCode}` within the window of the product.
+That window is forty-five days from receipt at the pinned release, and a response stays readable for thirty.
+It MUST report a response that it cannot read with `POST .../problem` instead of confirming it.
+
+The adapter MUST confirm only after it sealed the answers.
+A confirmation before the seal lets the product remove a response that the {abbr-fpsot} service never kept.
+
+[[INT-044]]
+*INT-044.* The adapter MUST record the `checksum` of a response and the `md5` of an attachment as opaque product fields.
+It MUST NOT use either as an integrity check.
+SHA-256 is the only integrity algorithm, under APP-062.
+
+The product names those fields.
+The {abbr-fpsot} service computes its own digest and compares nothing with them.
+
+[[INT-045]]
+*INT-045.* The adapter MUST surface `titleEn` and `titleFr` of each element as the labels of the question.
+That meets APP-025 and INT-017.
+It MUST declare the element types that it does not carry into the schema.
+A response with an element outside the declared types MUST still reach the file, as an opaque answer.
+
+The full list of element types of the pinned release was not read.
+The adapter declares what it knows and keeps what it does not.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The form definition |APP-020 |Template version to `FormDefinition` with a generated 2020-12 schema.
+|Version statuses |APP-021 |`DRAFT`, `PUBLISHED` and `SUPERSEDED` onto `draft`, `active` and `retired`.
+|Labels in each language |APP-025 |`titleEn` and `titleFr` as the labels.
+|The sealed submission |APP-020, LOG-010 |Answers keyed by element id, sealed before confirmation.
+|Digests |APP-062 |SHA-256 only; `md5` and `checksum` opaque.
+|The read before any change |INT-012 |No callback exists; the poll is the read.
+|Credentials |SEC-020 to SEC-024, INT-014 |Private key in a secret store, one per form or body.
+|===
+
+== Conformance remarks
+
+A test can create a draft form in a test account and read its template.
+It can submit a response, read it with the {abbr-api} and compare the sealed answers.
+It can leave a response unconfirmed and expect the check to fail at the window.
+The example `examples/gc-forms-read/` shows the template read, the response read, the digest and the confirmation.
+
+== Jurisdiction note
+
+Who may use GC Forms and up to which classification live in `jurisdictions/ca.yaml` and `jurisdictions/ca/qc.yaml`.
+A body outside that eligibility runs a self-hosted copy under INT-019 or another form owner.
+
+== Known gaps
+
+* The element type list of `lib/types/form-types.ts` moved and was not read at the pinned tag [unverified].
+* The claims, the algorithm and the token endpoint of the private-key {abbr-json} Web Token were not on the pages read.
+* The hosting region and an accessibility statement of GC Forms were not on the pages read [unverified].
+* The pages read offer no create-form endpoint, so this page sets a read adapter only.
+
+== References
+
+=== Informative
+
+* link:https://raw.githubusercontent.com/cds-snc/platform-forms-client/cc45e2cd416db723bed6713dfc462385371fc393/lib/types/template-types.ts[lib/types/template-types.ts of GC Forms], Canadian Digital Service, tag v4.35.1, commit cc45e2c, read 2026-12-12.
+* link:https://raw.githubusercontent.com/cds-snc/platform-forms-client/cc45e2cd416db723bed6713dfc462385371fc393/lib/types/form-builder-types.ts[lib/types/form-builder-types.ts of GC Forms], Canadian Digital Service, tag v4.35.1, commit cc45e2c, read 2026-12-12.
+* link:https://cds-snc.github.io/forms-api/making-requests[GC Forms API: Making requests], Canadian Digital Service, forms-api v1.9.1, read 2026-12-12. link:https://web.archive.org/web/20241104022625/https://cds-snc.github.io/forms-api/making-requests/[Archived copy of 2024-11-04, older than the text read]
+* link:https://cds-snc.github.io/forms-api/authentication[GC Forms API: Authentication], Canadian Digital Service, forms-api v1.9.1, read 2026-12-12. link:https://web.archive.org/web/20241104022643/https://cds-snc.github.io/forms-api/authentication/[Archived copy of 2024-11-04, older than the text read]
+* link:https://cds-snc.github.io/forms-api/getting-started[GC Forms API: Getting started], Canadian Digital Service, forms-api v1.9.1, read 2026-12-12. link:https://web.archive.org/web/20241104022625/https://cds-snc.github.io/forms-api/getting-started/[Archived copy of 2024-11-04, older than the text read]
+* link:https://github.com/cds-snc/forms-api/releases/tag/v1.9.1[forms-api v1.9.1, release], Canadian Digital Service, 2026-10-21, read 2026-12-12. link:https://web.archive.org/web/20261214020731/https://github.com/cds-snc/forms-api/releases/tag/v1.9.1[Archived copy]
+* link:https://forms-formulaires.alpha.canada.ca/en/terms-of-use[GC Forms: Terms of use], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260112093414/https://forms-formulaires.alpha.canada.ca/en/terms-of-use[Archived copy of 2026-01-12, older than the text read]
+* link:https://articles.alpha.canada.ca/forms-formulaires/getting-form-responses/[Getting form responses], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260613123837/https://articles.alpha.canada.ca/forms-formulaires/getting-form-responses/[Archived copy of 2026-06-13, older than the text read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

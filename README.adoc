@@ -1,33 +1,36 @@
-= FPSOT specification template
+= FPSOT integrations specification
 
-This repository is the starting point for an FPSOT specification.
-Create a new repository from it, then replace this text.
-
-== Start a specification
-
-. Set `SPEC_PREFIX` in `.github/workflows/ci.yml` to the three-letter prefix of the requirement IDs.
-. Replace the titles in `spec/`, `docs/antora.yml`, `publiccode.yml`, `AGENTS.md`, `NOTICE` and `skill/SKILL.md`.
-. Replace the example requirement TPL-001 and the example row in `jurisdictions/baseline.yaml`.
-. List each spec page in `spec/<lang>/book.adoc`. The glossary stays the last include.
-
-Each page ends with a document history.
-Each guide page sets `:page-type:` to tutorial, how-to, reference or explanation.
-Write abbreviations and defined terms as `{abbr-…}` and `{term-…}` from the term base of `fpsot-spec-writing`.
-Write English in US spelling.
-Each page that cites outside sources ends with a References section, right before its document history.
-Each code block names its language, such as `[source,text]` or `[source,plantuml]`.
-The continuous integration writes `_fpsot-terms.adoc`, the glossaries and the comparison pages. Git ignores them.
+Integration notes for software that connects an FPSOT service to an outside product: notification services, a form renderer, form owners, a civil registration system, benefits interfaces, open data portals and consultation platforms.
+Each note is one page: an adapter contract, a mapping onto the rules of the other FPSOT specifications and conformance remarks.
+The collection is informative for every other FPSOT specification.
+The rules of a page bind only an adapter that claims that page.
+Ten conventions apply to every page: the FPSOT service stays the system of record, every target is pinned, a callback is a hint until the object is read again, the adapter owns idempotency, one credential per direction, data minimization outbound, statuses mapped and never replaced, both languages, eligibility and residency as jurisdiction data, and the contract is the API, not the SaaS.
+Version 0.1 is a draft.
 
 == Implement this spec
 
 Read the normative text in `spec/en/` or `spec/fr/`.
-Each requirement has an ID, such as `XYZ-001`.
-Check your implementation against every requirement.
+Each requirement has an ID from `INT-001` to `INT-103`.
+
+* State your conformance class, `adapter for <target>` or `renderer for json-forms`, and never claim that an adapter meets a law (INT-001 to INT-004).
+* Follow the ten conventions of every page (INT-010 to INT-019).
+* Notify: two profiles, the APP-087 record in the service, a fixed status mapping, nothing but a full link in a personalisation, a reference check before a resend, a callback as a hint, reminders of your own (INT-020 to INT-026).
+* JSON Forms: inject `Ajv2020`, keep the UI schema optional, take labels from the catalog, declare what is validated and not rendered (INT-030 to INT-033).
+* GC Forms, Démarche Numérique and ODK: read adapters that produce a form definition and sealed answers, confirm within the window, verify Standard Webhooks over the raw body, declare the lossy transform (INT-040 to INT-062).
+* Civil registration: a notifier, a trigger receiver and a reader, one client per direction, a read before any act, events as filings (INT-070 to INT-076).
+* Benefits: the DCI and G2P Connect interface with a declared signature profile, disbursement statuses mapped onto FEE-043, product profiles for OpenSPP, OpenG2P and openIMIS (INT-080 to INT-086).
+* Open data: a DCAT-AP 3 feed and a CKAN push, one dataset per export with a frequency authority URI, no natural person, patch and never update, portal profiles and a frequency crosswalk (INT-090 to INT-097).
+* Consultations: Decidim writes with machine credentials and reads with OAuth, proposals into an admin-created process, counts and text back and no author, Consul Democracy read only (INT-100 to INT-103).
+* Run `bash examples/test-examples.sh` to check the example files, after `pip install --require-hashes -r examples/requirements.txt`.
 
 == Adopt this spec
 
-Read the guides in `docs/modules/en/pages/` or `docs/modules/fr/pages/`.
-They explain what the spec gives your organization and how to require it.
+Read the guide in `docs/modules/en/pages/index.adoc` or `docs/modules/fr/pages/index.adoc`.
+It takes a body from a product it already uses to an adapter that claims a page, with nine synthetic examples.
+A request for proposals can require an adapter to claim a page of this specification and name its pin.
+The comparison data in `jurisdictions/` shows who may use each hosted product, where its data sits, the legal basis and the license of open data, and the consultation platform offered, for Canada, Québec, France and the United Kingdom.
+The page `questions-for-counsel.adoc` is informative and lists the legal questions that a lawyer must settle.
+This specification is not legal advice.
 
 == Layout
 
@@ -36,10 +39,25 @@ They explain what the spec gives your organization and how to require it.
 | Folder | Content
 
 | `spec/`
-| Normative text, in English and French. `book.adoc` joins the pages into one book.
+| Normative text, in English and French. `book.adoc` joins the pages into one book, published as PDF with each release.
 
 | `docs/`
 | Guides, in the Antora folder layout.
+
+| `model/`
+| The LinkML model of adapter declarations, pins, status mappings, exchanges, portal profiles and the frequency crosswalk, with unchanged copies of the data types, applications and fees models and their own imports.
+
+| `adapters/`
+| The pin file and the status mapping of each target, the portal profiles and the frequency crosswalk in `open-data/`, and `check-pins.py`.
+
+| `vocabularies/`
+| The four concept schemes of adapter directions, callback verifications, open data adapter modes and refresh frequencies, in Turtle, JSON-LD and CSV.
+
+| `registry/`
+| The JSON Schemas of the data of each event type.
+
+| `examples/`
+| Nine synthetic adapters, their exchanges, records, a DCAT description and two portal pushes, with their check, its test and scenarios in English and French.
 
 | `skill/`
 | The agent skill: a short summary that cites requirement IDs.
@@ -48,10 +66,10 @@ They explain what the spec gives your organization and how to require it.
 | Machine-checkable rules.
 
 | `diagrams/`
-| PlantUML sources and their rendered SVG files.
+| PlantUML sources of the callback flow, the targets map and the open data modes. The continuous integration renders the SVG files.
 
 | `jurisdictions/`
-| Comparison data per jurisdiction. `baseline.yaml` lists the compared requirements.
+| Comparison data: who may use each product, where its data sits, open data basis and license, consultation platform offered.
 |===
 
 == License

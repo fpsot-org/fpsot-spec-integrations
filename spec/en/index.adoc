@@ -1,8 +1,122 @@
 = FPSOT integrations specification
 include::_fpsot-terms.adoc[]
 
-Replace this page with the normative text of the specification.
-Start with the scope, then the conformance classes, then the requirements.
+A public body rarely builds its own notification service, its own form builder or its own open data portal.
+It connects to a product that already exists.
+The connection is where records disappear.
+A delivery receipt sets a status that the provider later contradicts.
+A form submission stays in the store of the vendor and never reaches the file.
+A dataset reaches a portal with a frequency word that no other portal understands.
+
+This specification is a collection of integration notes.
+Each note is a page about one outside target.
+The page holds an adapter contract, a mapping onto the rules of the other {abbr-fpsot-first} specifications, and conformance remarks.
+The collection is informative for every other {abbr-fpsot} specification.
+The rules of a page bind only an adapter that claims that page.
+
+No sibling rule requires this specification.
+A body that uses none of the products needs none of its pages.
+
+image::../../diagrams/targets-map-en.svg["The nine targets around the specifications they serve: notify and the three form owners serve the applications specification, json-forms renders its forms, civil registration serves the registry and the applications specifications, benefits serves the fees and the registry specifications, open data serves the exports of the permits, service requests and vocabularies specifications, and consultations serve the decisions and case specifications."]
+
+== Scope and nature
+
+[[INT-001]]
+*INT-001.* This specification is informative for every other {abbr-fpsot} specification.
+Its rules bind only an adapter that claims a page of this specification for one target.
+An adapter that claims a page MUST meet the rules of that page and the conventions of INT-010 to INT-019.
+It MUST state which pin of the page it follows, under INT-011.
+
+This release has nine targets.
+They are two notification services, a form renderer and three form owners.
+They are also a civil registrar, the benefits interfaces, the open data portals and the consultation platforms.
+Each has one page.
+The page says what the product offers, what the adapter does with it and which sibling rules the result meets.
+
+== Conformance classes
+
+[[INT-002]]
+*INT-002.* A party that claims conformance MUST state one or more {term-conformance-class} names of the form `adapter for <target>`.
+The targets are `notify`, `gc-forms`, `demarche-numerique`, `odk`, `civil-registration`, `benefits`, `open-data` and `consultations`.
+A front end that renders forms with JSON Forms claims `renderer for json-forms` instead.
+It exchanges nothing with a product.
+A party MAY claim a profile of a page beside the class.
+The `gc` profile of the notify page is one.
+
+A claim names the release of this specification and the pin of the target.
+A product that nobody pinned is not a target.
+
+== Legal status
+
+[[INT-003]]
+*INT-003.* A page MUST NOT claim that an adapter, a product or a message meets a law.
+Eligibility, residency, the legal basis of a publication and the license of a dataset are values of `jurisdictions/`.
+A convention or a page rule MUST NOT state such a value.
+The page of questions for counsel lists what a lawyer must settle.
+
+This specification is not legal advice.
+A body reads the jurisdiction data for its own country and subdivision.
+Where a row of the data says [unverified], the body asks counsel.
+
+== How a page is read
+
+[[INT-004]]
+*INT-004.* Each target page MUST have five sections.
+They are "Pinned version", "Adapter contract", "Mapping to FPSOT rules", "Conformance remarks" and "Known gaps".
+It MAY have a "Jurisdiction note" and a "Comparison" section.
+The pinned version MUST agree with the pin file `adapters/<target>.yaml`, in tag, commit and date read.
+An adapter declaration MUST be a record of the class `AdapterDeclaration` of `model/integrations.yaml`.
+The examples of `examples/` show one per target.
+
+The model of this specification imports the data types, applications and fees models at the versions that this page lists.
+The applications and fees models each define `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay`.
+The integrations model MUST NOT range a slot over one of those five names.
+It MUST prefix its own class names.
+Each event of `registry/events/` names its actor by an opaque id, under OBS-092.
+It holds ids, codes and instants only, under API-103.
+
+The pinned version names the product, its tag, its full commit, the date read and its license.
+The adapter contract holds the rules.
+The mapping says which sibling rule each record meets, by ID and never by a copy of its text.
+The conformance remarks say what a test can check.
+The known gaps say what nobody read.
+
+== Versions
+
+This release cites these versions of the other specifications.
+
+* Applications v0.2.0 and fees v0.1.0, which the model imports.
+* Registry v0.1.0, case v0.1.0, appointments v0.1.0, service requests v0.1.0 and permits v0.1.0.
+* Decisions v0.2.0, data types v0.1.2 and data models v0.1.1.
+* Vocabularies v0.1.0, RESTful API v0.2.0, identity v0.1.0 and observability v0.1.1.
+* Signed records v0.1.1, security v0.1.1 and testing v0.1.1.
+* Accessibility v0.1.1 and internationalization v0.1.3.
+* Writing v0.2.16, naming v0.5.2 and documentation v0.3.1.
+
+The model is the first sibling model that imports the applications v0.2.0 release.
+The pins of the products carry the date 2026-12-12, the day the research read them.
+
+== Examples
+
+The folder `examples/` holds nine synthetic examples, one per target page.
+Every body, person, domain, key and identifier in them is fictional.
+
+* `notify-gc/` sends a message, receives a callback and reads the message again.
+It maps the status onto APP-087 and checks its reference before a resend.
+* `json-forms-render/` renders an APP-020 form with an injected 2020-12 validator and a message catalog.
+* `gc-forms-read/` reads a template version into a form definition and a submission into sealed answers.
+It confirms the submission within the window.
+* `demarche-numerique-read/` reads a revision into a schema, verifies a webhook, reads the dossier again and maps its state.
+* `odk-read/` reads a published form version with its declared unsupported list.
+* `opencrvs-notify-and-trigger/` notifies an event with a transaction id.
+It then receives a trigger that a dedicated client confirms.
+* `benefits-dci/` searches a registry with a declared signature profile and maps a disbursement status onto FEE-043.
+* `open-data-permits/` describes a permits export as a DCAT-AP 3 dataset and pushes it to two portal profiles.
+* `decidim-proposals/` posts proposals and reads counts and text back.
+* `features/` holds the scenarios in English and in French.
+
+The script `examples/test-examples.sh` runs `examples/check-examples.py` and `adapters/check-pins.py` on broken copies of these files.
+Each copy fails for the rule that its case names.
 
 == Conformance
 
@@ -11,35 +125,31 @@ ____
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 (link:https://www.rfc-editor.org/info/rfc2119[RFC 2119], link:https://www.rfc-editor.org/info/rfc8174[RFC 8174]) when, and only when, they appear in all capitals, as shown here.
 ____
 
-The keywords follow requirement WRT-010 of the {abbr-fpsot-first} writing specification.
+The keywords follow requirement WRT-010 of the {abbr-fpsot} writing specification.
 The French version uses the French keywords of WRT-011.
 
-== Requirements
+== Standards and products
 
-Give each requirement an anchor line with its ID, directly above its paragraph.
-The anchor looks like `+[[XYZ-001]]+`.
-The example below shows the form. Replace it with the first requirement.
-
-[[TPL-001]]
-*TPL-001.* A normative statement MUST use one of the {abbr-bcp-first} 14 keywords in capitals.
-The keyword gives the rule its strength.
+The pages summarize product documentation and outside standards in their own words and take no text from them.
+Field names, endpoint paths and status words are facts and appear as the products write them.
+The model follows link:https://linkml.io/linkml/[LinkML].
+The events follow the versions that the RESTful API specification pins.
 
 == References
-
-List here each outside source that this page cites, with the same address as its link in the text.
-Each entry gives the title, publisher, version, date and an archived copy.
 
 === Normative
 
 * link:https://www.rfc-editor.org/info/rfc2119[RFC 2119, Key words for use in RFCs to Indicate Requirement Levels], IETF, BCP 14, 1997-03. link:https://web.archive.org/web/20261103005705/https://www.rfc-editor.org/info/rfc2119/[Archived copy]
 * link:https://www.rfc-editor.org/info/rfc8174[RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words], IETF, BCP 14, 2017-05. link:https://web.archive.org/web/20261103005743/https://www.rfc-editor.org/info/rfc8174/[Archived copy]
 
-== Document history
+=== Informative
 
-Add one row for each version that changes this page.
+* link:https://linkml.io/linkml/[LinkML documentation], Linked Data Modeling Language. link:https://web.archive.org/web/20261107221213/https://linkml.io/linkml/[Archived copy]
+
+== Document history
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |2026-11-03 |First version.
+|0.1.0 |Unreleased |First version.
 |===

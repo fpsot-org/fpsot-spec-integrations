@@ -1,0 +1,115 @@
+= ODK
+include::_fpsot-terms.adoc[]
+
+ODK Central collects data in the field, offline, through forms written as ODK XForms.
+An inspector fills a form on a phone and the form reaches the server when the network returns.
+A form is XML, or a spreadsheet that pyxform turns into XML.
+Its versions are strings that never change once published.
+The server offers no webhook, so a reader polls.
+
+This page sets a read adapter for a form owner with one named use.
+An inspector collects the record of PRM-060 offline, or a surveyor collects the answers of a service request offline.
+The transform between a {abbr-json-first} Schema and an XLSForm loses meaning in both directions.
+The page bounds that loss and asks the adapter to declare it.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|ODK Central, getodk/central |v2026.4.1 |`c0c6a0b3670f9f9a104649fcaaa1e97e540e8766` |2026-12-12 |Apache-2.0
+|ODK Central backend, getodk/central-backend |v2026.4.1 |`e8e79703763fb06713b939f74fe010f51b39255f` |2026-12-12 |Apache-2.0
+|pyxform, XLSForm/pyxform |v5.0.0 |`cd8aa0e58896d84ee1fa6d58fe0b826a85af8b4d` |2026-12-12 |BSD-2-Clause
+|===
+
+The forms follow ODK XForms 1.0.0 of 2019-11-11, a subset of XForms 1.0 of the {abbr-w3c-first}.
+The Central {abbr-api-first} serves `/v1/projects/{id}/forms/{xmlFormId}/versions/{version}.xml` and `.../fields`.
+It serves submissions under `.../submissions` and as OData under `.../{xmlFormId}.svc`.
+A session opened at `POST /v1/sessions` lives twenty-four hours.
+An app user calls through a `/key/{appUser}` prefix and reaches the form list and the submission endpoint only.
+
+== Adapter contract
+
+[[INT-060]]
+*INT-060.* The adapter MUST read a published version through `/versions/{version}.xml` and its fields through `/fields`.
+It MUST produce a {term-form-definition} under APP-020 whose version is the `orx:version` of the form.
+The schema MUST hold one property per field, keyed by a stable id derived from the field name.
+A draft MUST NOT become an `active` form definition.
+
+The adapter MUST map the states with `adapters/odk-status-mapping.yaml`.
+A draft maps to `draft`, a published version to `active` and a closed form to `retired`.
+It MUST authenticate with a session of a service account or an app user key, under INT-014.
+One direction owns that credential.
+
+A field name of an XLSForm is a variable name, case-sensitive.
+The derived id turns `permit_number` into `permitNumber` so that it meets APP-020.
+
+[[INT-061]]
+*INT-061.* The transform between a 2020-12 schema and an XLSForm or XForm is lossy.
+The adapter MUST declare it so.
+It MUST publish the list of what does not cross.
+XPath constraints, `relevant`, `calculate`, repeats beyond a simple array and any other dropped feature belong on it.
+A form read whose field count exceeds its mapped count MUST name each dropped field.
+A form definition that came through the transform MUST say so in its declaration.
+
+No converter between the two models exists at the pinned release.
+A reader of the schema must know that an XPath constraint did not come along.
+
+[[INT-062]]
+*INT-062.* The adapter MUST poll the submissions or the OData feed, since the server offers no webhook.
+It MUST seal each submission under LOG-010 as the record it serves, keyed by field name.
+It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
+It MUST surface the `itext` translations of each language of the form as the labels, under APP-025 and INT-017.
+
+An inspection record of PRM-060 keeps its own fields.
+The adapter fills them from the sealed submission and keeps the raw submission beside.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The form definition |APP-020 |Published version and fields to `FormDefinition` with a generated 2020-12 schema.
+|Version immutability |APP-021 |`orx:version` is unique and a published version is read-only.
+|Labels in each language |APP-025 |`itext` translations as the labels.
+|The inspection record |PRM-060 |Filled from the sealed submission.
+|The sealed submission |LOG-010, APP-062 |Submission keyed by field name, SHA-256 digests.
+|The read before any change |INT-012 |No webhook; the poll is the read.
+|Credentials |INT-014, SEC-020 to SEC-024 |One session or one app user key per direction.
+|===
+
+== Conformance remarks
+
+A test can publish a form with a constraint and a `relevant` expression and read it.
+It expects both in the declared unsupported list.
+It can read a draft and expect the check to refuse it as `active`.
+The example `examples/odk-read/` shows the published read, the declared list and a sealed submission.
+
+== Known gaps
+
+* The documentation page of ODK Web Forms returned 404, so its status and its accessibility stayed unread.
+* The Central {abbr-api} version string beyond the release tag was not read.
+* The overview page of the Central {abbr-api} has no archived copy, since the archive refused it on 2026-12-14.
+This page therefore cites the authentication and form management pages only.
+* The research found no XLSForm to {abbr-json} Schema converter.
+Two third-party tools appear in search results only [unverified].
+
+== References
+
+=== Informative
+
+* link:https://docs.getodk.org/central-api-authentication/[ODK Central API: Authentication], ODK, read 2026-12-12. link:https://web.archive.org/web/20261117160752/https://docs.getodk.org/central-api-authentication/[Archived copy of 2026-11-17, older than the text read]
+* link:https://docs.getodk.org/central-api-form-management/[ODK Central API: Form management], ODK, read 2026-12-12. link:https://web.archive.org/web/20261117160752/https://docs.getodk.org/central-api-form-management/[Archived copy of 2026-11-17, older than the text read]
+* link:https://getodk.github.io/xforms-spec/[ODK XForms Specification], ODK, version 1.0.0, 2019-11-11, read 2026-12-12. link:https://web.archive.org/web/20261209163100/https://getodk.github.io/xforms-spec/[Archived copy of 2026-12-09, older than the text read]
+* link:https://xlsform.org/en/[XLSForm documentation], XLSForm, read 2026-12-12. link:https://web.archive.org/web/20261206111355/https://xlsform.org/en/[Archived copy of 2026-12-06, older than the text read]
+* link:https://github.com/getodk/central/releases/tag/v2026.4.1[ODK Central v2026.4.1, release], ODK, 2026-12-11, read 2026-12-12. link:https://web.archive.org/web/20261214021213/https://github.com/getodk/central/releases/tag/v2026.4.1[Archived copy]
+* link:https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[pyxform v5.0.0, release], XLSForm, 2026-12-03, read 2026-12-12. link:https://web.archive.org/web/20261214021151/https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[Archived copy]
+* link:https://www.w3.org/TR/xforms/[XForms 1.1], W3C Recommendation, 2009-10-20, read 2026-12-12. link:https://web.archive.org/web/20261209071537/https://www.w3.org/TR/xforms/[Archived copy of 2026-12-09, older than the text read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

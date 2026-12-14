@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Concept scheme adapter-modes of the FPSOT integrations specification, release 0.1.0 (VOC-050, VOC-051).
+# This Turtle file is the source; adapter-modes.jsonld and adapter-modes.csv are generated from it with check-scheme.py.
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://fpsot.org/vocabularies/adapter-modes/concepts/ckan-push> a skos:Concept ;
+    skos:definition "The adapter writes datasets to a CKAN portal through the Action API, with package_show, then package_patch or resource_patch."@en,
+        "L’adaptateur écrit des jeux de données dans un portail CKAN par l’Action API, avec package_show, puis package_patch ou resource_patch."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-modes> ;
+    skos:notation "ckan-push" ;
+    skos:prefLabel "CKAN push"@en,
+        "Poussée CKAN"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-modes> .
+
+<https://fpsot.org/vocabularies/adapter-modes/concepts/dcat-feed> a skos:Concept ;
+    skos:definition "The FPSOT product serves its catalog of exports as DCAT-AP 3, with Hydra paging and a modified_since filter."@en,
+        "Le produit FPSOT sert son catalogue d’exportations en DCAT-AP 3, avec la pagination Hydra et un filtre modified_since."@fr ;
+    skos:inScheme <https://fpsot.org/vocabularies/adapter-modes> ;
+    skos:notation "dcat-feed" ;
+    skos:prefLabel "DCAT feed"@en,
+        "Flux DCAT"@fr ;
+    skos:topConceptOf <https://fpsot.org/vocabularies/adapter-modes> .
+
+<https://fpsot.org/vocabularies/adapter-modes> a skos:ConceptScheme ;
+    dct:license <https://spdx.org/licenses/Community-Spec-1.0> ;
+    dct:modified "2026-12-13"^^xsd:date ;
+    dct:publisher <https://fpsot.org/> ;
+    owl:versionInfo "0.1.0" ;
+    skos:definition "The two modes of the open-data adapter (INT-090). Closed list."@en,
+        "Les deux modes de l’adaptateur de données ouvertes (INT-090). Liste fermée."@fr ;
+    skos:hasTopConcept <https://fpsot.org/vocabularies/adapter-modes/concepts/ckan-push>,
+        <https://fpsot.org/vocabularies/adapter-modes/concepts/dcat-feed> ;
+    skos:prefLabel "Open data adapter modes"@en,
+        "Modes des adaptateurs de données ouvertes"@fr ;
+    skos:scopeNote "Closed list: a minor release cannot add concepts, since the rules of the integrations specification name each one."@en,
+        "Liste fermée : une version mineure ne peut pas ajouter de concepts, puisque les règles de la spécification sur les intégrations nomment chacun d’eux."@fr .

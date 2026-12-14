@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the notify page (INT-016, INT-022). The product status set is the enum of
+# the GC Notify OpenAPI file at the pinned commit; GOV.UK Notify documents the same words for email
+# and text messages. The FPSOT values are the DeliveryStatus of APP-087. The adapter stores the
+# product status beside the mapped value and never replaces it.
+statusMappings:
+  - code: notify-delivery
+    target: notify
+    product: GC Notify and GOV.UK Notify
+    productField: status
+    fpsotEnumeration: DeliveryStatus
+    owningRule: APP-087
+    rows:
+      - {productStatus: created, fpsotValue: pending, reRead: true}
+      - {productStatus: sending, fpsotValue: pending, reRead: true}
+      - {productStatus: pending, fpsotValue: pending, reRead: true}
+      - {productStatus: sent, fpsotValue: pending, machineStatus: sent-unconfirmed, reRead: true, note: "GOV.UK Notify gives sent for an international number with no further data. APP has no sent-unconfirmed value; the machine status keeps the fact beside pending (known gap 3)."}
+      - {productStatus: delivered, fpsotValue: delivered}
+      - {productStatus: permanent-failure, fpsotValue: failed}
+      - {productStatus: technical-failure, fpsotValue: failed}
+      - {productStatus: virus-scan-failed, fpsotValue: failed}
+      - {productStatus: temporary-failure, fpsotValue: pending, reRead: true, note: "The provider retries; the adapter reads again within the retention window."}
+      - {productStatus: pending-virus-check, fpsotValue: pending, reRead: true}

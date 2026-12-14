@@ -1,0 +1,208 @@
+= Données ouvertes
+include::_fpsot-terms.adoc[]
+
+La recherche a lu trois portails canadiens : le portail fédéral, Données Québec et le portail de Montréal.
+Les trois fonctionnent avec CKAN et l’extension DCAT.
+Chacun a son propre schéma de métadonnées, ses propres identifiants de licence et ses propres codes de fréquence.
+Le fédéral demande deux langues et des codes de durée ISO 8601.
+Les deux portails québécois demandent un champ de langue et des mots anglais.
+En France, le portail de l’État moissonne les catalogues au lieu de recevoir des poussées.
+
+PRM-100 et SRQ-084 demandent déjà à un organisme de déclarer la licence, la fréquence et la méthode de généralisation.
+Aucune des deux règles ne dit comment l’exprimer en DCAT ni comment le pousser vers un portail.
+Cette page tient ce contrat une fois, pour chaque exportation d’une spécification sœur.
+Elle fixe deux modes : un flux DCAT-AP 3 que le produit sert, et une poussée vers un portail CKAN.
+
+image::../../diagrams/open-data-modes-fr.svg["Les deux modes : le produit FPSOT décrit chaque déclaration d’exportation comme jeu de données, le sert dans un flux DCAT-AP 3 avec la pagination Hydra que les moissonneurs lisent, et le pousse vers un portail CKAN par l’Action API avec package_show et package_patch, jamais package_update."]
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|CKAN, ckan/ckan |ckan-2.12.1 |`3e9afe078125182454c36c8adfc96f545d119553` |2026-12-12 |non déclarée
+|ckanext-dcat, ckan/ckanext-dcat |v2.4.6 |`ea6cc582988d22f71bd85605b120904993763d29` |2026-12-12 |AGPL-3.0
+|ckanext-scheming, ckan/ckanext-scheming |release-3.1.0 |`da2daad24b825dbe521325dee7e45d02ac6ec371` |2026-12-12 |non déclarée
+|ckanext-canada, open-data/ckanext-canada |v.2026.10.16 |`63daba74b570ffc22b42c253009b68677e5a571a` |2026-12-12 |non déclarée
+|DCAT-AP, SEMICeu/DCAT-AP |none |`4470b8ea907b7eb9ec55ab22befd1ecd2210ff32` |2026-12-12 |CC-BY-4.0
+|udata, opendatateam/udata |v17.32.2 |`52ed6be0747348aca60af7bbea5c85ef95d4a3fc` |2026-12-12 |AGPL-3.0
+|===
+
+CKAN sert son Action {abbr-api-first} v3 à `/api/3/action/{function}` avec un jeton d’{abbr-api} dans l’en-tête `Authorization`.
+L’extension DCAT sert `/catalog.{format}` avec `page` et `modified_since`, et son profil par défaut est `euro_dcat_ap_3`.
+Elle sérialise `dcat:version` depuis 2.4.3.
+
+Les formes de DCAT-AP 3.0.1 se trouvent sous `releases/3.0.1/shacl/dcat-ap-SHACL.ttl` du commit DCAT-AP épinglé.
+La liste d’autorité des fréquences de l’Union européenne est la version `20261209-0`.
+Les portails tournaient en CKAN 2.10.8, 2.11.5 et 2.11.5 à la date de lecture.
+Le fichier `adapters/open-data/portals.yaml` tient leurs schémas.
+
+== Contrat d’adaptateur
+
+[[INT-090]]
+*INT-090.* Un adaptateur DOIT déclarer un ou deux modes : `dcat-feed` ou `ckan-push`.
+En `dcat-feed`, le produit de la {abbr-fpsot-first} sert son catalogue d’exportations.
+En `ckan-push`, l’adaptateur écrit chaque exportation comme jeu de données d’un portail.
+Un organisme PEUT exploiter les deux.
+Le flux est la forme portable, et la poussée atteint les portails qui ne moissonnent rien.
+
+[[INT-091]]
+*INT-091.* Le flux DOIT servir `/open-data/catalog.ttl` et `/open-data/catalog.jsonld` en DCAT-AP 3.
+Il DOIT paginer avec Hydra et DOIT accepter un filtre `modified_since`.
+Sa sortie DOIT être valide contre `dcat-ap-SHACL.ttl` de l’épingle.
+Le flux DOIT décrire seulement les exportations déclarées, selon INT-094.
+
+Un moissonneur tel qu’udata lit un tel flux.
+Le moissonneur DCAT de CKAN supprime les jeux de données qui disparaissent d’une source.
+Le flux énumère donc chaque exportation courante à chaque exécution.
+
+[[INT-092]]
+*INT-092.* Chaque déclaration d’exportation DOIT devenir un `dcat:Dataset` avec une `dcat:Distribution` par format.
+La licence de la déclaration DOIT devenir `dct:license` comme IRI.
+La fréquence DOIT devenir `dct:accrualPeriodicity` comme {abbr-uri-first} de la liste d’autorité des fréquences de l’Union européenne, par `vocabularies/refresh-frequencies.ttl`.
+L’instant `asOf` DOIT devenir `dct:modified` de chaque distribution.
+Le dernier instant de déclaration ou d’enregistrement DOIT devenir `dcat:version` ou `dct:issued` d’une distribution datée.
+
+Le grain et la méthode de généralisation DOIVENT paraître dans `dct:description`.
+La propriété `dct:conformsTo` DOIT pointer vers la règle qui déclare l’exportation.
+
+PRM-100 déclare une exportation de permis, SRQ-084 une exportation de requêtes de service et REG-084 une vue publique.
+Chacune donne les champs de cette règle sous son propre nom.
+La table de correspondance de `adapters/open-data/frequency-crosswalk.yaml` donne le code du portail à côté de l’{abbr-uri}.
+
+[[INT-093]]
+*INT-093.* Une série datée d’instantanés DOIT devenir une `dcat:DatasetSeries`, chaque instantané `dcat:inSeries`.
+Un schéma de concepts publié selon VOC-035 DOIT devenir un jeu de données.
+Son `dct:conformsTo` nomme l’espace de noms {abbr-skos-first}, et sa `dcat:version` égale son `owl:versionInfo`.
+Une version de règles de décision DOIT devenir un jeu de données par type de décision.
+Sa `dcat:version` égale la version.
+
+[[INT-094]]
+*INT-094.* Un jeu de données NE DOIT PAS nommer une personne physique, selon PRM-101 et SRQ-084.
+Seule la vue publique déclarée d’un registre est une donnée ouverte, selon REG-084.
+Un extrait de registre NE DOIT PAS devenir un jeu de données.
+Le point de contact d’un jeu de données DOIT être un rôle ou un guichet de l’organisme, jamais une personne.
+
+[[INT-095]]
+*INT-095.* Une poussée DOIT lire le schéma du portail par `scheming_dataset_schema_show` et le jeu de données par `package_show` avant d’écrire.
+Elle DOIT écrire par `package_create` une fois, puis par `package_patch` et `resource_patch` pour les champs qu’elle possède.
+Elle NE DOIT PAS appeler `package_update` ni `resource_update`.
+Son jeton DOIT appartenir à l’organisme comme organisation du portail, sans droit plus large, selon INT-014.
+Un adaptateur est conforme pour un portail quand `package_create` avec sa correspondance déclarée réussit contre ce schéma.
+Aucune retouche manuelle ne peut l’aider.
+
+`package_update` abandonne chaque champ qu’il n’envoie pas.
+Un schéma de portail tient des champs que l’adaptateur ne possède pas, comme des indicateurs d’approbation.
+
+[[INT-096]]
+*INT-096.* Une poussée DOIT suivre le profil de portail de `adapters/open-data/portals.yaml`.
+Le profil donne les champs requis, l’identifiant de licence et les codes de fréquence.
+Elle DOIT prendre le code de fréquence dans la table de correspondance.
+Elle DOIT porter l’{abbr-uri} de fréquence à côté, dans un extra.
+Elle NE DOIT PAS deviner un code que la table laisse vide.
+Les trois profils de cette version sont `open-canada`, `donnees-quebec` et `montreal`.
+
+Une ville québécoise publie sur son propre portail, et Données Québec agrège avec le même identifiant de jeu de données.
+Cette synchronisation n’est pas documentée publiquement, de sorte que la page n’en dit pas plus.
+
+[[INT-097]]
+*INT-097.* Quand un portail a des champs fluent, une poussée DOIT donner deux fois titre, description et mots-clés.
+Une fois en anglais et une fois en français.
+Cela respecte INT-017.
+Quand un portail a un seul champ de langue, la poussée DOIT le fixer aux langues des littéraux.
+Le flux DOIT étiqueter chaque littéral de sa langue.
+Il DOIT donner l’anglais et le français quand l’organisme publie dans les deux.
+
+Le portail fédéral exige `title_translated`, `notes_translated` et `keywords` dans les deux langues.
+Données Québec et Montréal prennent `language` à `FR` ou `FR_EN`.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La déclaration d’exportation des permis |PRM-100, PRM-101 |Un jeu de données, IRI de licence, {abbr-uri} de fréquence, `asOf` comme date de modification, aucune personne physique.
+|L’exportation des requêtes de service |SRQ-084 |Même chose, avec la norme de Données Québec nommée où le profil la met en correspondance.
+|La vue publique d’un registre |REG-084 |Un jeu de données de la seule vue déclarée; aucun extrait.
+|Versions de schémas de concepts |VOC-035 |`dcat:version` d’`owl:versionInfo`; un fichier de correspondance selon VOC-041.
+|Versions de règles de décision |DEC-037 |Un jeu de données par type de décision avec la version comme version.
+|Poussée |INT-012, INT-014 |Lecture avant écriture, correction seulement, un jeton par organisation de portail.
+|===
+
+== Remarques de conformité
+
+Un test peut valider le flux avec les formes SHACL de l’épingle et attendre aucune violation.
+Il peut pousser vers un compte de test d’un portail et attendre que `package_create` réussisse sans retouche manuelle.
+Il peut rejouer la poussée et attendre `package_patch`, non `package_update`.
+L’exemple `examples/open-data-permits/` tient une description Turtle et deux poussées, vers une forme Données Québec et vers la forme fédérale.
+Le script `examples/test-examples.sh` exécute l’étape SHACL quand pyshacl est présent et le dit quand il ne l’est pas.
+
+== Note juridictionnelle
+
+Le fondement juridique d’une publication et la licence d’un jeu de données vivent dans `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml` et `jurisdictions/fr.yaml`.
+La loi québécoise sur les ressources informationnelles permet au gestionnaire des données de confier un mandat de publication.
+Les modalités de ce mandat lient.
+La directive fédérale sur le gouvernement ouvert a répondu 403 et porte la marque [à vérifier].
+Les questions 4 et 5 pour les conseillers juridiques portent sur les licences et sur les modalités.
+
+== Comparaison
+
+DCAT-US 3.0 est un profil de DCAT 3 livré comme {abbr-json-first} Schema dont le catalogue est un fichier `data.json`.
+Il compte ici comme exemple de profil validé, non comme cible canadienne.
+Le portail de l’État français fonctionne avec udata.
+Ce produit moissonne DCAT avec la pagination Hydra et met `dct:license` en correspondance avec sa propre liste.
+Un flux qui respecte INT-091 est ce qu’un tel moissonneur lit.
+
+== Lacunes connues
+
+* Aucune règle de la {abbr-fpsot} ne dit encore comment décrire une exportation en DCAT.
+PRM-100, SRQ-084, REG-084, VOC-035 et les versions de décisions devraient pointer vers cette page dans leur prochaine version mineure.
+* La directive fédérale sur le gouvernement ouvert a répondu 403 [à vérifier].
+La politique sur les services et le numérique aussi [à vérifier].
+* Les pages des lignes directrices de Données Québec sur les dispositions générales ont expiré [à vérifier].
+Celle de la politique-cadre municipale aussi [à vérifier].
+* Les orientations de 2018 du Québec n’ont pas été lues [à vérifier].
+Le PDF de la politique de Montréal non plus [à vérifier].
+* Le registre du portail fédéral, où se font les écritures, n’a pas été lu.
+* La licence de CKAN et de deux extensions n’est pas déclarée par leurs dépôts [à vérifier].
+* Les déclarations d’exportation de PRM-100 portent une durée.
+Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont aucune et attendent une version mineure sœur.
+
+== Références
+
+=== Références informatives
+
+* link:https://docs.ckan.org/en/latest/api/index.html[CKAN documentation: API guide], CKAN, 2.12, lu le 2026-12-12. link:https://web.archive.org/web/20261106162602/https://docs.ckan.org/en/latest/api/index.html[Copie archivée du 2026-11-06, antérieure au texte lu]
+* link:https://docs.ckan.org/en/latest/maintaining/releases.html[CKAN documentation: Releases], CKAN, lu le 2026-12-12. link:https://web.archive.org/web/20261106132320/https://docs.ckan.org/en/latest/maintaining/releases.html[Copie archivée du 2026-11-06, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/endpoints.md[docs/endpoints.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/profiles.md[docs/profiles.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/docs/harvester.md[docs/harvester.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/ckan/ckanext-dcat/ea6cc582988d22f71bd85605b120904993763d29/CHANGELOG.md[CHANGELOG.md de ckanext-dcat], CKAN, étiquette v2.4.6, commit ea6cc58, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/open-data/ckanext-canada/63daba74b570ffc22b42c253009b68677e5a571a/ckanext/canada/schemas/presets.yaml[ckanext/canada/schemas/presets.yaml de ckanext-canada], Gouvernement du Canada, étiquette v.2026.10.16, commit 63daba7, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/SEMICeu/DCAT-AP/4470b8ea907b7eb9ec55ab22befd1ecd2210ff32/releases/3.0.1/shacl/dcat-ap-SHACL.ttl[dcat-ap-SHACL.ttl de DCAT-AP 3.0.1], SEMIC, commit 4470b8e, lu le 2026-12-12.
+* link:https://www.w3.org/TR/2024/REC-vocab-dcat-3-20240822/[Data Catalog Vocabulary (DCAT), Version 3], W3C Recommendation, 2024-08-22, lu le 2026-12-12. link:https://web.archive.org/web/20261127141543/https://www.w3.org/TR/2024/REC-vocab-dcat-3-20240822/[Copie archivée du 2026-11-27, antérieure au texte lu]
+* link:https://semiceu.github.io/DCAT-AP/releases/3.0.0/[DCAT-AP 3.0.0], SEMIC Recommendation, 2024-06-14, lu le 2026-12-12. link:https://web.archive.org/web/20261205051236/https://semiceu.github.io/DCAT-AP/releases/3.0.0/[Copie archivée du 2026-12-05, antérieure au texte lu]
+* link:https://semiceu.github.io/DCAT-AP/releases/3.0.1/[DCAT-AP 3.0.1], SEMIC Recommendation, 2025-10-27, lu le 2026-12-12. link:https://web.archive.org/web/20261014154544/https://semiceu.github.io/DCAT-AP/releases/3.0.1/[Copie archivée du 2026-10-14, antérieure au texte lu]
+* link:http://publications.europa.eu/resource/authority/frequency[Frequency named authority list], Office des publications de l’Union européenne, version 20261209-0, lu le 2026-12-12. link:https://web.archive.org/web/20260511092652/http://publications.europa.eu/resource/authority/frequency[Copie archivée du 2026-05-11, antérieure à la version lue]
+* link:https://www.hydra-cg.com/spec/latest/core/[Hydra Core Vocabulary], Hydra W3C Community Group, lu le 2026-12-12. link:https://web.archive.org/web/20261208171305/https://www.hydra-cg.com/spec/latest/core/[Copie archivée du 2026-12-08, antérieure au texte lu]
+* link:https://resources.data.gov/resources/dcat-us3/[DCAT-US Schema v3.0], resources.data.gov, lu le 2026-12-12. link:https://web.archive.org/web/20261202184549/https://resources.data.gov/resources/dcat-us3/[Copie archivée du 2026-12-02, antérieure au texte lu]
+* link:https://open.canada.ca/data/en/api/3/action/status_show[status_show du Portail du gouvernement ouvert], Gouvernement du Canada, lu le 2026-12-12. link:https://web.archive.org/web/20261214021713/https://open.canada.ca/data/en/api/3/action/status_show[Copie archivée]
+* link:https://open.canada.ca/data/en/api/3/action/license_list[license_list du Portail du gouvernement ouvert], Gouvernement du Canada, lu le 2026-12-12. link:https://web.archive.org/web/20261214021733/https://open.canada.ca/data/en/api/3/action/license_list[Copie archivée]
+* link:https://open.canada.ca/en/access-our-application-programming-interface-api[Access our application programming interface], Gouvernement du Canada, 2021-08-12, lu le 2026-12-12. link:https://web.archive.org/web/20261202230718/https://open.canada.ca/en/access-our-application-programming-interface-api[Copie archivée du 2026-12-02, antérieure au texte lu]
+* link:https://www.donneesquebec.ca/recherche/api/3/action/status_show[status_show de Données Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20261214021740/https://www.donneesquebec.ca/recherche/api/3/action/status_show[Copie archivée]
+* link:https://www.donneesquebec.ca/recherche/api/3/action/scheming_dataset_schema_show?type=dataset[scheming_dataset_schema_show de Données Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20261214022357/https://www.donneesquebec.ca/recherche/api/3/action/scheming_dataset_schema_show?type=dataset[Copie archivée]
+* link:https://www.donneesquebec.ca/recherche/api/3/action/license_list[license_list de Données Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20261214022424/https://www.donneesquebec.ca/recherche/api/3/action/license_list[Copie archivée]
+* link:https://donneesquebec.ca/page-api/[API, Données Québec], Gouvernement du Québec, lu le 2026-12-12. link:https://web.archive.org/web/20260113133056/https://www.donneesquebec.ca/page-api/[Copie archivée du 2026-01-13, antérieure au texte lu]
+* link:https://donnees.montreal.ca/api/3/action/status_show[status_show du portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20261214021808/https://donnees.montreal.ca/api/3/action/status_show[Copie archivée]
+* link:https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[scheming_dataset_schema_show du portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20261214021826/https://donnees.montreal.ca/api/3/action/scheming_dataset_schema_show?type=dataset[Copie archivée]
+* link:https://donnees.montreal.ca/pages/notre-demarche[Notre démarche, portail de données ouvertes de Montréal], Ville de Montréal, lu le 2026-12-12. link:https://web.archive.org/web/20260807232019/https://donnees.montreal.ca/pages/notre-demarche[Copie archivée du 2026-08-07, antérieure au texte lu]
+* link:https://udata.readthedocs.io/en/stable/harvesting/[udata documentation: Harvesting], data.gouv.fr, v17.32.2, lu le 2026-12-12. link:https://web.archive.org/web/20250316133518/https://udata.readthedocs.io/en/stable/harvesting/[Copie archivée du 2025-03-16, antérieure au texte lu]
+* link:https://github.com/opendatateam/udata/releases/tag/v17.32.2[udata v17.32.2, version], data.gouv.fr, 2026-12-07, lu le 2026-12-12. link:https://web.archive.org/web/20261214022519/https://github.com/opendatateam/udata/releases/tag/v17.32.2[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===
