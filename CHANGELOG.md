@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - Scope and nature, conformance classes, legal status and the adapter declaration, INT-001 to INT-004: an informative collection for every other FPSOT specification whose adapter rules bind only an adapter that claims the page; the classes `adapter for <target>` and `renderer for json-forms`; no claim that an adapter, a product or a message meets a law, with eligibility, residency, legal basis and license taken from `jurisdictions/`; an `AdapterDeclaration` per adapter that names its pin, direction, credential kind, callback verification, languages and dropped features. An informative section of the index states what the collection itself holds: five sections per page, a pinned version that agrees with the pin file, the five names of the applications and fees models that the model never ranges over, events with an opaque actor and ids, codes and instants only.

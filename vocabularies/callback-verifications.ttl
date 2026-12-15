@@ -53,7 +53,7 @@
 
 <https://fpsot.org/vocabularies/callback-verifications> a skos:ConceptScheme ;
     dct:license <https://spdx.org/licenses/Community-Spec-1.0> ;
-    dct:modified "2026-12-13"^^xsd:date ;
+    dct:modified "2026-12-14"^^xsd:date ;
     dct:publisher <https://fpsot.org/> ;
     owl:versionInfo "0.1.0" ;
     skos:definition "How an adapter verifies a callback before it reads the object again at the product (INT-012). Closed list."@en,

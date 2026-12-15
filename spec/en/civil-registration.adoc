@@ -202,5 +202,5 @@ The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |Unreleased |First version.
+|0.1.0 |2026-12-14 |First version.
 |===

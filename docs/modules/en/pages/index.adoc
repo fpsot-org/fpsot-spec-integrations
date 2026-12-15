@@ -78,5 +78,5 @@ Claim `adapter for <target>` or `renderer for json-forms`, under INT-002.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |Unreleased |First version.
+|0.1.0 |2026-12-14 |First version.
 |===

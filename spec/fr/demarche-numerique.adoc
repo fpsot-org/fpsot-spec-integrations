@@ -180,5 +180,5 @@ Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` r
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.0 |Non publiée |Première version.
+|0.1.0 |2026-12-14 |Première version.
 |===
