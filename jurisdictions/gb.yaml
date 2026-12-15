@@ -1,0 +1,16 @@
+# Comparison data. The format is defined by fpsot-spec-doc (model/jurisdiction.yaml).
+# The United Kingdom appears for GOV.UK Notify only, the product that GC Notify forked. The pages
+# were read on 2026-12-12. This file is informational and not legal advice.
+code: GB
+name: {en: United Kingdom, fr: Royaume-Uni}
+rows:
+  - id: INT-018
+    text: {en: "GOV.UK Notify is for the public sector of the United Kingdom: central government, local authorities, the armed forces, the health service, emergency services, state-funded schools and named funded pharmacies; suppliers join only when invited by a public-sector account holder, and charities, housing associations, universities and the public may not use it.", fr: "GOV.UK Notify est réservé au secteur public du Royaume-Uni : administration centrale, autorités locales, forces armées, service de santé, services d’urgence, écoles financées par l’État et pharmacies financées nommées; les fournisseurs s’y joignent seulement sur invitation d’un titulaire de compte du secteur public, et les organismes de bienfaisance, les sociétés de logement, les universités et le public ne peuvent pas l’utiliser."}
+    status: stricter
+    source: {title: "Who can use Notify, GOV.UK Notify", date: "2026-12-12", url: "https://www.notifications.service.gov.uk/features/who-can-use-notify", archive: "https://web.archive.org/web/20260802115839/https://www.notifications.service.gov.uk/features/who-can-use-notify"}
+    last_checked: "2026-12-12"
+  - id: INT-003
+    text: {en: "The service runs in data centres in the United Kingdom and Ireland with sub-processors in the United Kingdom and the European Economic Area; message content and recipient details are deleted after seven days by default, and a live service may choose between three and ninety days.", fr: "Le service tourne dans des centres de données au Royaume-Uni et en Irlande avec des sous-traitants au Royaume-Uni et dans l’Espace économique européen; le contenu des messages et les coordonnées des destinataires sont supprimés après sept jours par défaut, et un service en production peut choisir entre trois et quatre-vingt-dix jours."}
+    status: looser
+    source: {title: "Data retention period, GOV.UK Notify", date: "2026-12-12", url: "https://www.notifications.service.gov.uk/using-notify/data-retention-period", archive: "https://web.archive.org/web/20260808010500/https://www.notifications.service.gov.uk/using-notify/data-retention-period"}
+    last_checked: "2026-12-12"

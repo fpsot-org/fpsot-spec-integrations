@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The frequency crosswalk of the open-data page (INT-092, INT-096): the FPSOT refresh value of the
+# scheme refresh-frequencies, its ISO 8601 duration where the export declaration carries one
+# (PRM-100), the EU frequency authority URI that dct:accrualPeriodicity carries, and the code of
+# each portal. The EU list is release 20261209-0, read on 2026-12-12. The ckanext-canada codes come
+# from presets.yaml at commit 63daba74b570ffc22b42c253009b68677e5a571a; the Données Québec and
+# Montréal codes from their scheming_dataset_schema_show calls. A mapping under VOC-041: every row
+# is an exact match, and a portal code that has no value is left empty, never guessed.
+frequencyMappings:
+  - code: refresh-frequency-crosswalk
+    euSchemeUri: http://publications.europa.eu/resource/authority/frequency
+    euSchemeVersion: "20261209-0"
+    rows:
+      - {refresh: continuous, euUri: http://publications.europa.eu/resource/authority/frequency/UPDATE_CONT, matchKind: exact-match, openCanadaCode: continual, donneesQuebecCode: continuous, montrealCode: continuous}
+      - {refresh: hourly, duration: PT1H, euUri: http://publications.europa.eu/resource/authority/frequency/HOURLY, matchKind: exact-match, donneesQuebecCode: hourly, montrealCode: hourly}
+      - {refresh: daily, duration: P1D, euUri: http://publications.europa.eu/resource/authority/frequency/DAILY, matchKind: exact-match, openCanadaCode: P1D, donneesQuebecCode: daily, montrealCode: daily}
+      - {refresh: weekly, duration: P1W, euUri: http://publications.europa.eu/resource/authority/frequency/WEEKLY, matchKind: exact-match, openCanadaCode: P1W, donneesQuebecCode: weekly, montrealCode: weekly}
+      - {refresh: biweekly, duration: P2W, euUri: http://publications.europa.eu/resource/authority/frequency/BIWEEKLY, matchKind: exact-match, openCanadaCode: P2W}
+      - {refresh: monthly, duration: P1M, euUri: http://publications.europa.eu/resource/authority/frequency/MONTHLY, matchKind: exact-match, openCanadaCode: P1M, donneesQuebecCode: monthly, montrealCode: monthly}
+      - {refresh: bimonthly, duration: P2M, euUri: http://publications.europa.eu/resource/authority/frequency/BIMONTHLY, matchKind: exact-match, openCanadaCode: P2M}
+      # The Données Québec code bimonthly carries the French label « Bimensuel », twice a month, while the EU BIMONTHLY concept is every two months; the codes do not match and the cell stays empty.
+      - {refresh: quarterly, duration: P3M, euUri: http://publications.europa.eu/resource/authority/frequency/QUARTERLY, matchKind: exact-match, openCanadaCode: P3M, donneesQuebecCode: quarterly, montrealCode: quarterly}
+      - {refresh: semiannual, duration: P6M, euUri: http://publications.europa.eu/resource/authority/frequency/ANNUAL_2, matchKind: exact-match, openCanadaCode: P6M, donneesQuebecCode: semiannual, montrealCode: semiannual}
+      - {refresh: annual, duration: P1Y, euUri: http://publications.europa.eu/resource/authority/frequency/ANNUAL, matchKind: exact-match, openCanadaCode: P1Y, donneesQuebecCode: annual, montrealCode: annual}
+      - {refresh: biennial, duration: P2Y, euUri: http://publications.europa.eu/resource/authority/frequency/BIENNIAL, matchKind: exact-match, openCanadaCode: P2Y, donneesQuebecCode: biennial, montrealCode: biennial}
+      - {refresh: triennial, duration: P3Y, euUri: http://publications.europa.eu/resource/authority/frequency/TRIENNIAL, matchKind: exact-match, openCanadaCode: P3Y, donneesQuebecCode: triennial, montrealCode: triennial}
+      - {refresh: quinquennial, duration: P5Y, euUri: http://publications.europa.eu/resource/authority/frequency/QUINQUENNIAL, matchKind: exact-match, openCanadaCode: P5Y, donneesQuebecCode: quinquennial, montrealCode: quinquennial}
+      - {refresh: as-needed, euUri: http://publications.europa.eu/resource/authority/frequency/AS_NEEDED, matchKind: exact-match, openCanadaCode: as_needed, donneesQuebecCode: asNeeded, montrealCode: asNeeded}
+      - {refresh: irregular, euUri: http://publications.europa.eu/resource/authority/frequency/IRREG, matchKind: exact-match, openCanadaCode: irregular, donneesQuebecCode: irregular, montrealCode: irregular}
+      - {refresh: not-planned, euUri: http://publications.europa.eu/resource/authority/frequency/NOT_PLANNED, matchKind: exact-match, openCanadaCode: not_planned, donneesQuebecCode: notPlanned, montrealCode: notPlanned}

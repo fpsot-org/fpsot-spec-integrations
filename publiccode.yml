@@ -9,22 +9,52 @@ developmentStatus: concept
 softwareType: "standalone/other"
 description:
   en:
-    shortDescription: Template for FPSOT specification repositories.
+    shortDescription: Integration notes for software that connects an FPSOT service to an outside product, one page per target, with adapter contracts and conformance remarks.
     longDescription: >
-      Starting point for an FPSOT specification repository. It holds the
-      layout, the Community Specification License files, and the CI that
-      checks requirement IDs, links, languages and prose.
+      An informative collection of integration notes for the FPSOT
+      specifications. Each page pins one outside product by tag, commit and
+      date, sets an adapter contract, maps the result onto the rules of the
+      other FPSOT specifications and says what a test can check. Ten
+      conventions apply to every page: the FPSOT service stays the system of
+      record, a callback is a hint until the object is read again, the adapter
+      owns idempotency, one credential serves one direction, statuses are
+      mapped and never replaced, and eligibility and residency are jurisdiction
+      data. The targets are GC Notify and GOV.UK Notify, JSON Forms, GC Forms,
+      Démarche Numérique, ODK, OpenCRVS, the DCI and G2P Connect benefits
+      interfaces with OpenSPP, OpenG2P and openIMIS, CKAN and DCAT-AP 3 open
+      data, and Decidim with Consul Democracy.
     features:
-      - Specification repository layout
+      - One page per outside product, pinned by tag, full commit and date read
+      - Ten adapter conventions that every page cites
+      - Callbacks as hints, verified and followed by a read of the object
+      - Status mappings onto the enumerations of the sibling specifications
+      - Form owners read into form definitions and sealed answers
+      - DCAT-AP 3 feed and CKAN push with portal profiles and a frequency crosswalk
+      - Jurisdiction data for Canada, Québec, France and the United Kingdom
   fr:
-    shortDescription: Gabarit des dépôts de spécification de FPSOT.
+    shortDescription: Notes d’intégration pour les logiciels qui relient un service FPSOT à un produit externe, une page par cible, avec contrats d’adaptateur et remarques de conformité.
     longDescription: >
-      Point de départ d'un dépôt de spécification de FPSOT. Il contient la
-      structure, les fichiers de la Community Specification License, et
-      l'intégration continue qui vérifie les identifiants, les liens, les
-      langues et la rédaction.
+      Un recueil informatif de notes d’intégration pour les spécifications
+      FPSOT. Chaque page épingle un produit externe par étiquette, commit et
+      date, fixe un contrat d’adaptateur, met le résultat en correspondance
+      avec les règles des autres spécifications FPSOT et dit ce qu’un test peut
+      vérifier. Dix conventions s’appliquent à chaque page : le service FPSOT
+      reste le système de référence, un rappel est un indice jusqu’à la
+      relecture de l’objet, l’adaptateur est responsable de l’idempotence, un
+      justificatif sert une direction, les états sont mis en correspondance et
+      jamais remplacés, et l’admissibilité et la résidence sont des données
+      juridictionnelles. Les cibles sont GC Notify et GOV.UK Notify, JSON
+      Forms, GC Forms, Démarche Numérique, ODK, OpenCRVS, les interfaces de
+      prestations DCI et G2P Connect avec OpenSPP, OpenG2P et openIMIS, les
+      données ouvertes CKAN et DCAT-AP 3, et Decidim avec Consul Democracy.
     features:
-      - Structure d'un dépôt de spécification
+      - Une page par produit externe, épinglé par étiquette, commit complet et date de lecture
+      - Dix conventions d’adaptateur que chaque page cite
+      - Rappels traités comme indices, vérifiés puis suivis d’une relecture de l’objet
+      - Correspondances d’états avec les énumérations des spécifications sœurs
+      - Propriétaires de formulaire lus en définitions de formulaire et réponses scellées
+      - Flux DCAT-AP 3 et poussée CKAN avec profils de portail et table des fréquences
+      - Données juridictionnelles pour le Canada, le Québec, la France et le Royaume-Uni
 legal:
   license: Community-Spec-1.0
 maintenance:

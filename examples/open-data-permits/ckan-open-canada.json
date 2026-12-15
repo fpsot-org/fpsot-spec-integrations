@@ -1,0 +1,74 @@
+{
+  "name": "agency-example-permits-public-export",
+  "owner_org": "agence-exemple",
+  "title_translated": {
+    "en": "Site permits of the example agency",
+    "fr": "Permis de site de l’agence exemple"
+  },
+  "notes_translated": {
+    "en": "One row per permit and subject, no natural person; points generalized to the street segment for dwellings (PRM-101, PRM-103). Declared export under PRM-100, version 2026-12-11.",
+    "fr": "Une ligne par permis et emplacement visé, sans personne physique; points généralisés au tronçon de rue pour les habitations (PRM-101, PRM-103). Export déclaré sous PRM-100, version 2026-12-11."
+  },
+  "keywords": {
+    "en": [
+      "permits",
+      "land use"
+    ],
+    "fr": [
+      "permis",
+      "usage du sol"
+    ]
+  },
+  "subject": [
+    "government_and_politics"
+  ],
+  "frequency": "P1D",
+  "jurisdiction": "federal",
+  "license_id": "ca-ogl-lgo",
+  "date_published": "2026-12-11",
+  "ready_to_publish": true,
+  "imso_approval": true,
+  "collection": "primary",
+  "topic_category": [
+    "planningCadastre"
+  ],
+  "maintainer_email": "donnees-ouvertes@agence-exemple.example",
+  "extras": [
+    {
+      "key": "dcat_accrual_periodicity_uri",
+      "value": "http://publications.europa.eu/resource/authority/frequency/DAILY"
+    },
+    {
+      "key": "fpsot_export_as_of",
+      "value": "2026-12-11T05:00:00Z"
+    }
+  ],
+  "resources": [
+    {
+      "name_translated": {
+        "en": "Permits (CSV)",
+        "fr": "Permis (CSV)"
+      },
+      "url": "https://permis.agence-exemple.example/open-data/permits-public-export.csv",
+      "format": "CSV",
+      "resource_type": "dataset",
+      "language": [
+        "en",
+        "fr"
+      ]
+    },
+    {
+      "name_translated": {
+        "en": "Permits (JSON)",
+        "fr": "Permis (JSON)"
+      },
+      "url": "https://permis.agence-exemple.example/open-data/permits-public-export.json",
+      "format": "JSON",
+      "resource_type": "dataset",
+      "language": [
+        "en",
+        "fr"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+@startuml callback-flow-fr
+' SPDX-License-Identifier: Community-Spec-1.0
+' Un appel de retour est un indice : vérifier, relire l’objet, puis consigner (spec/fr/adapter-conventions.adoc, INT-012).
+title Un appel de retour est un indice : vérifier, relire, consigner
+skinparam monochrome true
+participant "Produit externe" as P
+participant "Adaptateur" as A
+participant "Service FPSOT\n(système de référence)" as S
+P -> A : appel de retour (accusé, webhook, déclencheur)
+A -> A : vérifier ce que le produit offre :\nsignature sur le corps ou le message, ou\ncomparaison du jeton en temps constant + liste d’adresses
+alt vérification échouée ou fenêtre dépassée
+  A -> S : consigner callback.rejected\n(rien ne change)
+else vérifié
+  A -> S : consigner callback.received comme indice\n(rien ne change)
+  A -> P : GET l’objet par son identifiant
+  P --> A : état courant de l’objet
+  A -> A : mettre l’état du produit en correspondance avec la valeur FPSOT\net garder l’état du produit à côté
+  A -> S : appliquer la lecture : état, instant, issue
+end
+@enduml

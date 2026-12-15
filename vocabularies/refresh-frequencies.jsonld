@@ -1,0 +1,652 @@
+{
+  "@context": {
+    "dct": "http://purl.org/dc/terms/",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies",
+      "@type": "skos:ConceptScheme",
+      "dct:license": {
+        "@id": "https://spdx.org/licenses/Community-Spec-1.0"
+      },
+      "dct:modified": {
+        "@type": "xsd:date",
+        "@value": "2026-12-14"
+      },
+      "dct:publisher": {
+        "@id": "https://fpsot.org/"
+      },
+      "dct:references": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency"
+      },
+      "owl:versionInfo": "0.1.0",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "How often an FPSOT export refreshes, mapped onto the frequency authority list of the European Union, release 20261209-0 (INT-092, INT-096, VOC-041). Open list."
+        },
+        {
+          "@language": "fr",
+          "@value": "Fréquence de rafraîchissement d’une exportation FPSOT, mise en correspondance avec la liste d’autorité des fréquences de l’Union européenne, version 20261209-0 (INT-092, INT-096, VOC-041). Liste ouverte."
+        }
+      ],
+      "skos:hasTopConcept": [
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/annual"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/as-needed"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/biennial"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/bimonthly"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/biweekly"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/continuous"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/daily"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/hourly"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/irregular"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/monthly"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/not-planned"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/quarterly"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/quinquennial"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/semiannual"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/triennial"
+        },
+        {
+          "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/weekly"
+        }
+      ],
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Refresh frequencies"
+        },
+        {
+          "@language": "fr",
+          "@value": "Fréquences de rafraîchissement"
+        }
+      ],
+      "skos:scopeNote": [
+        {
+          "@language": "en",
+          "@value": "Open list: a minor release can add concepts, since the crosswalk grows with the portals that adapters serve."
+        },
+        {
+          "@language": "fr",
+          "@value": "Liste ouverte : une version mineure peut ajouter des concepts, puisque la table de correspondance grandit avec les portails que servent les adaptateurs."
+        }
+      ]
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/annual",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every year."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie chaque année."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/ANNUAL"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "annual",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Annual"
+        },
+        {
+          "@language": "fr",
+          "@value": "Annuelle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/as-needed",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed when the body decides that it must be."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie quand l’organisme décide qu’elle doit l’être."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/AS_NEEDED"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "as-needed",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "As needed"
+        },
+        {
+          "@language": "fr",
+          "@value": "Au besoin"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/biennial",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every two years."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les deux ans."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/BIENNIAL"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "biennial",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Biennial"
+        },
+        {
+          "@language": "fr",
+          "@value": "Biennale"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/bimonthly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every two months."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les deux mois."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/BIMONTHLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "bimonthly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Bimonthly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Bimestrielle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/biweekly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every two weeks."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie toutes les deux semaines."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/BIWEEKLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "biweekly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Biweekly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Bimensuelle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/continuous",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "The data changes continuously and the export follows it."
+        },
+        {
+          "@language": "fr",
+          "@value": "Les données changent en continu et l’exportation les suit."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/UPDATE_CONT"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "continuous",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Continuous"
+        },
+        {
+          "@language": "fr",
+          "@value": "Continue"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/daily",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every day."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie chaque jour."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/DAILY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "daily",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Daily"
+        },
+        {
+          "@language": "fr",
+          "@value": "Quotidienne"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/hourly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every hour."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie chaque heure."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/HOURLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "hourly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Hourly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Horaire"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/irregular",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed at intervals that follow no rule."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie à des intervalles qui ne suivent aucune règle."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/IRREG"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "irregular",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Irregular"
+        },
+        {
+          "@language": "fr",
+          "@value": "Irrégulière"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/monthly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every month."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie chaque mois."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/MONTHLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "monthly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Monthly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Mensuelle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/not-planned",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "No refresh is planned: the export is a frozen snapshot."
+        },
+        {
+          "@language": "fr",
+          "@value": "Aucun rafraîchissement n’est prévu : l’exportation est un instantané figé."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/NOT_PLANNED"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "not-planned",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Not planned"
+        },
+        {
+          "@language": "fr",
+          "@value": "Non planifiée"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/quarterly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every three months."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les trois mois."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/QUARTERLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "quarterly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Quarterly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Trimestrielle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/quinquennial",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every five years."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les cinq ans."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/QUINQUENNIAL"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "quinquennial",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Quinquennial"
+        },
+        {
+          "@language": "fr",
+          "@value": "Quinquennale"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/semiannual",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every six months."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les six mois."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/ANNUAL_2"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "semiannual",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Semiannual"
+        },
+        {
+          "@language": "fr",
+          "@value": "Semestrielle"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/triennial",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every three years."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie tous les trois ans."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/TRIENNIAL"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "triennial",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Triennial"
+        },
+        {
+          "@language": "fr",
+          "@value": "Triennale"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    },
+    {
+      "@id": "https://fpsot.org/vocabularies/refresh-frequencies/concepts/weekly",
+      "@type": "skos:Concept",
+      "skos:definition": [
+        {
+          "@language": "en",
+          "@value": "Refreshed every week."
+        },
+        {
+          "@language": "fr",
+          "@value": "Rafraîchie chaque semaine."
+        }
+      ],
+      "skos:exactMatch": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/WEEKLY"
+      },
+      "skos:inScheme": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      },
+      "skos:notation": "weekly",
+      "skos:prefLabel": [
+        {
+          "@language": "en",
+          "@value": "Weekly"
+        },
+        {
+          "@language": "fr",
+          "@value": "Hebdomadaire"
+        }
+      ],
+      "skos:topConceptOf": {
+        "@id": "https://fpsot.org/vocabularies/refresh-frequencies"
+      }
+    }
+  ]
+}

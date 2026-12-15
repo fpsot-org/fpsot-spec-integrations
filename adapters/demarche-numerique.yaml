@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the demarche-numerique page (INT-011, INT-050). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: demarche-numerique
+    target: demarche-numerique
+    product: Démarche Numérique (demarches-simplifiees/demarches-simplifiees.fr)
+    repository: https://github.com/demarches-simplifiees/demarches-simplifiees.fr
+    tag: 2026-12-08-01
+    commit: 6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-08"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "GraphQL API v2 at /api/v2/graphql; schema app/graphql/schema.graphql at the pinned commit (DossierState with five values, 42 ChampDescriptor types)"
+    note: >-
+      The mutations that create or change a démarche were not read [unverified]; the adapter reads
+      descriptors and dossiers and writes nothing to a démarche. The repository now lives at
+      demarche-numerique/demarche.numerique.gouv.fr, observed 2026-12-13; the former name above
+      redirects there and the pinned commit resolves under both.
+    endpoints:
+      - {method: QUERY, path: "demarche.activeRevision and revisions", purpose: "Read the champ descriptors of a revision.", ruleIds: [INT-051]}
+      - {method: QUERY, path: "dossier", purpose: "Read one dossier and its state after a webhook.", ruleIds: [INT-053, INT-054]}
+      - {method: QUERY, path: "demarche.dossiers(updatedSince)", purpose: "Resynchronize after a missed webhook.", ruleIds: [INT-053]}
+      - {method: MUTATION, path: "webhookCreer", purpose: "Register the callback address and receive the secret once.", ruleIds: [INT-053]}
+      - {method: RECEIVE, path: "/integrations/demarche-numerique/webhooks", purpose: "The address at which the body receives Standard Webhooks events.", ruleIds: [INT-053]}
+  - code: standard-webhooks
+    target: demarche-numerique
+    product: Standard Webhooks specification (standard-webhooks/standard-webhooks)
+    repository: https://github.com/standard-webhooks/standard-webhooks
+    tag: none
+    commit: d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "spec/standard-webhooks.md at the pinned commit: headers webhook-id, webhook-timestamp, webhook-signature; HMAC-SHA256 over id.timestamp.body"
+    note: The repository tags no release; the pin is the commit of the default branch read on the date.

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the notify page (INT-016, INT-022). The email and text message statuses are
+# the enum of the GC Notify OpenAPI file at the pinned commit, and GOV.UK Notify documents the same
+# words; the letter statuses come from the GOV.UK Notify REST API documentation and apply to the
+# govuk profile only. The FPSOT values are the DeliveryStatus of APP-087. The adapter stores the
+# product status beside the mapped value and never replaces it.
+statusMappings:
+  - code: notify-delivery
+    target: notify
+    product: GC Notify and GOV.UK Notify
+    productField: status
+    fpsotEnumeration: DeliveryStatus
+    owningRule: APP-087
+    rows:
+      - {productStatus: created, fpsotValue: pending, reRead: true}
+      - {productStatus: sending, fpsotValue: pending, reRead: true}
+      - {productStatus: pending, fpsotValue: pending, reRead: true}
+      - {productStatus: sent, fpsotValue: pending, machineStatus: sent-unconfirmed, reRead: true, note: "GOV.UK Notify gives sent for an international number with no further data. APP has no sent-unconfirmed value; the machine status keeps the fact beside pending (known gap 3)."}
+      - {productStatus: delivered, fpsotValue: delivered}
+      - {productStatus: permanent-failure, fpsotValue: failed}
+      - {productStatus: technical-failure, fpsotValue: failed}
+      - {productStatus: virus-scan-failed, fpsotValue: failed}
+      - {productStatus: temporary-failure, fpsotValue: pending, reRead: true, note: "The provider retries; the adapter reads again within the retention window."}
+      - {productStatus: pending-virus-check, fpsotValue: pending, reRead: true}
+      - {productStatus: accepted, fpsotValue: pending, reRead: true, note: "Letters, govuk profile only: the provider accepted the letter for printing."}
+      - {productStatus: received, fpsotValue: pending, reRead: true, note: "Letters, govuk profile only: the printing provider received the letter; posting is not confirmed to the recipient, so the status stays pending with the machine status received beside it.", machineStatus: received}
+      - {productStatus: cancelled, fpsotValue: failed, note: "Letters, govuk profile only: the letter was cancelled before printing and nothing was posted."}
+      - {productStatus: validation-failed, fpsotValue: failed, note: "Precompiled letters, govuk profile only."}

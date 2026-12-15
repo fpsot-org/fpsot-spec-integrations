@@ -1,0 +1,216 @@
+{
+  "adapters": [
+    {
+      "code": "odk-reader",
+      "target": "odk",
+      "direction": "read",
+      "pinRef": "odk-central",
+      "credentialKind": "session-token",
+      "credentialRef": "secret-store://odk/inspections/service-account",
+      "callbackVerification": "none",
+      "statusMappingRef": "odk-form-version",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": true,
+      "unsupportedFeatures": [
+        "XPath constraint expressions",
+        "relevant",
+        "calculate",
+        "repeat groups beyond a simple array",
+        "jr:choice-name"
+      ],
+      "systemOfRecordNote": "The inspection record of the permits specification is kept by the FPSOT service; the product keeps the raw submission for field collection."
+    }
+  ],
+  "formDefinitions": [
+    {
+      "url": "https://inspections.ville-exemple.example/forms/inspection-chantier",
+      "version": "2026.11.20",
+      "status": "active",
+      "title": [
+        {
+          "language": "en",
+          "text": "Site inspection"
+        },
+        {
+          "language": "fr",
+          "text": "Inspection de chantier"
+        }
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "profiles": [
+        "core",
+        "ca-qc"
+      ],
+      "publishedAt": "2026-11-02T14:00:00Z",
+      "collectionNotice": [
+        {
+          "language": "en",
+          "uri": "https://ville-exemple.example/en/notice"
+        },
+        {
+          "language": "fr",
+          "uri": "https://ville-exemple.example/fr/avis"
+        }
+      ],
+      "questions": [
+        {
+          "id": "permitNumber",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Permit number"
+            },
+            {
+              "language": "fr",
+              "text": "Numéro de permis"
+            }
+          ],
+          "required": true,
+          "purpose": "identify-permit"
+        },
+        {
+          "id": "stage",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Stage inspected"
+            },
+            {
+              "language": "fr",
+              "text": "Étape inspectée"
+            }
+          ],
+          "required": true,
+          "purpose": "record-inspection"
+        },
+        {
+          "id": "photo",
+          "kind": "attachment",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Photo"
+            },
+            {
+              "language": "fr",
+              "text": "Photo"
+            }
+          ],
+          "required": false,
+          "purpose": "record-inspection"
+        }
+      ],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "permitNumber": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "foundation",
+              "framing",
+              "final"
+            ]
+          },
+          "photo": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "permitNumber",
+          "stage"
+        ]
+      }
+    }
+  ],
+  "formReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000501",
+      "adapterCode": "odk-reader",
+      "productFormId": "inspection-chantier",
+      "productVersion": "2026.11.20",
+      "productVersionStatus": "published",
+      "formUrl": "https://inspections.ville-exemple.example/forms/inspection-chantier",
+      "formVersion": "2026.11.20",
+      "mappedStatus": "active",
+      "readAt": "2026-12-01T12:00:00Z",
+      "elementCount": 5,
+      "mappedCount": 3,
+      "unsupportedElements": [
+        "calculate: stage_label",
+        "relevant: photo"
+      ],
+      "productRequired": [
+        "permitNumber",
+        "stage"
+      ]
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000502",
+      "adapterCode": "odk-reader",
+      "kind": "poll",
+      "at": "2026-12-11T20:00:00Z",
+      "endpoint": "/v1/projects/{id}/forms/{xmlFormId}/submissions",
+      "outcome": "applied",
+      "stateChanged": false
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000503",
+      "adapterCode": "odk-reader",
+      "kind": "submission-read",
+      "at": "2026-12-11T20:00:05Z",
+      "endpoint": "/v1/projects/{id}/forms/{xmlFormId}.svc",
+      "providerObjectId": "uuid:test-odk-3c1d",
+      "recordRef": "019b1000-0000-7000-8000-000000000504",
+      "stateChanged": true
+    }
+  ],
+  "submissionReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000505",
+      "adapterCode": "odk-reader",
+      "productSubmissionId": "uuid:test-odk-3c1d",
+      "productFormVersion": "2026.11.20",
+      "createdAtProduct": "2026-12-11T15:12:00Z",
+      "readAt": "2026-12-11T20:00:05Z",
+      "answerKeys": [
+        "permit_number",
+        "stage",
+        "photo"
+      ],
+      "integrity": {
+        "algorithm": "SHA-256",
+        "value": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
+      },
+      "fileRef": "019b1000-0000-7000-8000-000000000504",
+      "receivedAt": "2026-12-11T15:12:00Z",
+      "answerMap": [
+        {
+          "questionId": "permitNumber",
+          "productId": "permit_number"
+        },
+        {
+          "questionId": "stage",
+          "productId": "stage"
+        },
+        {
+          "questionId": "photo",
+          "productId": "photo"
+        }
+      ]
+    }
+  ]
+}

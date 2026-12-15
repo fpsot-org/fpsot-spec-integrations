@@ -1,8 +1,141 @@
 = FPSOT integrations specification
 include::_fpsot-terms.adoc[]
 
-Replace this page with the normative text of the specification.
-Start with the scope, then the conformance classes, then the requirements.
+A public body rarely builds its own notification service, its own form builder or its own open data portal.
+It connects to a product that already exists.
+The connection is where records disappear.
+A delivery receipt sets a status that the provider later contradicts.
+A form submission stays in the store of the vendor and never reaches the file.
+A dataset reaches a portal with a frequency word that no other portal understands.
+
+This specification is a collection of integration notes.
+Each note is a page about one outside target.
+The page holds an adapter contract, a mapping onto the rules of the other {abbr-fpsot-first} specifications, and conformance remarks.
+The collection is informative for every other {abbr-fpsot} specification.
+The rules of a page bind only an adapter that claims that page.
+
+No sibling rule requires this specification.
+A body that uses none of the products needs none of its pages.
+
+image::../../diagrams/targets-map-en.svg["The nine targets around the specifications they serve: notify and the three form owners serve the applications specification, json-forms renders its forms, civil registration serves the registry and the applications specifications, benefits serves the fees and the registry specifications, open data serves the exports of the permits, service requests and vocabularies specifications, and consultations serve the decisions and case specifications."]
+
+== Scope and nature
+
+[[INT-001]]
+*INT-001.* This specification is informative for every other {abbr-fpsot} specification.
+Its rules bind only an adapter that claims a page of this specification for one target.
+An adapter that claims a page MUST meet the adapter rules of that page and those of INT-010 to INT-019.
+It MUST state which pin of the page it follows, under INT-011.
+
+Every rule of this specification addresses the adapter.
+What a page, a pin file or a mapping table holds is a duty of the collection.
+The maintenance section below states those duties without keywords.
+This release has nine targets.
+
+They are two notification services, a form renderer and three form owners.
+They are also a civil registrar, the benefits interfaces, the open data portals and the consultation platforms.
+Each has one page.
+
+== Conformance classes
+
+[[INT-002]]
+*INT-002.* A party that claims conformance MUST state one or more {term-conformance-class} names of the form `adapter for <target>`.
+The targets are `notify`, `gc-forms`, `demarche-numerique`, `odk`, `civil-registration`, `benefits`, `open-data` and `consultations`.
+A front end that renders forms with JSON Forms claims `renderer for json-forms` instead.
+It exchanges nothing with a product.
+A party MAY claim a profile of a page beside the class.
+The `gc` profile of the notify page is one.
+
+A claim names the release of this specification and the pin of the target.
+A product that nobody pinned is not a target.
+
+== Legal status
+
+[[INT-003]]
+*INT-003.* An adapter MUST NOT claim that it, its product or a message meets a law.
+It MUST take eligibility, residency, the legal basis of a publication and the license of a dataset from `jurisdictions/`.
+It MUST NOT take such a value from a convention or a page rule, which state none.
+
+This specification is not legal advice.
+The page of questions for counsel lists what a lawyer must settle.
+A body reads the jurisdiction data for its own country and subdivision.
+Where a row of the data says [unverified], the body asks counsel.
+
+== The adapter declaration
+
+[[INT-004]]
+*INT-004.* An adapter MUST describe itself in a record of the class `AdapterDeclaration` of `model/integrations.yaml`.
+The declaration MUST name a pin of `adapters/<target>.yaml`.
+The tag, the commit and the date read of that pin agree with the pinned version of the page.
+It MUST give the direction, the credential kind and how the adapter verifies callbacks.
+It MUST list the languages the adapter surfaces and the features that a lossy transform drops.
+The examples of `examples/` show one declaration per target.
+
+== How this specification is maintained
+
+This section is informative.
+It states what the collection itself holds, so that an adapter author can tell those duties from theirs.
+The scripts of `examples/` and `adapters/` enforce them.
+
+Each target page has five sections: "Pinned version", "Adapter contract", "Mapping to FPSOT rules", "Conformance remarks" and "Known gaps".
+It may have a "Jurisdiction note" and a "Comparison" section.
+The pinned version quotes the tag, the commit and the date read of each pin of `adapters/<target>.yaml`.
+Each page with a status set carries a mapping table in `adapters/<target>-status-mapping.yaml`.
+Each page names the license of its pins and marks a network-use clause where a license has one.
+
+Eligibility, residency, the legal basis of a publication and the license of a dataset live in `jurisdictions/` with a source.
+No convention and no page rule states such a value.
+The model of this specification imports the data types, applications and fees models at the versions that this page lists.
+The applications and fees models each define `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay`.
+
+The integrations model never ranges a slot over one of those five names.
+It defines no name that an import defines.
+Each event of `registry/events/` names its actor by an opaque id, under OBS-092.
+It holds ids, codes and instants only, under API-103.
+
+The adapter contract of a page holds the rules.
+The mapping says which sibling rule each record meets, by ID and never by a copy of its text.
+The conformance remarks say what a test can check.
+The known gaps say what nobody read.
+
+== Versions
+
+This release cites these versions of the other specifications.
+
+* Applications v0.2.0 and fees v0.1.0, which the model imports.
+* Registry v0.1.0, case v0.1.0, appointments v0.1.0, service requests v0.1.0 and permits v0.1.0.
+* Decisions v0.2.0, data types v0.1.2 and data models v0.1.1.
+* Vocabularies v0.1.0, RESTful API v0.2.0, identity v0.1.0 and observability v0.1.1.
+* Signed records v0.1.1, security v0.1.1 and testing v0.1.1.
+* Accessibility v0.1.1 and internationalization v0.1.3.
+* Writing v0.2.16, naming v0.5.2 and documentation v0.3.1.
+
+The model is the first sibling model that imports the applications v0.2.0 release.
+The pins of the products carry the date 2026-12-12, the day the research read them.
+
+== Examples
+
+The folder `examples/` holds nine synthetic examples, one per target page.
+Every body, person, domain, key and identifier in them is fictional.
+
+* `notify-gc/` sends a message, receives a callback and reads the message again.
+It maps the status onto APP-087 and checks its reference before a resend.
+* `json-forms-render/` renders an APP-020 form with an injected 2020-12 validator and a message catalog.
+* `gc-forms-read/` reads a template version into a form definition and a submission into sealed answers.
+It reads within thirty days and confirms within forty-five.
+* `demarche-numerique-read/` reads a revision into a schema, verifies a webhook, reads the dossier again and maps its state.
+* `odk-read/` reads a published form version with its declared unsupported list.
+* `opencrvs-notify-and-trigger/` notifies an event with a transaction id.
+It then receives a trigger, reads the event with a reader client and confirms with a dedicated client.
+* `benefits-dci/` searches a registry with one signing key and disburses with another.
+It maps a disbursement status onto FEE-042 from the transaction status read only.
+* `open-data-permits/` describes a permits export as a DCAT-AP 3 dataset.
+It pushes it to a Données Québec shape and maps it onto the federal shape.
+* `decidim-proposals/` posts proposals and reads counts and text back.
+* `features/` holds the scenarios in English and in French.
+
+The script `examples/test-examples.sh` runs `examples/check-examples.py` and `adapters/check-pins.py` on broken copies of these files.
+Each copy fails for the rule that its case names.
 
 == Conformance
 
@@ -11,35 +144,31 @@ ____
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 (link:https://www.rfc-editor.org/info/rfc2119[RFC 2119], link:https://www.rfc-editor.org/info/rfc8174[RFC 8174]) when, and only when, they appear in all capitals, as shown here.
 ____
 
-The keywords follow requirement WRT-010 of the {abbr-fpsot-first} writing specification.
+The keywords follow requirement WRT-010 of the {abbr-fpsot} writing specification.
 The French version uses the French keywords of WRT-011.
 
-== Requirements
+== Standards and products
 
-Give each requirement an anchor line with its ID, directly above its paragraph.
-The anchor looks like `+[[XYZ-001]]+`.
-The example below shows the form. Replace it with the first requirement.
-
-[[TPL-001]]
-*TPL-001.* A normative statement MUST use one of the {abbr-bcp-first} 14 keywords in capitals.
-The keyword gives the rule its strength.
+The pages summarize product documentation and outside standards in their own words and take no text from them.
+Field names, endpoint paths and status words are facts and appear as the products write them.
+The model follows link:https://linkml.io/linkml/[LinkML].
+The events follow the versions that the RESTful API specification pins.
 
 == References
-
-List here each outside source that this page cites, with the same address as its link in the text.
-Each entry gives the title, publisher, version, date and an archived copy.
 
 === Normative
 
 * link:https://www.rfc-editor.org/info/rfc2119[RFC 2119, Key words for use in RFCs to Indicate Requirement Levels], IETF, BCP 14, 1997-03. link:https://web.archive.org/web/20261103005705/https://www.rfc-editor.org/info/rfc2119/[Archived copy]
 * link:https://www.rfc-editor.org/info/rfc8174[RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words], IETF, BCP 14, 2017-05. link:https://web.archive.org/web/20261103005743/https://www.rfc-editor.org/info/rfc8174/[Archived copy]
 
-== Document history
+=== Informative
 
-Add one row for each version that changes this page.
+* link:https://linkml.io/linkml/[LinkML documentation], Linked Data Modeling Language. link:https://web.archive.org/web/20261107221213/https://linkml.io/linkml/[Archived copy]
+
+== Document history
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |2026-11-03 |First version.
+|0.1.0 |2026-12-14 |First version.
 |===

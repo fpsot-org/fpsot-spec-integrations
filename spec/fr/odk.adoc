@@ -1,0 +1,139 @@
+= ODK
+include::_fpsot-terms.adoc[]
+
+ODK Central recueille des données sur le terrain, hors ligne, par des formulaires écrits en ODK XForms.
+Un inspecteur remplit un formulaire sur un téléphone et le formulaire atteint le serveur au retour du réseau.
+Un formulaire est du XML, ou une feuille de calcul que pyxform transforme en XML.
+Ses versions sont des chaînes qui ne changent jamais une fois publiées.
+Le serveur n’offre aucun appel de retour (webhook), de sorte qu’un lecteur interroge.
+
+Cette page fixe un adaptateur en lecture pour un propriétaire du formulaire avec un usage nommé.
+Un inspecteur recueille hors ligne la fiche de PRM-060.
+Un enquêteur recueille hors ligne les réponses d’une requête de service.
+La transformation entre un {abbr-json-first} Schema et un XLSForm perd du sens dans les deux directions.
+La page borne cette perte et demande à l’adaptateur de la déclarer.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|ODK Central, getodk/central |v2026.4.1 |`c0c6a0b3670f9f9a104649fcaaa1e97e540e8766` |2026-12-12 |Apache-2.0
+|ODK Central backend, getodk/central-backend |v2026.4.1 |`e8e79703763fb06713b939f74fe010f51b39255f` |2026-12-12 |Apache-2.0
+|pyxform, XLSForm/pyxform |v5.0.0 |`cd8aa0e58896d84ee1fa6d58fe0b826a85af8b4d` |2026-12-12 |BSD-2-Clause
+|===
+
+Les formulaires suivent ODK XForms 1.0.0 du 2019-11-11, un sous-ensemble de XForms 1.0, que le {abbr-w3c-first} a publié en 2003.
+L’{abbr-api-first} Central sert `/v1/projects/{id}/forms/{xmlFormId}/versions/{version}.xml` et `.../fields`.
+Elle sert les soumissions sous `.../submissions` et en OData sous `.../{xmlFormId}.svc`.
+Une session ouverte à `POST /v1/sessions` vit vingt-quatre heures.
+Le guide des utilisateurs nomme quatre rôles d’utilisateur Web : Administrator, Project Manager, Project Viewer et Data Collector.
+Un utilisateur d’application appelle par un préfixe `/key/{appUser}` et n’atteint que la liste des formulaires et le point de soumission.
+
+== Contrat d’adaptateur
+
+[[INT-060]]
+*INT-060.* L’adaptateur DOIT lire une version publiée par `/versions/{version}.xml` et ses champs par `/fields`.
+Il DOIT produire une {term-form-definition} selon APP-020 dont la version est l’`orx:version` du formulaire.
+Le schéma DOIT tenir une propriété par champ, par un identifiant stable dérivé du nom du champ.
+Un brouillon NE DOIT PAS devenir une définition de formulaire `active`.
+
+L’adaptateur DOIT mettre l’état de version en correspondance par `adapters/odk-status-mapping.yaml`.
+Un brouillon devient `draft` et la version publiée courante `active`.
+Une version publiée qu’une plus récente a remplacée devient `retired`.
+
+Il DOIT s’authentifier par une session d’un utilisateur Web dédié.
+Cet utilisateur détient le rôle Project Viewer, ou le rôle le plus étroit qui lit les formulaires et les soumissions.
+Il NE DOIT PAS employer une clé d’utilisateur d’application.
+Une telle clé n’atteint que la liste des formulaires et le point de soumission.
+
+Une direction possède ce justificatif, selon INT-014.
+Un nom de champ d’un XLSForm est un nom de variable, sensible à la casse.
+L’identifiant dérivé transforme `permit_number` en `permitNumber` pour respecter APP-020.
+L’adaptateur DOIT dériver les identifiants un à un.
+Il DOIT garder l’appariement de chaque identifiant de question avec son nom de champ.
+
+Le produit ne tient ni finalité ni profil pour un champ, ni avis de collecte.
+L’organisme DOIT tenir une surcouche indexée par nom de champ.
+La surcouche fournit la `purpose` d’APP-023, les `profiles` et l’avis de collecte.
+L’adaptateur DOIT refuser une version qui tient un champ absent de la surcouche.
+L’état de formulaire `open`, `closing` ou `closed` est un autre champ.
+Il reste à côté de l’état de version, sans correspondance.
+
+[[INT-061]]
+*INT-061.* La transformation entre un schéma 2020-12 et un XLSForm ou un XForm est une transformation avec perte.
+L’adaptateur DOIT le déclarer.
+Il DOIT publier la liste de ce qui ne passe pas.
+Les contraintes XPath, `relevant`, `calculate`, les répétitions au-delà d’un simple tableau et toute autre fonction abandonnée y figurent.
+Une lecture de formulaire dont le nombre de champs dépasse le nombre mis en correspondance DOIT nommer chaque champ abandonné.
+Une définition de formulaire issue de la transformation DOIT le dire dans sa déclaration.
+
+Aucun convertisseur entre les deux modèles n’existe à la version épinglée.
+Un lecteur du schéma doit savoir qu’une contrainte XPath n’a pas suivi.
+
+[[INT-062]]
+*INT-062.* L’adaptateur DOIT interroger les soumissions ou le flux OData, puisque le serveur n’offre aucun appel de retour.
+Il DOIT sceller chaque soumission comme version de dossier selon APP-037, par nom de champ.
+Chaque version de dossier DOIT avoir un reçu selon APP-040 à APP-042, dans un format de LOG-010.
+L’instant de réception du reçu DOIT être l’instant auquel le serveur a reçu la soumission, selon APP-041.
+L’instant de la lecture reste à côté.
+
+Il DOIT calculer une empreinte SHA-256 de chaque pièce jointe qu’il télécharge, selon APP-062.
+Il DOIT exposer les traductions `itext` de chaque langue du formulaire comme libellés, selon APP-025 et INT-017.
+
+Une fiche d’inspection de PRM-060 garde ses propres champs.
+L’adaptateur les remplit à partir de la soumission scellée et garde la soumission brute à côté.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La définition de formulaire |APP-020 |Version publiée et champs vers `FormDefinition` avec un schéma 2020-12 généré.
+|Immuabilité des versions |APP-021 |`orx:version` est unique et une version publiée est en lecture seule.
+|Libellés dans chaque langue |APP-025 |Traductions `itext` comme libellés.
+|La fiche d’inspection |PRM-060 |Remplie à partir de la soumission scellée.
+|La soumission scellée |APP-037, APP-040 à APP-042, LOG-010 |Une version de dossier et un reçu avec l’instant de réception du serveur, empreintes SHA-256 selon APP-062.
+|La lecture avant tout changement |INT-012 |Aucun appel de retour; l’interrogation est la lecture.
+|Justificatifs |INT-014, SEC-020, SEC-022, SEC-023 |Une session d’un utilisateur Web dédié par direction; les clés d’utilisateur d’application restent sur les appareils.
+|Finalité, profils et avis de collecte |APP-023, APP-025 |De la surcouche de l’organisme, indexée par nom de champ.
+|===
+
+== Remarques de conformité
+
+Un test peut publier un formulaire avec une contrainte et une expression `relevant` et le lire.
+Il attend les deux dans la liste déclarée des éléments non pris en charge.
+Il peut lire un brouillon et attendre que la vérification le refuse comme `active`.
+L’exemple `examples/odk-read/` montre la lecture publiée, la liste déclarée et une soumission scellée.
+
+== Lacunes connues
+
+* La page de documentation d’ODK Web Forms a retourné 404.
+Son état et son accessibilité restent donc non lus.
+* La chaîne de version de l’{abbr-api} Central au-delà de l’étiquette de version n’a pas été lue.
+* La page de survol de l’{abbr-api} Central n’a aucune copie archivée, l’archive ayant refusé la page.
+Les références l’omettent.
+Cette page cite donc seulement les pages d’authentification et de gestion des formulaires.
+* La recherche n’a trouvé aucun convertisseur de XLSForm vers {abbr-json} Schema.
+Deux outils tiers paraissent dans des résultats de recherche seulement [à vérifier].
+
+== Références
+
+=== Références informatives
+
+* link:https://docs.getodk.org/central-api-authentication/[ODK Central API: Authentication], ODK, lu le 2026-12-12. link:https://web.archive.org/web/20261117160752/https://docs.getodk.org/central-api-authentication/[Copie archivée du 2026-11-17, antérieure au texte lu]
+* link:https://docs.getodk.org/central-api-form-management/[ODK Central API: Form management], ODK, lu le 2026-12-12. link:https://web.archive.org/web/20261117160752/https://docs.getodk.org/central-api-form-management/[Copie archivée du 2026-11-17, antérieure au texte lu]
+* link:https://getodk.github.io/xforms-spec/[ODK XForms Specification], ODK, version 1.0.0, 2019-11-11, lu le 2026-12-12. link:https://web.archive.org/web/20261209163100/https://getodk.github.io/xforms-spec/[Copie archivée du 2026-12-09, antérieure au texte lu]
+* link:https://xlsform.org/en/[XLSForm documentation], XLSForm, lu le 2026-12-12. link:https://web.archive.org/web/20261206111355/https://xlsform.org/en/[Copie archivée du 2026-12-06, antérieure au texte lu]
+* link:https://github.com/getodk/central/releases/tag/v2026.4.1[ODK Central v2026.4.1, version], ODK, 2026-12-11, lu le 2026-12-12. link:https://web.archive.org/web/20261214021213/https://github.com/getodk/central/releases/tag/v2026.4.1[Copie archivée]
+* link:https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[pyxform v5.0.0, version], XLSForm, 2026-12-03, lu le 2026-12-12. link:https://web.archive.org/web/20261214021151/https://github.com/XLSForm/pyxform/releases/tag/v5.0.0[Copie archivée]
+* link:https://www.w3.org/TR/2003/REC-xforms-20031014/[XForms 1.0], W3C Recommendation, 2003-10-14, lu le 2026-12-13. link:https://web.archive.org/web/20261203022320/https://www.w3.org/TR/2003/REC-xforms-20031014/[Copie archivée du 2026-12-03, antérieure au texte lu]
+* link:https://docs.getodk.org/central-users/[ODK Central: Managing users], ODK, lu le 2026-12-13. link:https://web.archive.org/web/20261214034802/https://docs.getodk.org/central-users/[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

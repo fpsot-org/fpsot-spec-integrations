@@ -1,0 +1,160 @@
+{
+  "adapters": [
+    {
+      "code": "permits-dcat-feed",
+      "target": "open-data",
+      "direction": "outbound",
+      "pinRef": "dcat-ap",
+      "credentialKind": "none",
+      "callbackVerification": "none",
+      "openDataMode": "dcat-feed",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The export declaration of the permits register is the record; the feed describes it.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
+    },
+    {
+      "code": "permits-ckan-push-dq",
+      "target": "open-data",
+      "direction": "outbound",
+      "pinRef": "ckan",
+      "credentialKind": "api-key",
+      "credentialRef": "secret-store://ckan/donnees-quebec/org-token",
+      "callbackVerification": "none",
+      "openDataMode": "ckan-push",
+      "portalProfileRef": "donnees-quebec",
+      "languagesSurfaced": [
+        "fr",
+        "en"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The export declaration is the record; the portal holds a copy of its metadata.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
+    },
+    {
+      "code": "permits-ckan-push-oc",
+      "target": "open-data",
+      "direction": "outbound",
+      "pinRef": "ckan",
+      "credentialKind": "api-key",
+      "credentialRef": "secret-store://ckan/open-canada/registry-org-token",
+      "callbackVerification": "none",
+      "openDataMode": "ckan-push",
+      "portalProfileRef": "open-canada",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The export declaration is the record; the registry of the portal holds a copy of its metadata.",
+      "roleNames": [
+        "Open data desk of the Example City",
+        "Guichet des données ouvertes de la Ville Exemple"
+      ]
+    }
+  ],
+  "datasetPublications": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000801",
+      "adapterCode": "permits-dcat-feed",
+      "mode": "dcat-feed",
+      "exportCode": "permits-public-export",
+      "exportRule": "PRM-100",
+      "datasetIri": "https://permis.ville-exemple.example/open-data/datasets/permits-public-export",
+      "licenseIri": "http://creativecommons.org/licenses/by/4.0/",
+      "refresh": "daily",
+      "frequencyIri": "http://publications.europa.eu/resource/authority/frequency/DAILY",
+      "asOf": "2026-12-11T05:00:00Z",
+      "version": "2026-12-11",
+      "distributionFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "languages": [
+        "fr",
+        "en"
+      ],
+      "turtleFile": "permits-export.ttl"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000802",
+      "adapterCode": "permits-ckan-push-dq",
+      "mode": "ckan-push",
+      "exportCode": "permits-public-export",
+      "exportRule": "PRM-100",
+      "datasetIri": "https://permis.ville-exemple.example/open-data/datasets/permits-public-export",
+      "licenseIri": "http://creativecommons.org/licenses/by/4.0/",
+      "refresh": "daily",
+      "frequencyIri": "http://publications.europa.eu/resource/authority/frequency/DAILY",
+      "portalFrequencyCode": "daily",
+      "asOf": "2026-12-11T05:00:00Z",
+      "version": "2026-12-11",
+      "distributionFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "languages": [
+        "fr"
+      ],
+      "portalProfileRef": "donnees-quebec",
+      "actions": [
+        "scheming_dataset_schema_show",
+        "package_show",
+        "package_patch",
+        "resource_patch"
+      ],
+      "payloadFile": "ckan-donnees-quebec.json",
+      "portalUserRole": "editor"
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000803",
+      "adapterCode": "permits-ckan-push-oc",
+      "mode": "ckan-push",
+      "exportCode": "permits-public-export",
+      "exportRule": "PRM-100",
+      "datasetIri": "https://permis.ville-exemple.example/open-data/datasets/permits-public-export",
+      "licenseIri": "https://open.canada.ca/en/open-government-licence-canada",
+      "refresh": "daily",
+      "frequencyIri": "http://publications.europa.eu/resource/authority/frequency/DAILY",
+      "portalFrequencyCode": "P1D",
+      "asOf": "2026-12-11T05:00:00Z",
+      "version": "2026-12-11",
+      "distributionFormats": [
+        "CSV",
+        "JSON"
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "portalProfileRef": "open-canada",
+      "actions": [
+        "scheming_dataset_schema_show"
+      ],
+      "payloadFile": "ckan-open-canada.json",
+      "portalUserRole": "editor"
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000804",
+      "adapterCode": "permits-ckan-push-dq",
+      "kind": "dataset-published",
+      "at": "2026-12-11T05:10:00Z",
+      "endpoint": "package_patch",
+      "providerObjectId": "vexemple-permis-construction",
+      "idempotencyKey": "permits-public-export-2026-12-11",
+      "recordRef": "019b1000-0000-7000-8000-000000000802",
+      "stateChanged": false
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+= JSON Forms
+include::_fpsot-terms.adoc[]
+
+APP-020 makes each form a {abbr-json-first} Schema 2020-12 document with stable question ids.
+APP-022 lets a front end render it with any layout and requires no user interface schema.
+JSON Forms is one such renderer.
+It reads a data schema and an optional user interface schema and validates with Ajv.
+Its default validator is a draft-07 Ajv, and a 2020-12 `$schema` confuses it.
+
+This page is a renderer profile, not an adapter.
+JSON Forms stores nothing and exchanges nothing with a product.
+The page says how a front end configures it for an {abbr-fpsot-first} form.
+A front end that follows it claims `renderer for json-forms`.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|JSON Forms, eclipsesource/jsonforms |v3.9.0 |`8a80d0599f3351655a1fd52efad649e09f5e8b82` |2026-12-12 |MIT
+|Ajv, ajv-validator/ajv |v8.18.0 |`142ce84b807c4fe66e619c22480a28d0e4bd50fa` |2026-12-12 |MIT
+|===
+
+The `packages/core/package.json` of the pinned commit depends on `ajv` at `^8.18.0` and `ajv-formats` at `^2.1.1`.
+The default validator of `packages/core/src/util/validator.ts` builds a draft-07 Ajv with `strict: false` and adds the formats.
+The Ajv pin is the lowest release that the range accepts.
+Ajv 8 validates 2020-12 through a separate class, `Ajv2020`, which is not compatible with the default class.
+
+== Adapter contract
+
+[[INT-030]]
+*INT-030.* A front end that renders an APP-020 form with JSON Forms MUST inject an `Ajv2020` instance.
+It passes the instance through the `ajv` prop.
+It MUST set `strict: false` and add `ajv-formats` on that instance.
+It MUST NOT render a 2020-12 schema with the default validator.
+
+The default validator does not know `$schema: https://json-schema.org/draft/2020-12/schema`.
+It then refuses the schema or ignores the keywords of the dialect, such as `unevaluatedProperties`.
+Nobody tested which of the two happens at the pinned release [unverified].
+
+[[INT-031]]
+*INT-031.* A user interface schema MAY accompany the form, under APP-022.
+It MUST NOT change what the schema accepts or refuses.
+A front end MUST render the form without a user interface schema when none exists.
+
+[[INT-032]]
+*INT-032.* Labels and error messages MUST come from the message catalog of the {abbr-fpsot} service, under APP-025 and LOC-020.
+The front end MUST pass them through the `i18n` prop, keyed by question id.
+The key of a label is `<question id>.label`, and the key of an error is `<question id>.error.<keyword>`.
+The schema MUST NOT hold the only copy of a label.
+
+JSON Forms resolves a key from the user interface schema first.
+It then tries the `i18n` property of the schema, then the property path.
+A stable question id gives a stable key in each case.
+
+[[INT-033]]
+*INT-033.* A renderer configuration MUST list the 2020-12 keywords that the renderers validate and do not lay out.
+`prefixItems`, `$dynamicRef` and `unevaluatedProperties` are such keywords at the pinned release.
+The `url` and the `version` of the {term-form-definition} MUST travel with the {abbr-fpsot} record, under APP-020.
+JSON Forms has no notion of a form version.
+The accessibility duties of ACC-001 and ACC-002 stay with the front end.
+
+No accessibility claim appears in the documentation of the pinned release.
+A front end tests its rendered pages itself.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the front end does
+|The form definition |APP-020 |Renders the `schema` of the record; carries `url` and `version` with the answers.
+|Layout |APP-022 |Uses a user interface schema or none; never changes acceptance.
+|Labels in each language |APP-025 |Takes them from the message catalog through `i18n`.
+|Message catalogs |LOC-020 |Keeps every visible text outside the code.
+|Accessibility |ACC-001, ACC-002 |Tests the rendered form against the baseline.
+|===
+
+== Conformance remarks
+
+A test can render a schema with `unevaluatedProperties: false` and an extra answer.
+With `Ajv2020` the answer fails.
+With the default validator the form fails to load or the answer passes [unverified].
+Neither renders the form.
+A test can switch the locale and expect every label from the catalog.
+The example `examples/json-forms-render/` holds a renderer configuration and a catalog.
+
+== Known gaps
+
+* The pinned release publishes no accessibility statement for its renderer sets.
+* The Vue Vuetify renderer set is in a preview state with known bugs at the pinned release.
+* Which 2020-12 keywords each renderer set lays out was not tested beyond the three that this page names.
+
+== References
+
+=== Informative
+
+* link:https://raw.githubusercontent.com/eclipsesource/jsonforms/8a80d0599f3351655a1fd52efad649e09f5e8b82/packages/core/package.json[packages/core/package.json of JSON Forms], EclipseSource, tag v3.9.0, commit 8a80d05, read 2026-12-12.
+* link:https://raw.githubusercontent.com/eclipsesource/jsonforms/8a80d0599f3351655a1fd52efad649e09f5e8b82/packages/core/src/util/validator.ts[packages/core/src/util/validator.ts of JSON Forms], EclipseSource, tag v3.9.0, commit 8a80d05, read 2026-12-12.
+* link:https://jsonforms.io/docs/validation[JSON Forms documentation: Validation], EclipseSource, read 2026-12-12. link:https://web.archive.org/web/20260721221918/https://jsonforms.io/docs/validation[Archived copy of 2026-07-21, older than the text read]
+* link:https://jsonforms.io/docs/i18n[JSON Forms documentation: Internationalization], EclipseSource, read 2026-12-12. link:https://web.archive.org/web/20261105073540/https://jsonforms.io/docs/i18n[Archived copy of 2026-11-05, older than the text read]
+* link:https://jsonforms.io/docs/renderer-sets[JSON Forms documentation: Renderer sets], EclipseSource, read 2026-12-12. link:https://web.archive.org/web/20261124053433/https://jsonforms.io/docs/renderer-sets[Archived copy of 2026-11-24, older than the text read]
+* link:https://raw.githubusercontent.com/ajv-validator/ajv/142ce84b807c4fe66e619c22480a28d0e4bd50fa/docs/json-schema.md[Ajv documentation: JSON Schema support], Ajv, tag v8.18.0, commit 142ce84, read 2026-12-12.
+* link:https://json-schema.org/draft/2020-12/json-schema-core[JSON Schema: A Media Type for Describing JSON Documents, draft 2020-12], JSON Schema, 2022-06, read 2026-12-12. link:https://web.archive.org/web/20261205072423/https://json-schema.org/draft/2020-12/json-schema-core[Archived copy of 2026-12-05, older than the text read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-14 |First version.
+|===

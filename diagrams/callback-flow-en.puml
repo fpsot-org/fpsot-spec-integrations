@@ -1,0 +1,20 @@
+@startuml callback-flow-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' A callback is a hint: verify, read the object again, then record (spec/en/adapter-conventions.adoc, INT-012).
+title A callback is a hint: verify, re-read, record
+skinparam monochrome true
+participant "Outside product" as P
+participant "Adapter" as A
+participant "FPSOT service\n(system of record)" as S
+P -> A : callback (receipt, webhook, trigger)
+A -> A : verify what the product offers:\nsignature over the raw body, or\nconstant-time token compare + allow-list
+alt verification fails or window passed
+  A -> S : record callback.rejected\n(nothing changes)
+else verified
+  A -> S : record callback.received as a hint\n(nothing changes)
+  A -> P : GET the object by its id
+  P --> A : current status of the object
+  A -> A : map the product status onto the FPSOT value\nand keep the product status beside it
+  A -> S : apply the read: status, instant, outcome
+end
+@enduml

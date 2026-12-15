@@ -1,0 +1,159 @@
+= GC Forms
+include::_fpsot-terms.adoc[]
+
+GC Forms est le concepteur de formulaires que le gouvernement fédéral canadien offre à ses ministères.
+Un ministère rédige un formulaire dans son concepteur, publie une version et recueille des réponses.
+Son {abbr-api-first} lit le gabarit d’une version et les réponses chiffrées.
+Elle n’offre aucun appel qui crée un formulaire à partir d’un schéma externe.
+Le ministère doit confirmer chaque réponse en quarante-cinq jours, et le produit garde une réponse trente jours.
+
+Cette page fixe un adaptateur en lecture pour un propriétaire du formulaire.
+L’adaptateur lit le gabarit en une {term-form-definition} avec un {abbr-json-first} Schema 2020-12 généré.
+Il lit chaque réponse en réponses scellées par l’identifiant d’élément du produit.
+Le service de la {abbr-fpsot-first} garde le dossier et les réponses.
+Le produit garde sa copie chiffrée jusqu’à ce que l’adaptateur confirme.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|GC Forms, cds-snc/platform-forms-client |v4.35.1 |`cc45e2cd416db723bed6713dfc462385371fc393` |2026-12-12 |MIT
+|GC Forms API, cds-snc/forms-api |v1.9.1 |`d1cbb689707472a7c1e7a8fa70c0f877e13325fc` |2026-12-12 |MIT
+|===
+
+Le fichier `lib/types/template-types.ts` du commit client épinglé définit les statuts de version `DRAFT`, `PUBLISHED` et `SUPERSEDED` et un `versionNumber`.
+Le fichier `lib/types/form-builder-types.ts` définit les langues `en` et `fr` et un titre avec `titleEn` et `titleFr`.
+L’{abbr-api} sert `GET /forms/{formID}/template`, `GET /forms/{formID}/submission/new`, `GET /forms/{formID}/submission/{submissionName}`, `PUT .../confirm/{confirmationCode}` et `POST .../problem` sous `/v1`.
+Elle authentifie avec un jeton Web {abbr-json} signé par une clé privée.
+Un fournisseur d’identité Zitadel l’échange contre un jeton d’accès de trente minutes.
+
+== Contrat d’adaptateur
+
+[[INT-040]]
+*INT-040.* L’adaptateur DOIT lire une version de gabarit par `GET /forms/{formID}/template?version=` et produire une {term-form-definition} selon APP-020.
+Le schéma DOIT tenir une propriété par élément, par un identifiant stable dérivé de l’`id` de l’élément.
+L’identifiant dérivé DOIT commencer par une lettre, comme `e` devant le nombre.
+Il respecte alors le motif d’identifiant de question d’APP-020.
+
+Le schéma DOIT prendre `required` de l’indicateur `validation.required` de l’élément.
+L’adaptateur DOIT mettre le statut de version en correspondance par `adapters/gc-forms-status-mapping.yaml`.
+`DRAFT` devient `draft`, `PUBLISHED` devient `active` et `SUPERSEDED` devient `retired`.
+Il DOIT garder le `versionNumber` comme version de la définition de formulaire.
+L’adaptateur DOIT dériver les identifiants un à un.
+Il DOIT garder l’appariement de chaque identifiant de question avec son identifiant d’élément.
+
+Le produit ne tient ni finalité ni profil pour une question, ni avis de collecte.
+L’organisme DOIT tenir une surcouche indexée par identifiant d’élément.
+La surcouche fournit la `purpose` d’APP-023, les `profiles` et l’avis de collecte de la définition de formulaire.
+L’adaptateur DOIT refuser une version de formulaire qui tient un élément absent de la surcouche.
+
+Une version remplacée sert encore les réponses déposées sur elle.
+C’est le sens de `retired` dans APP-021.
+
+[[INT-041]]
+*INT-041.* L’adaptateur DOIT s’authentifier avec une clé privée qui vit dans un coffre de secrets, selon SEC-020, SEC-022 et SEC-023.
+Il DOIT demander un nouveau jeton d’accès au moins toutes les trente minutes.
+Il NE DOIT PAS garder en cache un jeton au-delà de sa vie.
+Une clé DOIT servir un formulaire ou un groupe de formulaires d’un organisme, selon INT-014.
+
+[[INT-042]]
+*INT-042.* L’adaptateur DOIT déchiffrer l’enveloppe d’une réponse avec sa clé privée.
+Il DOIT lire les `answers` par identifiant d’élément.
+Il DOIT sceller les réponses comme version de dossier selon APP-037, avec un reçu selon APP-040 à APP-042.
+Le scellement prend un format de LOG-010.
+
+L’instant de réception du reçu DOIT être le `createdAt` de la réponse chez le produit, selon APP-041.
+L’instant de la lecture reste à côté.
+L’adaptateur DOIT envoyer l’accusé de réception qu’APP-043 demande, sauf si l’organisme consigne que le produit en a envoyé un.
+Il DOIT consigner la `version` de la réponse comme version de formulaire du dossier.
+Il DOIT calculer une empreinte SHA-256 de chaque pièce jointe qu’il télécharge, selon APP-062.
+
+L’enveloppe tient `encryptedResponses`, `encryptedKey`, `encryptedNonce` et `encryptedAuthTag`.
+Le lien de téléchargement d’une pièce jointe vit dix secondes.
+L’adaptateur télécharge d’abord et scelle une fois.
+
+[[INT-043]]
+*INT-043.* L’adaptateur DOIT interroger `GET /forms/{formID}/submission/new`, puisque le produit n’offre aucun appel de retour.
+Il DOIT lire et sceller chaque réponse dans les trente jours de sa réception chez le produit.
+C’est la fenêtre pendant laquelle le produit la garde lisible.
+Il DOIT confirmer chaque réponse par `PUT .../confirm/{confirmationCode}` dans les quarante-cinq jours de cette réception, et seulement après l’avoir scellée.
+Il DOIT signaler une réponse qu’il ne peut pas lire par `POST .../problem` au lieu de la confirmer.
+
+Après trente jours la réponse peut déjà avoir disparu, et le compte peut subir des restrictions.
+Une confirmation avant le scellement laisse le produit retirer une réponse que le service de la {abbr-fpsot} n’a jamais gardée.
+
+[[INT-044]]
+*INT-044.* L’adaptateur DOIT consigner le `checksum` d’une réponse et le `md5` d’une pièce jointe comme champs opaques du produit.
+Il NE DOIT PAS employer l’un ou l’autre comme vérification d’intégrité.
+SHA-256 est le seul algorithme d’intégrité, selon APP-062.
+
+Le produit nomme ces champs.
+Le service de la {abbr-fpsot} calcule sa propre empreinte et ne compare rien avec eux.
+
+[[INT-045]]
+*INT-045.* L’adaptateur DOIT exposer `titleEn` et `titleFr` de chaque élément comme libellés de la question.
+Cela respecte APP-025 et INT-017.
+Il DOIT déclarer les types d’élément qu’il ne porte pas dans le schéma.
+Une réponse avec un élément hors des types déclarés DOIT quand même atteindre le dossier, comme réponse opaque.
+
+La liste complète des types d’élément de la version épinglée n’a pas été lue.
+L’adaptateur déclare ce qu’il connaît et garde ce qu’il ne connaît pas.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La définition de formulaire |APP-020 |Version de gabarit vers `FormDefinition` avec un schéma 2020-12 généré.
+|Statuts de version |APP-021 |`DRAFT`, `PUBLISHED` et `SUPERSEDED` vers `draft`, `active` et `retired`.
+|Libellés dans chaque langue |APP-025 |`titleEn` et `titleFr` comme libellés.
+|La soumission scellée |APP-037, APP-040 à APP-042, LOG-010 |Une version de dossier et un reçu avec l’instant de réception du produit, scellés avant la confirmation.
+|L’accusé de réception |APP-043 |Envoyé par l’adaptateur sauf si l’organisme consigne que le produit en a envoyé un.
+|Finalité, profils et avis de collecte |APP-023, APP-025 |De la surcouche de l’organisme, indexée par identifiant d’élément.
+|Empreintes |APP-062 |SHA-256 seulement; `md5` et `checksum` opaques.
+|La lecture avant tout changement |INT-012 |Aucun appel de retour n’existe; l’interrogation est la lecture.
+|Justificatifs |SEC-020, SEC-022, SEC-023, INT-014 |Clé privée dans un coffre de secrets, une par formulaire ou par organisme.
+|===
+
+== Remarques de conformité
+
+Un test peut créer un formulaire brouillon dans un compte de test et lire son gabarit.
+Il peut soumettre une réponse, la lire par l’{abbr-api} et comparer les réponses scellées.
+Il peut lire une réponse après trente jours, ou la confirmer après quarante-cinq, et attendre que la vérification échoue.
+L’exemple `examples/gc-forms-read/` montre la lecture du gabarit, la lecture de la réponse, l’empreinte et la confirmation.
+
+== Note juridictionnelle
+
+Qui peut utiliser GC Forms et jusqu’à quelle classification vit dans `jurisdictions/ca.yaml` et `jurisdictions/ca/qc.yaml`.
+Un organisme hors de cette admissibilité exploite une copie autohébergée selon INT-019 ou un autre propriétaire du formulaire.
+
+== Lacunes connues
+
+* La liste des types d’élément de `lib/types/form-types.ts` a changé de place.
+Elle n’a pas été lue à l’étiquette épinglée [à vérifier].
+* Les pages lues ne donnent ni les revendications, ni l’algorithme, ni le point d’accès du jeton Web {abbr-json}.
+* La région d’hébergement et une déclaration d’accessibilité de GC Forms ne figuraient pas sur les pages lues [à vérifier].
+* Les pages lues n’offrent aucun point d’accès de création de formulaire.
+Cette page fixe donc un adaptateur en lecture seulement.
+
+== Références
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/cds-snc/platform-forms-client/cc45e2cd416db723bed6713dfc462385371fc393/lib/types/template-types.ts[lib/types/template-types.ts de GC Forms], Service numérique canadien, étiquette v4.35.1, commit cc45e2c, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/cds-snc/platform-forms-client/cc45e2cd416db723bed6713dfc462385371fc393/lib/types/form-builder-types.ts[lib/types/form-builder-types.ts de GC Forms], Service numérique canadien, étiquette v4.35.1, commit cc45e2c, lu le 2026-12-12.
+* link:https://cds-snc.github.io/forms-api/making-requests[GC Forms API: Making requests], Service numérique canadien, forms-api v1.9.1, lu le 2026-12-12. link:https://web.archive.org/web/20241104022625/https://cds-snc.github.io/forms-api/making-requests/[Copie archivée du 2024-11-04, antérieure au texte lu]
+* link:https://cds-snc.github.io/forms-api/authentication[GC Forms API: Authentication], Service numérique canadien, forms-api v1.9.1, lu le 2026-12-12. link:https://web.archive.org/web/20241104022643/https://cds-snc.github.io/forms-api/authentication/[Copie archivée du 2024-11-04, antérieure au texte lu]
+* link:https://cds-snc.github.io/forms-api/getting-started[GC Forms API: Getting started], Service numérique canadien, forms-api v1.9.1, lu le 2026-12-12. link:https://raw.githubusercontent.com/cds-snc/forms-api/d1cbb689707472a7c1e7a8fa70c0f877e13325fc/documentation/docs/fr/getting-started.md[Copie archivée : la source de la page à l’étiquette v1.9.1, commit d1cbb68]
+* link:https://github.com/cds-snc/forms-api/releases/tag/v1.9.1[forms-api v1.9.1, version], Service numérique canadien, 2026-10-21, lu le 2026-12-12. link:https://web.archive.org/web/20261214020731/https://github.com/cds-snc/forms-api/releases/tag/v1.9.1[Copie archivée]
+* link:https://forms-formulaires.alpha.canada.ca/en/terms-of-use[GC Forms: Terms of use], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260112093414/https://forms-formulaires.alpha.canada.ca/en/terms-of-use[Copie archivée du 2026-01-12, antérieure au texte lu]
+* link:https://articles.alpha.canada.ca/forms-formulaires/getting-form-responses/[Getting form responses], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260613123837/https://articles.alpha.canada.ca/forms-formulaires/getting-form-responses/[Copie archivée du 2026-06-13, antérieure au texte lu]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

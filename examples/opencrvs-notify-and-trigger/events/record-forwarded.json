@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000607",
+  "source": "https://registre.exemple.example/integrations",
+  "type": "org.fpsot.integrations.record.forwarded",
+  "subject": "019b1000-0000-7000-8000-000000000602",
+  "time": "2026-12-06T09:30:02Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "crvs-trigger-receiver",
+    "target": "civil-registration",
+    "exchangeId": "019b1000-0000-7000-8000-000000000604",
+    "at": "2026-12-06T09:30:00Z",
+    "providerEventId": "test-evt-4d2c",
+    "actionType": "REGISTER",
+    "reReadExchangeId": "019b1000-0000-7000-8000-000000000605",
+    "confirmation": "accepted",
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

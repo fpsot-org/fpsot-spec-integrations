@@ -1,0 +1,212 @@
+= Notify
+include::_fpsot-terms.adoc[]
+
+GC Notify is a fork of GOV.UK Notify.
+The two services share the paths `/v2/notifications/email` and `/v2/notifications/sms` and the same status words.
+They differ in exactly the places an adapter must pin.
+GC Notify takes a static key in an `ApiKey-v1` header.
+GOV.UK Notify takes a bearer token signed with HS256 that lives thirty seconds.
+Only GOV.UK Notify prints letters, and only GC Notify has a bulk endpoint and a `scheduled_for` field.
+
+Neither signs its callbacks.
+Each places a static bearer token in the `Authorization` header and nothing more.
+Neither keeps a message past its retention window.
+This page sets one adapter with two profiles, `gc` and `govuk`.
+The {abbr-fpsot-first} service holds the channel preference, the record of APP-087 and the reminder schedule.
+The service is the sending leg, and nothing more.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|GC Notify, cds-snc/notification-api |none |`6c37da8bae0d7d790a810580d502dfd7e1b647bc` |2026-12-12 |MIT
+|GOV.UK Notify, alphagov/notifications-api |none |`eb158ea5fe1ea9d8563e6b49e195977f74c1092d` |2026-12-12 |MIT
+|===
+
+Neither publisher tags a release, so the pins are commits of the default branches.
+The `gc` profile follows the OpenAPI 3.0.3 file `openapi/v2-notifications-api-en.yaml` of the pinned commit, whose `info.version` is `1.0.0`.
+A French file `openapi/v2-notifications-api-fr.yaml` sits beside it.
+The `govuk` profile follows the REST API v2 documentation of GOV.UK Notify.
+No OpenAPI file exists for GOV.UK Notify.
+
+== Adapter contract
+
+[[INT-020]]
+*INT-020.* An adapter MUST declare the profile `gc` or `govuk` and follow its pin.
+A profile MUST state its authentication, its rate limit, its daily cap and its retention as the pin gives them.
+The `gc` profile MUST use the header `Authorization: ApiKey-v1 <key>`, and the `govuk` profile a signed bearer token.
+That token MUST carry HS256 and an `iat` within thirty seconds.
+
+An adapter MUST use a feature only where its profile has it.
+Letters exist in `govuk` only.
+Bulk sending and `scheduled_for` exist in `gc` only.
+
+[cols="1,2,2",options="header"]
+|===
+|Fact |`gc` profile |`govuk` profile
+|Authentication |`ApiKey-v1` header with the whole key |`Bearer` with an HS256 token, `iss` and `iat`, valid thirty seconds
+|Letters |none |`POST /v2/notifications/letter`
+|Bulk |`POST /v2/notifications/bulk`, up to 50,000 recipients |none, one call per message
+|Scheduling |`scheduled_for`, up to 96 hours in the API documentation and 72 hours on the features page |none documented
+|Rate limit |1,000 requests a minute per key type |3,000 messages a minute per key type
+|Daily cap |10,000 emails and 1,500 text message parts by default, in the terms |250,000 emails and 250,000 texts for a live service
+|Retention |personal information at most 10 days, statistics only after 7 |7 days by default, 3 to 90 for a live service
+|===
+
+The two pages of GC Notify disagree on the scheduling horizon.
+The adapter MUST use the shorter value until the publisher reconciles them.
+
+[[INT-021]]
+*INT-021.* The adapter MUST hold the channel that the applicant chose and the notification record of APP-087.
+It MUST record each send on the file with its kind, its channel, its instant and its delivery status.
+It MUST store the `id` that the provider returns at send time, beside the record.
+It MUST NOT leave the provider as the only holder of the record, under INT-010.
+
+The provider forgets the message after its retention window.
+The access and privacy duties stay with the sending body, as the jurisdiction data says.
+
+[[INT-022]]
+*INT-022.* The adapter MUST map the provider status onto the `DeliveryStatus` of APP-087 with the table of `adapters/notify-status-mapping.yaml`.
+It MUST store the provider status beside the mapped value, under INT-016.
+It MUST read again later each status that the table marks for a re-read.
+A `govuk` adapter that sends letters MUST apply the letter rows as well.
+
+[cols="1,1,2",options="header"]
+|===
+|Provider status, email and text messages, both profiles |APP-087 value |Note
+|`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Read again later.
+|`sent` |`pending` |Machine status `sent-unconfirmed` beside it. GOV.UK Notify gives it for an international number with no further data.
+|`delivered` |`delivered` |
+|`permanent-failure`, `technical-failure`, `virus-scan-failed` |`failed` |Record the failure under APP-087.
+|`temporary-failure` |`pending` |The provider retries. Read again within the retention window.
+|===
+
+[cols="1,1,2",options="header"]
+|===
+|Provider status, letters, `govuk` profile only |APP-087 value |Note
+|`accepted` |`pending` |The provider accepted the letter for printing. Read again later.
+|`received` |`pending` |The printing provider received the letter; the recipient is not confirmed. Machine status `received` beside it.
+|`cancelled` |`failed` |Cancelled before printing; nothing was posted.
+|`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Record the failure under APP-087.
+|`pending-virus-check` |`pending` |Precompiled letters. Read again later.
+|===
+
+APP-087 has no `sent-unconfirmed` value.
+The machine status keeps the fact beside `pending`, and the known gaps list the request to the applications specification.
+
+[[INT-023]]
+*INT-023.* The adapter MUST NOT put an answer, a file or a {abbr-url-first} in `personalisation`.
+It MUST record of each key only its kind and, for a link, its domain.
+The kinds are reference, date, label and link, and the adapter never records the value.
+The one allowed {abbr-url} is a full link on a domain of the body, under APP-086.
+The adapter MUST refuse the file attachment feature of both services.
+It MUST NOT send the content of a decision, its reasons or personal data, under APP-085.
+
+Both services accept a file in a personalization value.
+GC Notify attaches it or links it, and GOV.UK Notify links it with a confirmation step.
+Neither path meets APP-085.
+The template says that something changed and where to look.
+
+[[INT-024]]
+*INT-024.* The adapter MUST send each message with a `reference` of its own that holds no personal information.
+After a timeout, it MUST call `GET /v2/notifications?reference=` before any resend.
+It MUST resend only when the reference has no message at the provider.
+Neither service documents deduplication, so the adapter owns it under INT-013.
+
+[[INT-025]]
+*INT-025.* The adapter MUST accept a callback only after a constant-time compare of the bearer token.
+It MUST then call `GET /v2/notifications/{id}` and set the status from that read, under INT-012.
+A callback MUST NOT set a status by itself.
+The adapter MUST store the machine `status` and MUST treat `status_description` as display text.
+It MUST NOT store `status_description` as the status.
+
+GC Notify sends several callbacks for one message, such as a delivery and then a bounce.
+It retries a failed callback six times over twenty-five minutes and expects an answer within one second.
+GOV.UK Notify retries every five minutes up to five times.
+The adapter answers fast and reads later.
+
+[[INT-026]]
+*INT-026.* The adapter MUST schedule the reminders of APP-084 itself.
+It MUST NOT rely on `scheduled_for`, whose horizon is shorter than a deadline.
+After a `permanent-failure`, it SHOULD try another channel on record, under APP-087.
+It MUST keep the record of the send and of the failure past the retention window of the provider.
+
+A reminder before a deadline often falls more than four days after the first notice.
+Post is a channel of APP-087 that only the `govuk` profile can send through the provider.
+Under `gc`, post goes through another provider or the body itself.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The notification on the file |APP-087 |Records kind, channel, instant, delivery status and each failure; stores the provider `id` beside it.
+|The channel the applicant chose |APP-084 |Holds the preference; the provider has no recipient profile.
+|No content, answer or attachment |APP-085 |Filters `personalisation` and refuses file attachments.
+|Full-domain links |APP-086 |Allows one full link on a domain of the body.
+|Reminders |APP-084 |Schedules them itself.
+|Callbacks |INT-012, FEE-071 |Compares the token, reads the message again, then sets the status.
+|Secrets |SEC-020, SEC-022, SEC-023 |Keeps the API key and the callback token in a secret store, with an owner and a rotation period.
+|===
+
+== Conformance remarks
+
+A test suite can send with a test key of either service, which delivers nothing and counts nothing.
+It can replay a callback with a wrong token and expect a rejection.
+It can replay a callback with the right token and expect no status change until the read.
+It can hold a message with `temporary-failure` and expect a later read.
+The example `examples/notify-gc/` shows the send, the callback, the read, the mapping and the reference check.
+
+== Jurisdiction note
+
+Who may use each service, where it hosts its data and how long it keeps a message are jurisdiction data.
+They live in `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml` and `jurisdictions/gb.yaml`.
+A body that may not use a hosted service runs a self-hosted copy or another provider, under INT-019.
+Question 1 and question 2 for counsel concern a Québec body and the consent duty of the terms.
+
+== Comparison
+
+Australia retired Notify.gov.au in July 2021.
+The platform rested on the open source product of the United Kingdom.
+The United States archived the repository of Notify.gov, whose last commit dates from 2026-08-20.
+Neither is a target of this release.
+
+== Known gaps
+
+* APP-087 has no `sent-unconfirmed` delivery status.
+This page keeps the machine status beside `pending` and lists the gap for a minor release of the applications specification.
+* The two GC Notify pages disagree on the scheduling horizon, 72 or 96 hours.
+* Whether the `reference` filter of GC Notify is an exact match or a prefix match is not stated.
+* Whether `status_description` strings are stable is not stated, so the adapter never stores them as the status.
+* The sunset notice of Notify.gov and the architecture page of Australia on the retirement were not read [unverified].
+
+== References
+
+=== Informative
+
+* link:https://raw.githubusercontent.com/cds-snc/notification-api/6c37da8bae0d7d790a810580d502dfd7e1b647bc/openapi/v2-notifications-api-en.yaml[GC Notify, Notifications API v2, OpenAPI 3.0.3, info.version 1.0.0], Canadian Digital Service, commit 6c37da8, 2026-12-11, read 2026-12-12.
+* link:https://raw.githubusercontent.com/cds-snc/notification-api/6c37da8bae0d7d790a810580d502dfd7e1b647bc/openapi/v2-notifications-api-fr.yaml[GC Notify, API de notifications v2, fichier OpenAPI en français], Canadian Digital Service, commit 6c37da8, 2026-12-11, read 2026-12-12.
+* link:https://documentation.notification.canada.ca/en/start.html[GC Notify API documentation: Get started], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260511054533/https://documentation.notification.canada.ca/en/start.html[Archived copy of 2026-05-11, older than the text read]
+* link:https://documentation.notification.canada.ca/en/send.html[GC Notify API documentation: Send a message], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260311095301/https://documentation.notification.canada.ca/en/send.html[Archived copy of 2026-03-11, older than the text read]
+* link:https://documentation.notification.canada.ca/en/status.html[GC Notify API documentation: Get message status], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260511055546/https://documentation.notification.canada.ca/en/status.html[Archived copy of 2026-05-11, older than the text read]
+* link:https://documentation.notification.canada.ca/en/callbacks.html[GC Notify API documentation: Callbacks], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260511062549/https://documentation.notification.canada.ca/en/callbacks.html[Archived copy of 2026-05-11, older than the text read]
+* link:https://documentation.notification.canada.ca/en/limits.html[GC Notify API documentation: Limits], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260511062228/https://documentation.notification.canada.ca/en/limits.html[Archived copy of 2026-05-11, older than the text read]
+* link:https://documentation.notification.canada.ca/en/keys.html[GC Notify API documentation: API keys], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260511062829/https://documentation.notification.canada.ca/en/keys.html[Archived copy of 2026-05-11, older than the text read]
+* link:https://notification.canada.ca/features[GC Notify: Features], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260825053633/https://notification.canada.ca/features[Archived copy of 2026-08-25, older than the text read]
+* link:https://notification.canada.ca/security[GC Notify: Security], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/security[Archived copy of 2026-10-03, older than the text read]
+* link:https://notification.canada.ca/terms[GC Notify: Terms of use], Canadian Digital Service, read 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/terms[Archived copy of 2026-10-03, older than the text read]
+* link:https://docs.notifications.service.gov.uk/rest-api.html[GOV.UK Notify, REST API documentation, v2], Government Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260910175352/https://docs.notifications.service.gov.uk/rest-api.html[Archived copy of 2026-09-10, older than the text read]
+* link:https://www.notifications.service.gov.uk/using-notify/data-retention-period[GOV.UK Notify: Data retention period], Government Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260808010500/https://www.notifications.service.gov.uk/using-notify/data-retention-period[Archived copy of 2026-08-08, older than the text read]
+* link:https://www.notifications.service.gov.uk/features/security[GOV.UK Notify: Security], Government Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260512030149/https://www.notifications.service.gov.uk/features/security[Archived copy of 2026-05-12, older than the text read]
+* link:https://www.notifications.service.gov.uk/features/who-can-use-notify[GOV.UK Notify: Who can use Notify], Government Digital Service, read 2026-12-12. link:https://web.archive.org/web/20260802115839/https://www.notifications.service.gov.uk/features/who-can-use-notify[Archived copy of 2026-08-02, older than the text read]
+* link:https://www.itnews.com.au/news/dta-kills-last-of-platform-pilots-as-focus-shifts-to-mygov-rebuild-567983[DTA kills last of platform pilots as focus shifts to myGov rebuild], iTnews, 2021-08-03, read 2026-12-12. link:https://web.archive.org/web/20260926130519/https://www.itnews.com.au/news/dta-kills-last-of-platform-pilots-as-focus-shifts-to-mygov-rebuild-567983[Archived copy of 2026-09-26, older than the text read]
+* link:https://github.com/GSA/notifications-api[GSA/notifications-api, archived repository of Notify.gov], General Services Administration, archived 2026-08-20, read 2026-12-12. link:https://web.archive.org/web/20260910175333/https://github.com/GSA/notifications-api[Archived copy of 2026-09-10, older than the page read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-14 |First version.
+|===

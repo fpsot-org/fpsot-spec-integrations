@@ -1,15 +1,82 @@
-= Guide
-:page-type: explanation
+= Connect an FPSOT service to an outside product under the integrations specification
+:page-type: how-to
 include::_fpsot-terms.adoc[]
 
-This page explains the specification for the people who adopt it.
-Each guide page has one type.
-It is a tutorial, a how-to guide, a reference or an explanation.
+This guide takes a public body from a product it already uses to an adapter that claims a page.
+Each step cites the rule that it meets.
+It is not legal advice, and the page of questions for counsel lists the points that a lawyer must settle.
+The files in `examples/` follow nine synthetic adapters through every step.
+
+== Decide whether you need a page
+
+Read INT-001.
+The collection is informative for every other {abbr-fpsot-first} specification.
+You need a page only when you connect one of its nine targets.
+A body that uses none of the products stops here.
+
+== Name the target and its pin
+
+Find the page of your product and read its "Pinned version" section, under INT-011.
+Compare the tag, the commit and the date read with `adapters/<target>.yaml`.
+If your deployment runs another release, read the known gaps before you claim the page.
+Never claim a page against `latest`.
+
+== Keep the FPSOT service as the record
+
+Decide which record of the {abbr-fpsot} your adapter serves, under INT-010.
+A notify adapter serves the notification record of APP-087.
+A form owner adapter serves the sealed file version of APP-037 with its receipt.
+Write that sentence into `systemOfRecordNote` of your `AdapterDeclaration`, under INT-004.
+
+== Treat every callback as a hint
+
+Verify what the product offers, under INT-012.
+Compare a bearer token in constant time, or check a signature over the raw body within its window.
+Read the object again at the product before you set any status.
+Record a rejected callback and change nothing.
+The example `examples/notify-gc/` and the example `examples/demarche-numerique-read/` show both shapes.
+
+== Own idempotency and credentials
+
+Send each message with a reference of your own and store the id that the product returns, under INT-013.
+Read the reference at the product before any resend.
+Hold one credential per direction and per target, with the smallest scopes, under INT-014.
+Keep every secret in a store, under SEC-020, SEC-022 and SEC-023.
+
+== Map statuses, never replace them
+
+Take the mapping table of your page from `adapters/<target>-status-mapping.yaml`, under INT-016.
+Store the product status beside the mapped value.
+Never store a display text as the status.
+When the table lacks a word of the product, report a gap of the table.
+Do not invent a value.
+
+== Keep personal data where it belongs
+
+A personalization holds only a reference, a date, a label or a full link on a domain of your body.
+Record the kind of each key, and the domain of a link, never the value.
+That meets INT-015 and INT-023.
+Name no natural person in a dataset, under INT-094.
+Read no author identity back from a consultation platform, under INT-102.
+Forward a trigger by its ids only, under INT-074.
+
+== Read the jurisdiction data
+
+Open `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml`, `jurisdictions/fr.yaml` or `jurisdictions/gb.yaml` for who may use a hosted product and where its data sits, under INT-018.
+Where a row says [unverified], ask counsel.
+A body outside the eligibility of a hosted service runs a self-hosted copy under INT-019.
+
+== Test and declare
+
+Write your `AdapterDeclaration` and your pins as the examples do.
+Copy `examples/check-examples.py` and run it on a folder of your own fixtures.
+The script `bash examples/test-examples.sh` checks the fixtures of this repository.
+Claim `adapter for <target>` or `renderer for json-forms`, under INT-002.
 
 == Document history
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |2026-11-03 |First version.
+|0.1.0 |2026-12-14 |First version.
 |===

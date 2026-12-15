@@ -1,0 +1,113 @@
+= JSON Forms
+include::_fpsot-terms.adoc[]
+
+APP-020 fait de chaque formulaire un document {abbr-json-first} Schema 2020-12 avec des identifiants de question stables.
+APP-022 laisse une interface le rendre avec toute mise en page et n’exige aucun schéma d’interface.
+JSON Forms est un tel moteur de rendu.
+Il lit un schéma de données et un schéma d’interface facultatif et valide avec Ajv.
+Son validateur par défaut est un Ajv draft-07, et un `$schema` 2020-12 le trompe.
+
+Cette page est un profil de moteur de rendu, non un adaptateur.
+JSON Forms ne stocke rien et n’échange rien avec un produit.
+La page dit comment une interface le configure pour un formulaire de la {abbr-fpsot-first}.
+Une interface qui la suit revendique `renderer for json-forms`.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|JSON Forms, eclipsesource/jsonforms |v3.9.0 |`8a80d0599f3351655a1fd52efad649e09f5e8b82` |2026-12-12 |MIT
+|Ajv, ajv-validator/ajv |v8.18.0 |`142ce84b807c4fe66e619c22480a28d0e4bd50fa` |2026-12-12 |MIT
+|===
+
+Le fichier `packages/core/package.json` du commit épinglé dépend d’`ajv` en `^8.18.0` et d’`ajv-formats` en `^2.1.1`.
+Le validateur par défaut de `packages/core/src/util/validator.ts` construit un Ajv draft-07 avec `strict: false` et ajoute les formats.
+L’épingle d’Ajv est la plus basse version que la plage accepte.
+Ajv 8 valide 2020-12 par une classe distincte, `Ajv2020`, qui n’est pas compatible avec la classe par défaut.
+
+== Contrat d’adaptateur
+
+[[INT-030]]
+*INT-030.* Une interface qui rend un formulaire APP-020 avec JSON Forms DOIT injecter une instance `Ajv2020`.
+Elle passe l’instance par la propriété `ajv`.
+Elle DOIT fixer `strict: false` et ajouter `ajv-formats` sur cette instance.
+Elle NE DOIT PAS rendre un schéma 2020-12 avec le validateur par défaut.
+
+Le validateur par défaut ne connaît pas `$schema: https://json-schema.org/draft/2020-12/schema`.
+Il refuse alors le schéma ou ignore les mots clés du dialecte, tels que `unevaluatedProperties`.
+Personne n’a testé lequel des deux survient à la version épinglée [à vérifier].
+
+[[INT-031]]
+*INT-031.* Un schéma d’interface PEUT accompagner le formulaire, selon APP-022.
+Il NE DOIT PAS changer ce que le schéma accepte ou refuse.
+Une interface DOIT rendre le formulaire sans schéma d’interface quand il n’en existe aucun.
+
+[[INT-032]]
+*INT-032.* Les libellés et les messages d’erreur DOIVENT venir du catalogue de messages du service de la {abbr-fpsot}.
+Cela suit APP-025 et LOC-020.
+L’interface DOIT les passer par la propriété `i18n`, par identifiant de question.
+La clé d’un libellé est `<question id>.label`, et la clé d’une erreur est `<question id>.error.<keyword>`.
+Le schéma NE DOIT PAS tenir la seule copie d’un libellé.
+
+JSON Forms résout une clé d’abord à partir du schéma d’interface.
+Il essaie ensuite la propriété `i18n` du schéma, puis le chemin de la propriété.
+Un identifiant de question stable donne une clé stable dans chaque cas.
+
+[[INT-033]]
+*INT-033.* Une configuration de moteur de rendu DOIT énumérer les mots clés 2020-12 validés mais non mis en page.
+`prefixItems`, `$dynamicRef` et `unevaluatedProperties` sont de tels mots clés à la version épinglée.
+L’`url` et la `version` de la {term-form-definition} DOIVENT voyager avec l’enregistrement de la {abbr-fpsot}, selon APP-020.
+JSON Forms n’a aucune notion de version de formulaire.
+Les devoirs d’accessibilité d’ACC-001 et d’ACC-002 restent à l’interface.
+
+Aucune affirmation d’accessibilité ne paraît dans la documentation de la version épinglée.
+Une interface teste elle-même ses pages rendues.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’interface
+|La définition de formulaire |APP-020 |Rend le `schema` de l’enregistrement; porte `url` et `version` avec les réponses.
+|Mise en page |APP-022 |Emploie un schéma d’interface ou aucun; ne change jamais l’acceptation.
+|Libellés dans chaque langue |APP-025 |Les prend dans le catalogue de messages par `i18n`.
+|Catalogues de messages |LOC-020 |Garde tout texte visible hors du code.
+|Accessibilité |ACC-001, ACC-002 |Teste le formulaire rendu contre la base de référence.
+|===
+
+== Remarques de conformité
+
+Un test peut rendre un schéma avec `unevaluatedProperties: false` et une réponse en trop.
+Avec `Ajv2020` la réponse échoue.
+Avec le validateur par défaut le formulaire ne se charge pas ou la réponse passe [à vérifier].
+Ni l’un ni l’autre ne rend le formulaire.
+Un test peut changer la locale et attendre chaque libellé du catalogue.
+L’exemple `examples/json-forms-render/` tient une configuration de moteur de rendu et un catalogue.
+
+== Lacunes connues
+
+* La version épinglée ne publie aucune déclaration d’accessibilité pour ses ensembles de moteurs.
+* L’ensemble de moteurs Vue Vuetify est en état de prévisualisation avec des bogues connus à la version épinglée.
+* Les mots clés 2020-12 que chaque ensemble de moteurs met en page n’ont pas été testés.
+Seuls les trois que cette page nomme l’ont été.
+
+== Références
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/eclipsesource/jsonforms/8a80d0599f3351655a1fd52efad649e09f5e8b82/packages/core/package.json[packages/core/package.json de JSON Forms], EclipseSource, étiquette v3.9.0, commit 8a80d05, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/eclipsesource/jsonforms/8a80d0599f3351655a1fd52efad649e09f5e8b82/packages/core/src/util/validator.ts[packages/core/src/util/validator.ts de JSON Forms], EclipseSource, étiquette v3.9.0, commit 8a80d05, lu le 2026-12-12.
+* link:https://jsonforms.io/docs/validation[JSON Forms documentation: Validation], EclipseSource, lu le 2026-12-12. link:https://web.archive.org/web/20260721221918/https://jsonforms.io/docs/validation[Copie archivée du 2026-07-21, antérieure au texte lu]
+* link:https://jsonforms.io/docs/i18n[JSON Forms documentation: Internationalization], EclipseSource, lu le 2026-12-12. link:https://web.archive.org/web/20261105073540/https://jsonforms.io/docs/i18n[Copie archivée du 2026-11-05, antérieure au texte lu]
+* link:https://jsonforms.io/docs/renderer-sets[JSON Forms documentation: Renderer sets], EclipseSource, lu le 2026-12-12. link:https://web.archive.org/web/20261124053433/https://jsonforms.io/docs/renderer-sets[Copie archivée du 2026-11-24, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/ajv-validator/ajv/142ce84b807c4fe66e619c22480a28d0e4bd50fa/docs/json-schema.md[Ajv documentation: JSON Schema support], Ajv, étiquette v8.18.0, commit 142ce84, lu le 2026-12-12.
+* link:https://json-schema.org/draft/2020-12/json-schema-core[JSON Schema: A Media Type for Describing JSON Documents, draft 2020-12], JSON Schema, 2022-06, lu le 2026-12-12. link:https://web.archive.org/web/20261205072423/https://json-schema.org/draft/2020-12/json-schema-core[Copie archivée du 2026-12-05, antérieure au texte lu]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

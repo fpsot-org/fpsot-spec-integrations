@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the notify page (INT-011, INT-020). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: gc-notify
+    target: notify
+    product: GC Notify (cds-snc/notification-api)
+    repository: https://github.com/cds-snc/notification-api
+    tag: none
+    commit: 6c37da8bae0d7d790a810580d502dfd7e1b647bc
+    dateRead: "2026-12-12"
+    license: MIT
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "v2, OpenAPI 3.0.3 file openapi/v2-notifications-api-en.yaml with info.version 1.0.0"
+    note: >-
+      The publisher tags no release; the pin is the commit of the default branch read on the date.
+      The French OpenAPI file openapi/v2-notifications-api-fr.yaml sits beside the English one.
+    endpoints:
+      - {method: POST, path: "/v2/notifications/email", purpose: "Send an email.", ruleIds: [INT-021, INT-023]}
+      - {method: POST, path: "/v2/notifications/sms", purpose: "Send a text message.", ruleIds: [INT-021, INT-023]}
+      - {method: GET, path: "/v2/notifications/{notification-id}", purpose: "Read one message after a callback or on a schedule.", ruleIds: [INT-025]}
+      - {method: GET, path: "/v2/notifications?reference=", purpose: "Find the messages of a reference before a resend.", ruleIds: [INT-024]}
+      - {method: POST, path: "/v2/notifications/bulk", purpose: "Bulk send, GC profile only.", ruleIds: [INT-020]}
+      - {method: DELETE, path: "/v2/notifications/{notification-id}", purpose: "Cancel a scheduled message, GC profile only.", ruleIds: [INT-020]}
+      - {method: RECEIVE, path: "/integrations/notify/callbacks", purpose: "The address at which the body receives delivery receipts, authenticated by a bearer token.", ruleIds: [INT-025]}
+  - code: govuk-notify
+    target: notify
+    product: GOV.UK Notify (alphagov/notifications-api)
+    repository: https://github.com/alphagov/notifications-api
+    tag: none
+    commit: eb158ea5fe1ea9d8563e6b49e195977f74c1092d
+    dateRead: "2026-12-12"
+    license: MIT
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "REST API v2, as the documentation of docs.notifications.service.gov.uk describes it; no OpenAPI file"
+    note: >-
+      The publisher tags no release; the tags of the repository are deployment markers. The pin is
+      the commit of the default branch read on the date.
+    endpoints:
+      - {method: POST, path: "/v2/notifications/email", purpose: "Send an email.", ruleIds: [INT-021, INT-023]}
+      - {method: POST, path: "/v2/notifications/sms", purpose: "Send a text message.", ruleIds: [INT-021, INT-023]}
+      - {method: POST, path: "/v2/notifications/letter", purpose: "Send a letter, GOV.UK profile only.", ruleIds: [INT-020, INT-026]}
+      - {method: GET, path: "/v2/notifications/{id}", purpose: "Read one message after a callback or on a schedule.", ruleIds: [INT-025]}
+      - {method: GET, path: "/v2/notifications?reference=", purpose: "Find the messages of a reference before a resend.", ruleIds: [INT-024]}
+      - {method: RECEIVE, path: "/integrations/notify/callbacks", purpose: "The address at which the body receives delivery receipts, authenticated by a bearer token.", ruleIds: [INT-025]}

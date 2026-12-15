@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fpsot.org/schemas/integrations/events/org.fpsot.integrations.message.sent.schema.json",
+  "$comment": "SPDX-License-Identifier: Community-Spec-1.0. FPSOT integrations event data (INT-004, API-103). The data holds identifiers, codes and instants only, never a name, an address, an answer, a status description, a personalisation value or a payload of the product (API-102). A consumer reads the record by its id, with its own authority. The CloudEvents attributes follow API-101.",
+  "title": "org.fpsot.integrations.message.sent",
+  "description": "A notify adapter sent a message and stored the provider id (INT-021, INT-024). The APP-087 record keeps its own event under APP-088.",
+  "type": "object",
+  "required": [
+    "adapterCode",
+    "target",
+    "exchangeId",
+    "at",
+    "notificationId",
+    "providerId",
+    "channel",
+    "actor"
+  ],
+  "properties": {
+    "adapterCode": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The adapter declaration."
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "notify",
+        "json-forms",
+        "gc-forms",
+        "demarche-numerique",
+        "odk",
+        "civil-registration",
+        "benefits",
+        "open-data",
+        "consultations"
+      ],
+      "description": "The target page."
+    },
+    "exchangeId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The IntegrationExchange record."
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "description": "When. DAT-010."
+    },
+    "notificationId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "The APP-087 record."
+    },
+    "providerId": {
+      "type": "string",
+      "pattern": "^\\S{1,255}$",
+      "description": "The id of the message at the product, an opaque reference."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "email",
+        "sms",
+        "post",
+        "portal"
+      ],
+      "description": "APP-087."
+    },
+    "actor": {
+      "type": "object",
+      "required": [
+        "actorId",
+        "role"
+      ],
+      "properties": {
+        "actorId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~:/-]{1,255}$",
+          "description": "The account or the service that acted, by an opaque id, never a name (IAM-057, OBS-092)."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "service",
+            "staff",
+            "adapter"
+          ],
+          "description": "The role of the actor."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Who acted: an opaque account id and a role, no personal data."
+    }
+  },
+  "additionalProperties": false
+}

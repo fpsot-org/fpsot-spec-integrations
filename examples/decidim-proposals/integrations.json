@@ -1,0 +1,104 @@
+{
+  "adapters": [
+    {
+      "code": "decidim-poster",
+      "target": "consultations",
+      "profile": "decidim",
+      "direction": "outbound",
+      "pinRef": "decidim",
+      "credentialKind": "api-credentials",
+      "credentialRef": "secret-store://decidim/machine-user",
+      "callbackVerification": "none",
+      "languagesSurfaced": [
+        "fr-CA",
+        "en"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The decision record of the FPSOT service keeps the consultation result; the platform keeps the contributions."
+    },
+    {
+      "code": "decidim-reader",
+      "target": "consultations",
+      "profile": "decidim",
+      "direction": "read",
+      "pinRef": "decidim",
+      "credentialKind": "none",
+      "callbackVerification": "none",
+      "languagesSurfaced": [
+        "fr-CA",
+        "en"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "Counts and published text are copied onto the decision record; no author identity is read.",
+      "readableFields": [
+        "id",
+        "title",
+        "body",
+        "voteCount",
+        "totalCommentsCount",
+        "publishedAt"
+      ]
+    }
+  ],
+  "exchanges": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000901",
+      "adapterCode": "decidim-poster",
+      "kind": "proposal-posted",
+      "at": "2026-11-20T14:00:00Z",
+      "endpoint": "component.proposals.createProposal",
+      "providerObjectId": "proposal-5121",
+      "idempotencyKey": "dec-plan-2027-proposal-1",
+      "recordRef": "019b1000-0000-7000-8000-000000000902",
+      "stateChanged": false,
+      "forwardedKeys": [
+        "title",
+        "body",
+        "component"
+      ]
+    },
+    {
+      "id": "019b1000-0000-7000-8000-000000000903",
+      "adapterCode": "decidim-reader",
+      "kind": "contribution-read",
+      "at": "2026-12-12T06:00:00Z",
+      "endpoint": "participatoryProcess.components.proposals",
+      "providerObjectId": "process-77",
+      "recordRef": "019b1000-0000-7000-8000-000000000902",
+      "stateChanged": true,
+      "forwardedKeys": [
+        "id",
+        "title",
+        "body",
+        "voteCount",
+        "totalCommentsCount",
+        "publishedAt"
+      ]
+    }
+  ],
+  "contributionReads": [
+    {
+      "id": "019b1000-0000-7000-8000-000000000904",
+      "adapterCode": "decidim-reader",
+      "platformIds": [
+        "process-77",
+        "component-412",
+        "proposal-5121",
+        "proposal-5130"
+      ],
+      "recordRef": "019b1000-0000-7000-8000-000000000902",
+      "readAt": "2026-12-12T06:00:00Z",
+      "fieldsRead": [
+        "id",
+        "title",
+        "body",
+        "voteCount",
+        "totalCommentsCount",
+        "publishedAt"
+      ],
+      "proposalCount": 2,
+      "commentCount": 37,
+      "supportCount": 214
+    }
+  ]
+}

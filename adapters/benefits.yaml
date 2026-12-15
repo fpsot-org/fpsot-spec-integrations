@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the benefits page (INT-011, INT-080 to INT-086). Read on 2026-12-12. The page quotes these values.
+pins:
+  - code: dci-api-standards
+    target: benefits
+    product: DCI interoperability API standards (spdci/api-standards)
+    repository: https://github.com/spdci/api-standards
+    tag: none
+    commit: a406e097010e6bf2a0de203acf8324a0d6f3ac4a
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "release/yaml/crvs_api_v1.0.0.yaml, social_api_v1.0.0.yaml, ibr_api_v1.0.0.yaml, registry_core_api_v1.0.0.yaml, jwks_core_api_v1.0.0.yaml; info.version 1.0.0; the YAML files name a DCI Social Protection License and the documentation CC BY-SA 4.0"
+    note: >-
+      The release 1.0.0 of the repository dates from 2023-11-22 at commit
+      dabe9e75863af804e7c5a1a166c8d235e5a9a852; the pin is the later commit of the default branch
+      read on the date, since the files still change.
+    endpoints:
+      - {method: POST, path: "/registry/search", purpose: "Asynchronous search with a callback.", ruleIds: [INT-080, INT-082]}
+      - {method: RECEIVE, path: "/registry/on-search", purpose: "Receive the result; verify, then read again.", ruleIds: [INT-082]}
+      - {method: POST, path: "/registry/subscribe", purpose: "Subscribe to changes.", ruleIds: [INT-080]}
+      - {method: RECEIVE, path: "/registry/notify", purpose: "Receive a change; verify, then read again.", ruleIds: [INT-082]}
+      - {method: POST, path: "/registry/sync/search", purpose: "Synchronous search.", ruleIds: [INT-080]}
+      - {method: POST, path: "/registry/txn/status", purpose: "Status of a transaction.", ruleIds: [INT-082]}
+      - {method: GET, path: "/.well-known/jwks.json", purpose: "Published keys.", ruleIds: [INT-081]}
+  - code: g2p-connect-specs
+    target: benefits
+    product: G2P Connect specifications (G2P-Connect/specs)
+    repository: https://github.com/G2P-Connect/specs
+    tag: none
+    commit: a8d7985fef017caa86493aa1747d8d5ec92cadf5
+    dateRead: "2026-12-12"
+    license: CC0-1.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "release/yaml/registry_core_api_v1.0.0.yaml, disburse_core_api_v1.0.0.yaml, mapper_core_api_v1.0.0.yaml, authz_core_api_v1.0.0.yaml; info.version 1.0.0; each file states Specification Level Draft; documentation CC BY-SA 4.0"
+    note: >-
+      The repository had no commit after 2025-04-01 on the date read. The prerelease
+      v1.0.0-draft-rev1 of 2023-10-27 is commit 6d8793fe7c37beb191601e31f6cac3a53fe0e110.
+    endpoints:
+      - {method: POST, path: "/disburse", purpose: "Send a disbursement envelope.", ruleIds: [INT-083]}
+      - {method: RECEIVE, path: "/on-disburse", purpose: "Receive the status; verify, then read again.", ruleIds: [INT-082, INT-083]}
+      - {method: POST, path: "/disburse/txn/status", purpose: "Read the status of a disbursement.", ruleIds: [INT-083]}
+      - {method: POST, path: "/disburse/sync/txn/status", purpose: "Read the status synchronously.", ruleIds: [INT-083]}
+      - {method: POST, path: "/mapper/resolve", purpose: "Resolve a functional id to a financial address.", ruleIds: [INT-080]}
+  - code: openspp2
+    target: benefits
+    product: OpenSPP v2 (OpenSPP/OpenSPP2)
+    repository: https://github.com/OpenSPP/OpenSPP2
+    tag: "2026.09"
+    commit: e85e79e23cbf9b58ef45daf1f7be4c3e59a1f30b
+    dateRead: "2026-12-12"
+    releaseDate: "2026-09-15"
+    license: LGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "REST API v2 at /api/v2/spp, header X-API-Version 2.0.0, OAuth 2.0 client credentials at /api/v2/spp/oauth/token; DCI server and client modules; Odoo 19"
+    note: The monthly tag is the pin because the release of 2026.09 removed rights that earlier releases granted by accident.
+    endpoints:
+      - {method: POST, path: "/api/v2/spp/oauth/token", purpose: "Client credentials with resource:action scopes.", ruleIds: [INT-084]}
+      - {method: GET, path: "/api/v2/spp/metadata", purpose: "Capability statement.", ruleIds: [INT-084]}
+      - {method: POST, path: "/api/v2/spp/Individual", purpose: "Create or read an individual by external identifier.", ruleIds: [INT-084]}
+      - {method: POST, path: "/api/v2/spp/ProgramMembership", purpose: "Enroll.", ruleIds: [INT-084]}
+      - {method: GET, path: "/api/v2/spp/ProgramMembership/{id}", purpose: "Read the enrollment state.", ruleIds: [INT-084]}
+      - {method: POST, path: "/api/v2/spp/$batch", purpose: "Atomic batch.", ruleIds: [INT-084]}
+      - {method: POST, path: "/dci_api/v1/social/registry/sync/search", purpose: "DCI synchronous search served by OpenSPP.", ruleIds: [INT-080, INT-084]}
+  - code: openg2p-registry-platform
+    target: benefits
+    product: OpenG2P registry platform (OpenG2P/registry-platform)
+    repository: https://github.com/OpenG2P/registry-platform
+    tag: "1.2.2"
+    commit: 60b9b4acdd713928b2059e3ca71a69ad1d4e749c
+    dateRead: "2026-12-12"
+    releaseDate: "2026-11-18"
+    license: MPL-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "tested against only: the adapter targets the G2P Connect and DCI interfaces that the platform implements"
+    testedAgainst: ["OpenG2P g2p-bridge v1.0.0, commit 294231c34c6d50fdc86f285059195af9b7a63e12", "OpenG2P spar v1.0.0, commit 8471f10b3370b51055330b71ed35c502193865b1", "OpenG2P PBMS Helm chart 4.0.0, images 3.1.0 [unverified at repository level]"]
+    note: No product pin binds the adapter; partner calls are signed with detached JWS through Partner Management.
+  - code: openimis
+    target: benefits
+    product: openIMIS backend (openimis/openimis-be_py)
+    repository: https://github.com/openimis/openimis-be_py
+    tag: "26.10.2"
+    commit: 2406d7c44373f2501e240ba661d6dc214e101c97
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-01"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "modules api_fhir_r4 ~=1.11.2 and social_protection ~=1.6.3 in openimis.json; FHIR R4 REST and GraphQL at /graphql"
+    note: The FHIR R4 implementation guide v1.0.0 was generated on 2022-05-31 and is informative only.
+    endpoints:
+      - {method: POST, path: "/api/login", purpose: "JWT for the FHIR REST API.", ruleIds: [INT-086]}
+      - {method: POST, path: "/graphql", purpose: "Social-protection entities and subscriptions.", ruleIds: [INT-086]}
+      - {method: GET, path: "FHIR R4 Coverage, Contract, PaymentNotice, Subscription", purpose: "Insurance entities; the base path was not confirmed [unverified].", ruleIds: [INT-086]}
+  - code: govstack-registration
+    target: benefits
+    product: GovStack Registration building block (GovStackWorkingGroup/bb-registration)
+    repository: https://github.com/GovStackWorkingGroup/bb-registration
+    tag: none
+    commit: f439f802c93a43a6d2083971e973e88552e04a24
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "api/GovStack_Registration_BB_API.json, OpenAPI 3.0.0, info.version 0.1.1; vocabulary only"
+    note: The repository had no commit after 2024-12-24 on the date read and tags no release.
+  - code: govstack-digital-registries
+    target: benefits
+    product: GovStack Digital Registries building block (GovStackWorkingGroup/bb-digital-registries)
+    repository: https://github.com/GovStackWorkingGroup/bb-digital-registries
+    tag: none
+    commit: 8588a219df9a8406e66c4392d0bef664b34e4e30
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "3.0-alpha of June 2026; OpenAPI templates 1.3.0; vocabulary only"
+    note: The repository tags no release; the pin is the commit of the default branch read on the date.
+  - code: govstack-payments
+    target: benefits
+    product: GovStack Payments building block (GovStackWorkingGroup/bb-payments)
+    repository: https://github.com/GovStackWorkingGroup/bb-payments
+    tag: none
+    commit: 4b63a6b5efbb20123c442e0b09fb44ec2d7e6b6a
+    dateRead: "2026-12-12"
+    license: Apache-2.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "3.0 of December 2025; G2P API YAML files; vocabulary only"
+    note: The repository tags no release; the pin is the commit of the default branch read on the date.

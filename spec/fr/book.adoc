@@ -4,4 +4,26 @@
 
 include::index.adoc[leveloffset=+1]
 
+include::adapter-conventions.adoc[leveloffset=+1]
+
+include::notify.adoc[leveloffset=+1]
+
+include::json-forms.adoc[leveloffset=+1]
+
+include::gc-forms.adoc[leveloffset=+1]
+
+include::demarche-numerique.adoc[leveloffset=+1]
+
+include::odk.adoc[leveloffset=+1]
+
+include::civil-registration.adoc[leveloffset=+1]
+
+include::benefits.adoc[leveloffset=+1]
+
+include::open-data.adoc[leveloffset=+1]
+
+include::consultations.adoc[leveloffset=+1]
+
+include::questions-for-counsel.adoc[leveloffset=+1]
+
 include::glossary.adoc[leveloffset=+1]

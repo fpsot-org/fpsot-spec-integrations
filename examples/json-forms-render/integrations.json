@@ -1,0 +1,149 @@
+{
+  "adapters": [
+    {
+      "code": "jsonforms-front-end",
+      "target": "json-forms",
+      "direction": "render",
+      "pinRef": "jsonforms",
+      "credentialKind": "none",
+      "callbackVerification": "none",
+      "languagesSurfaced": [
+        "en",
+        "fr"
+      ],
+      "lossyTransform": false,
+      "systemOfRecordNote": "The form definition and the answers stay in the FPSOT service; the renderer stores nothing."
+    }
+  ],
+  "formDefinitions": [
+    {
+      "url": "https://demandes.ville-exemple.example/forms/permis-chien",
+      "version": "3",
+      "status": "active",
+      "title": [
+        {
+          "language": "en",
+          "text": "Dog licence application"
+        },
+        {
+          "language": "fr",
+          "text": "Demande de licence pour chien"
+        }
+      ],
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "profiles": [
+        "core",
+        "ca-qc"
+      ],
+      "publishedAt": "2026-11-02T14:00:00Z",
+      "collectionNotice": [
+        {
+          "language": "en",
+          "uri": "https://demandes.ville-exemple.example/en/notice"
+        },
+        {
+          "language": "fr",
+          "uri": "https://demandes.ville-exemple.example/fr/avis"
+        }
+      ],
+      "questions": [
+        {
+          "id": "dogName",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Name of the dog"
+            },
+            {
+              "language": "fr",
+              "text": "Nom du chien"
+            }
+          ],
+          "required": true,
+          "purpose": "identify-animal"
+        },
+        {
+          "id": "vaccinationYear",
+          "kind": "answer",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Year of the last rabies vaccination"
+            },
+            {
+              "language": "fr",
+              "text": "Année du dernier vaccin contre la rage"
+            }
+          ],
+          "required": true,
+          "purpose": "public-health"
+        },
+        {
+          "id": "vaccinationProof",
+          "kind": "attachment",
+          "labels": [
+            {
+              "language": "en",
+              "text": "Proof of vaccination"
+            },
+            {
+              "language": "fr",
+              "text": "Preuve de vaccination"
+            }
+          ],
+          "required": false,
+          "purpose": "public-health"
+        }
+      ],
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://demandes.ville-exemple.example/forms/permis-chien/3/schema",
+        "type": "object",
+        "properties": {
+          "dogName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vaccinationYear": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2030
+          },
+          "vaccinationProof": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "dogName",
+          "vaccinationYear"
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  ],
+  "rendererConfigurations": [
+    {
+      "code": "permis-chien-render",
+      "adapterCode": "jsonforms-front-end",
+      "formUrl": "https://demandes.ville-exemple.example/forms/permis-chien",
+      "formVersion": "3",
+      "schemaDialect": "https://json-schema.org/draft/2020-12/schema",
+      "ajvClass": "Ajv2020",
+      "ajvStrict": false,
+      "ajvFormats": true,
+      "uiSchemaProvided": false,
+      "i18nSource": "message-catalog",
+      "i18nKeyedBy": "question-id",
+      "validatedNotRendered": [
+        "unevaluatedProperties",
+        "prefixItems",
+        "$dynamicRef"
+      ]
+    }
+  ]
+}

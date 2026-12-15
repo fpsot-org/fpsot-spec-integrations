@@ -1,0 +1,210 @@
+= État civil
+include::_fpsot-terms.adoc[]
+
+OpenCRVS est un système d’état civil que des gouvernements adoptent et configurent.
+La version 2 a remplacé son stockage FHIR par un modèle d’événements.
+Un enregistrement est un événement, comme une naissance, plus une liste d’actions en ajout seul.
+Une action est un avis, une déclaration, une validation, un enregistrement, un rejet, un archivage ou une correction.
+L’intégration passe par une {abbr-api-first} {abbr-rest-first} sur la passerelle et par des justificatifs client OAuth 2.0.
+Elle passe aussi par des déclencheurs d’action dans la configuration nationale.
+
+Le service d’appels de retour (webhooks) de la version 1 a disparu.
+Cette page fixe quatre adaptateurs.
+Un notificateur envoie un avis au registraire.
+Un récepteur de déclencheurs, déployé dans la configuration nationale, transmet les identifiants d’une action au service de la {abbr-fpsot-first}.
+Un lecteur relit l’événement, et un confirmateur accepte ou rejette une action suspendue.
+Une quatrième voie, un lecteur par l’interface DCI CRVS, n’existe que pour la version majeure précédente.
+
+Aucun registraire canadien ou québécois n’expose de point d’accès.
+Le contrat reste neutre, et la note juridictionnelle nomme l’analogue local.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|OpenCRVS core, opencrvs/opencrvs-core |v2.1.4 |`377e3d52271123932b100894f003531d1bcf8fbd` |2026-12-12 |MPL-2.0
+|OpenCRVS configuration nationale, opencrvs/opencrvs-countryconfig |v2.0.7 |`00e5f63dfffcb9732593b04501ade8c32b6d2a3d` |2026-12-12 |non déclarée
+|OpenCRVS DCI CRVS API, opencrvs/dci-crvs-api |none |`d38db5c096cd781becd76849fb5585db87eef125` |2026-12-12 |non déclarée
+|===
+
+L’{abbr-api} des événements du cœur épinglé sert `POST /events`, `GET /events/{eventId}`, `POST /events/{eventId}/notify` et `POST /events/notify` sous `/api/events`.
+La source du routeur déclare aussi `POST /events/search` et `GET /config`.
+Le document OpenAPI 3.1.0 de l’{abbr-api} des événements porte le titre OpenCRVS API et la version 2.0.0.
+Il exige `transactionId` et `type` pour créer un événement.
+Il exige `transactionId`, `createdAtLocation` et `eventType` pour créer et notifier en un appel.
+
+Son document d’événement porte `id`, `type`, `trackingId` et les actions, chacune avec son `transactionId`.
+Les types d’action du commit épinglé comprennent `NOTIFY`, `DECLARE`, `VALIDATE`, `REGISTER`, `REJECT`, `ARCHIVE` et les actions de correction.
+Les statuts d’événement sont `CREATED`, `NOTIFIED`, `DECLARED`, `REGISTERED` et `ARCHIVED`.
+La configuration nationale, non le cœur, tient les types d’événement et les identifiants de champ.
+Elle tient aussi les portées et les déclencheurs.
+La passerelle DCI vise OpenCRVS v1.9, et un autre dépôt la maintient.
+
+== Contrat d’adaptateur
+
+[[INT-070]]
+*INT-070.* Un notificateur, un récepteur, un lecteur ou un confirmateur DOIT suivre le cœur 2.1.0 ou une version ultérieure.
+Il DOIT suivre une version nommée de la configuration nationale.
+Il DOIT lire les configurations d’événement du déploiement à `GET /config` et NE DOIT PAS supposer un schéma universel.
+Sa déclaration DOIT nommer la version de la configuration nationale que le déploiement a dérivée.
+
+La version 2.1.0 a retiré l’octroi par échange de jeton et a introduit les portées `record.action.accept` et `record.action.reject`.
+Un adaptateur écrit pour les webhooks de 1.9 n’a plus d’interlocuteur.
+
+[[INT-071]]
+*INT-071.* Le notificateur DOIT détenir un client système avec la portée `record.notify` pour son type d’événement.
+Il DOIT aussi détenir `record.create` quand il crée l’événement.
+Il DOIT envoyer `POST /events` puis `POST /events/{eventId}/notify`, ou `POST /events/notify` en un appel.
+Le `transactionId` DOIT être l’identifiant du dossier de demande du service de la {abbr-fpsot}, ou un UUID qui en dérive.
+Il DOIT rester stable d’une tentative à l’autre, selon INT-013.
+
+Le notificateur DOIT stocker l’`id` d’événement retourné au dossier de demande.
+Il DOIT aussi y stocker le `trackingId` et, une fois l’enregistrement fait, le `registrationNumber`.
+
+Le point d’accès en un appel sert un notificateur qui ne peut pas garder l’identifiant d’événement entre deux appels.
+Un notificateur qui peut le garder DEVRAIT employer deux appels, pour qu’une nouvelle tentative du notify retrouve l’événement.
+
+[[INT-072]]
+*INT-072.* Le récepteur de déclencheurs DOIT s’exécuter dans la configuration nationale comme gestionnaire de déclencheur d’action.
+Il DOIT transmettre au service de la {abbr-fpsot} l’identifiant d’événement, l’identifiant d’action, le type d’action et l’identifiant de suivi.
+Il NE DOIT PAS transmettre autre chose, selon INT-015, et sa déclaration DOIT énumérer ces clés comme les seules transmissibles.
+Le récepteur DOIT authentifier la transmission par TLS mutuel ou par une signature sur le corps.
+Le service de la {abbr-fpsot} la vérifie selon INT-012.
+
+Il DOIT répondre au déclencheur par un 200 quand il n’a besoin d’aucune décision.
+Quand il suspend le flux par un 202, le confirmateur DOIT accepter ou rejeter plus tard.
+
+Le déclencheur porte le document d’enregistrement entier avec la déclaration et l’historique.
+Le récepteur ne le garde pas et ne détient aucun client OpenCRVS.
+
+[[INT-073]]
+*INT-073.* Un client DOIT servir une direction, selon INT-014.
+Le client notificateur NE DOIT PAS détenir `record.action.accept` ni `record.action.reject`.
+Le client confirmateur DOIT détenir `record.action.accept` et `record.action.reject` et rien d’autre.
+Le client lecteur DOIT détenir `record.read` et rien de plus que `record.search`.
+Chaque secret de client DOIT vivre dans un coffre de secrets, selon SEC-020, SEC-022 et SEC-023.
+
+[[INT-074]]
+*INT-074.* Avant que le service de la {abbr-fpsot} n’agisse sur un déclencheur, le lecteur DOIT lire l’événement par `GET /events/{eventId}`.
+La lecture DOIT suivre le déclencheur dans le temps.
+Le service DOIT fixer un état et sceller un enregistrement à partir de cette seule lecture, selon INT-012.
+Une charge utile de déclencheur seule NE DOIT PAS changer un état.
+
+[[INT-075]]
+*INT-075.* Un adaptateur qui lit les enregistrements par la passerelle DCI CRVS épinglée à `/registry/sync/search` DOIT revendiquer le profil `dci-reader`.
+Il NE DOIT rien revendiquer d’INT-070.
+Sa déclaration DOIT indiquer que la passerelle vise le cœur 1.9 et qu’aucune passerelle n’existe pour le cœur 2.1.
+Il DOIT vérifier les signatures de la passerelle contre son `/.well-known/jwks.json`, selon INT-081.
+
+Le profil existe pour un déploiement qui tourne encore sur la version majeure précédente.
+Les lacunes connues énumèrent la passerelle manquante.
+
+[[INT-076]]
+*INT-076.* L’adaptateur DOIT mettre un événement en correspondance avec un enregistrement d’un registre.
+Il DOIT mettre chaque action en correspondance avec une déclaration de cet enregistrement.
+Le contenu d’une déclaration ne change jamais une fois reçu, selon REG-022.
+
+Une action de correction DOIT devenir une déclaration de correction selon REG-027, non une modification de la déclaration antérieure.
+Le `registrationNumber` DOIT être l’identifiant légal de l’enregistrement.
+Le `trackingId` DOIT être le numéro de référence gardé au dossier de demande.
+Le type d’action DOIT devenir l’état du dossier de demande par `adapters/civil-registration-status-mapping.yaml`.
+
+Le type d’action reste à côté de l’état.
+Le service de la {abbr-fpsot} DOIT sceller ce qu’il reçoit selon LOG-010.
+Le produit n’a ni extrait scellé ni journal de transparence.
+La configuration nationale DOIT porter une colonne `en` et une colonne `fr` pour chaque clé que l’adaptateur expose.
+Cela respecte INT-017.
+
+[cols="1,1,2",options="header"]
+|===
+|Type d’action |État APP-030 |Note
+|`NOTIFY` |`submitted` |L’enregistrement est notifié, non encore déclaré.
+|`DECLARE`, `VALIDATE` |`in-review` |
+|`REGISTER` |`decided` |L’enregistrement est une déclaration et un enregistrement de décision.
+|`REJECT` |`information-requested` |La source épinglée nomme l’action un rejet de la déclaration avec un motif intégré, et les statuts d’événement n’ont aucune valeur de rejet, de sorte que le rejet n’est pas final. Si le produit renvoie la déclaration pour mise à jour, comme la version 1 le faisait, n’a pas été confirmé [à vérifier]. Le lecteur relit l’événement avant qu’une demande de renseignements ne s’ouvre.
+|`ARCHIVE` |aucun |Aucun état d’APP-030 ne convient à un enregistrement archivé; le dossier garde son état et le type d’action à côté. Une lacune de la table.
+|===
+
+Le produit expose un enregistrement courant et ses statuts légaux, non une vue bitemporelle.
+L’extrait de REG-084 vient du registre de la {abbr-fpsot}, jamais du produit.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|L’événement |REG-022 |Un enregistrement du registre, dont les déclarations ne changent jamais une fois reçues.
+|Chaque action |REG-022 |Une déclaration.
+|Une action de correction |REG-027 |Une déclaration de correction qui nomme la déclaration corrigée.
+|Le numéro d’enregistrement |REG-022 |L’identifiant légal de l’enregistrement.
+|L’identifiant de suivi |APP-030 |Le numéro de référence gardé au dossier de demande.
+|Le dossier de l’avis |APP-030 |Le type d’action devient l’état du dossier par `adapters/civil-registration-status-mapping.yaml`.
+|Copies scellées |LOG-010 |Ce que le service reçoit, scellé de son côté.
+|Déclencheurs |INT-012 |Transmis par identifiants sur un canal authentifié, relus avant tout acte.
+|Clients |INT-014, SEC-020, SEC-022, SEC-023 |Notificateur, lecteur et confirmateur, chacun avec son client et son secret.
+|Extraits |REG-084 |Du registre FPSOT seulement.
+|===
+
+== Remarques de conformité
+
+Un test peut notifier un événement de test avec un `transactionId` fixe deux fois et attendre un seul événement.
+Il peut envoyer une charge utile de déclencheur avec un champ modifié.
+Il attend alors que le service agisse sur la lecture, non sur la charge utile.
+Il peut donner au client confirmateur une portée de lecture et attendre que la vérification refuse la déclaration.
+L’exemple `examples/opencrvs-notify-and-trigger/` montre le notificateur, le récepteur, le lecteur et le confirmateur.
+
+== Note juridictionnelle
+
+Aucun registraire canadien ou québécois n’expose d’interface programmatique dans les pages lues.
+Les provinces et les ministères fédéraux échangent les avis de naissance et de décès par un système de Statistique Canada.
+Il se nomme National Routing System.
+Des ententes bilatérales régissent ce système.
+Il est l’analogue local du flux d’avis d’un registraire vers un système de prestations.
+
+Le Directeur de l’état civil et ServiceOntario n’exploitent que des portails destinés aux parents.
+Les lignes vivent dans `jurisdictions/ca.yaml` et `jurisdictions/ca/qc.yaml`.
+Les documents de Statistique Canada ont répondu 403 et portent la marque [à vérifier].
+
+== Lacunes connues
+
+* La recherche n’a trouvé aucune passerelle DCI CRVS pour le cœur 2.1.
+La passerelle épinglée vise le cœur 1.9 et ne sert que le profil `dci-reader`.
+* `ARCHIVE` n’a aucun état d’APP-030 et reste sans correspondance.
+* Que `REJECT` renvoie une déclaration pour mise à jour dans la version 2 n’est pas confirmé [à vérifier].
+* Le document OpenAPI de l’{abbr-api} des événements omet `/events/search`, que la source du routeur déclare.
+* Personne n’a lu le schéma de la requête de recherche ni les valeurs d’état de sa réponse [à vérifier].
+* Les pages lues ne publient aucun organe de gouvernance de l’éditeur au-delà de son nom légal [à vérifier].
+* Le format des messages du National Routing System et ses participants actuels n’ont pas été lus [à vérifier].
+
+== Références
+
+=== Références informatives
+
+* link:https://documentation.opencrvs.org/technical/apis/core-apis/events[OpenCRVS documentation: Events API, avec le document OpenAPI 3.1.0 intégré, version 2.0.0], OpenCRVS, lu le 2026-12-13. link:https://web.archive.org/web/20260713090309/https://documentation.opencrvs.org/technical/apis/core-apis/events[Copie archivée du 2026-07-13, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/index.ts[packages/events/src/router/event/index.ts d’OpenCRVS core], OpenCRVS, étiquette v2.1.4, commit 377e3d5, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/actions/createAndNotify.ts[packages/events/src/router/event/actions/createAndNotify.ts d’OpenCRVS core], OpenCRVS, étiquette v2.1.4, commit 377e3d5, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/ActionType.ts[packages/commons/src/events/ActionType.ts d’OpenCRVS core], OpenCRVS, étiquette v2.1.4, commit 377e3d5, lu le 2026-12-13.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/EventStatus.ts[packages/commons/src/events/EventStatus.ts d’OpenCRVS core], OpenCRVS, étiquette v2.1.4, commit 377e3d5, lu le 2026-12-13.
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[OpenCRVS core v2.1.4, version], OpenCRVS, 2026-12-03, lu le 2026-12-12. link:https://web.archive.org/web/20261214021235/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[Copie archivée]
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[OpenCRVS core v2.1.0, version], OpenCRVS, 2026-09-30, lu le 2026-12-12. link:https://web.archive.org/web/20261214021256/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[Copie archivée]
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[OpenCRVS core v2.0.0, version], OpenCRVS, 2026-06-25, lu le 2026-12-12. link:https://web.archive.org/web/20261214021320/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[Copie archivée]
+* link:https://github.com/opencrvs/opencrvs-countryconfig/releases/tag/v2.0.7[OpenCRVS configuration nationale v2.0.7, version], OpenCRVS, 2026-11-24, lu le 2026-12-12. link:https://web.archive.org/web/20261214021346/https://github.com/opencrvs/opencrvs-countryconfig/releases/tag/v2.0.7[Copie archivée]
+* link:https://documentation.opencrvs.org/functional/markdown/interoperability/action-triggers[OpenCRVS documentation: Action triggers], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260713090740/https://documentation.opencrvs.org/functional/markdown/interoperability/action-triggers[Copie archivée du 2026-07-13, antérieure au texte lu]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/integrations/authenticate-a-client[OpenCRVS documentation: Authenticate a client], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260714034148/https://documentation.opencrvs.org/technical/guides/configuration/integrations/authenticate-a-client[Copie archivée du 2026-07-14, antérieure au texte lu]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/integrations/create-a-client[OpenCRVS documentation: Create a client], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260713092323/https://documentation.opencrvs.org/technical/guides/configuration/integrations/create-a-client[Copie archivée du 2026-07-13, antérieure au texte lu]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/3.2.9.1-managing-language-content[OpenCRVS documentation: Managing language content], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260713092541/https://documentation.opencrvs.org/technical/guides/configuration/3.2.9.1-managing-language-content[Copie archivée du 2026-07-13, antérieure au texte lu]
+* link:https://documentation.opencrvs.org/technical/architecture/standards[OpenCRVS documentation: Standards], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260714044513/https://documentation.opencrvs.org/technical/architecture/standards[Copie archivée du 2026-07-14, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/opencrvs/dci-crvs-api/d38db5c096cd781becd76849fb5585db87eef125/README.md[README d’opencrvs/dci-crvs-api], OpenCRVS, commit d38db5c, 2026-09-11, lu le 2026-12-12.
+* link:https://www.opencrvs.org/license[OpenCRVS: License], OpenCRVS, lu le 2026-12-12. link:https://web.archive.org/web/20260816140038/https://www.opencrvs.org/license[Copie archivée du 2026-08-16, antérieure au texte lu]
+* link:https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf[Déclaration de Statistique Canada sur le National Routing System, audience du National Committee on Vital and Health Statistics], 2017-07, lu le 2026-12-12. link:https://web.archive.org/web/20250110213131/https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf[Copie archivée du 2025-01-10, antérieure au texte lu]
+* link:https://www.quebec.ca/famille-et-soutien-aux-personnes/grossesse-parentalite/demarches-nouveaux-parents/declarer-naissance[Déclarer une naissance], Québec.ca, lu le 2026-12-12. link:https://web.archive.org/web/20251002133343/https://www.quebec.ca/famille-et-soutien-aux-personnes/grossesse-parentalite/demarches-nouveaux-parents/declarer-naissance[Copie archivée du 2025-10-02, antérieure au texte lu]
+* link:https://www150.statcan.gc.ca/n1/pub/11-522-x/2008000/article/11009-eng.pdf[The National Routing System, Statistique Canada, 2008], non lu à la source [à vérifier]. link:https://web.archive.org/web/20260408070306/https://www150.statcan.gc.ca/n1/pub/11-522-x/2008000/article/11009-eng.pdf[Copie archivée du 2026-04-08]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the odk page (INT-016, INT-060): the state of a form version at ODK Central
+# onto the FormStatus of APP-021. The axis is the version: a draft has no published version string;
+# a published version is read-only under /versions; a published version that a newer one replaced
+# still serves its submissions. The form state open, closing or closed is another field of the
+# product, which this table does not map; the adapter keeps it beside the version state.
+statusMappings:
+  - code: odk-form-version
+    target: odk
+    product: ODK Central
+    productField: form version, draft or published, and whether a newer published version exists
+    fpsotEnumeration: FormStatus
+    owningRule: APP-021
+    rows:
+      - {productStatus: draft, fpsotValue: draft, note: "The draft of a form, before POST /draft/publish."}
+      - {productStatus: published, fpsotValue: active, note: "The current published version, read-only under /versions."}
+      - {productStatus: superseded, fpsotValue: retired, note: "A published version that a newer published version replaced; its submissions keep it."}

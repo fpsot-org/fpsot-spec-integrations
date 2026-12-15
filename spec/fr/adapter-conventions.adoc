@@ -1,0 +1,174 @@
+= Conventions des adaptateurs
+include::_fpsot-terms.adoc[]
+
+La spécification sur les frais a écrit les premières règles d’adaptateur de la {abbr-fpsot-first}.
+FEE-070 vérifie la signature d’un {term-provider-notification} sur son corps brut.
+FEE-071 relit l’objet avant qu’un état ne bouge.
+Ces deux règles supposent un fournisseur qui signe son corps.
+Notify, GC Forms, ODK et CKAN ne signent rien.
+Un déclencheur d’un système d’état civil arrive de l’intérieur d’une configuration nationale.
+
+Cette page généralise le modèle en dix conventions.
+Chaque page d’une cible les cite et n’en répète aucune.
+Un adaptateur qui revendique une page quelconque revendique aussi ces dix règles, selon INT-001.
+Chaque règle s’adresse à l’adaptateur.
+Le texte qui l’entoure dit ce que le recueil tient.
+
+image::../../diagrams/callback-flow-fr.svg["Un appel de retour est un indice : l’adaptateur vérifie ce que le produit offre, consigne l’appel de retour comme un indice qui ne change rien, relit l’objet chez le produit, met l’état du produit en correspondance avec la valeur FPSOT, garde l’état du produit à côté, et applique seulement alors la lecture."]
+
+== Le système de référence
+
+[[INT-010]]
+*INT-010.* Un adaptateur DOIT garder dans le service de la {abbr-fpsot} l’enregistrement qu’une règle sœur exige.
+Il NE DOIT PAS laisser le produit externe seul détenteur de cet enregistrement.
+Trois enregistrements en relèvent.
+Ce sont l’enregistrement de notification d’APP-087 et les copies gardées selon LOG-010.
+Le troisième est la version de dossier scellée avec son reçu, selon APP-037 et APP-040 à APP-042.
+Une déclaration d’adaptateur DOIT dire quel enregistrement de la {abbr-fpsot} l’adaptateur sert.
+
+Un fournisseur garde un message sept jours.
+Un propriétaire de formulaire garde une soumission lisible trente jours et demande une confirmation en quarante-cinq.
+Le dossier du demandeur doit encore montrer l’avis et les réponses des années plus tard.
+
+== Les épingles
+
+[[INT-011]]
+*INT-011.* Un adaptateur DOIT suivre une épingle de `adapters/<target>.yaml` et DOIT la nommer dans sa déclaration.
+Il NE DOIT PAS suivre une référence flottante telle que `latest` ou une branche.
+Un adaptateur construit sur une autre version du produit DOIT le dire dans sa déclaration.
+Il NE DOIT PAS revendiquer l’épingle.
+
+Une épingle est un enregistrement de la classe `TargetPin`.
+Elle donne le produit, son étiquette ou le mot `none`, et son commit complet de quarante caractères.
+Elle donne la date de lecture, la licence et les points d’accès employés.
+La page cite l’étiquette, le commit et la date de lecture de chaque épingle.
+Le texte de la page et le fichier concordent alors.
+
+Un produit nommé sans étiquette, sans commit et sans date est un souhait, non une épingle.
+Le script `adapters/check-pins.py` refuse un commit court, une date manquante et une licence hors de la liste fixe.
+Il refuse une page qui ne cite pas l’étiquette, le commit et la date de lecture d’une épingle.
+
+== Un appel de retour est un indice
+
+[[INT-012]]
+*INT-012.* Un adaptateur DOIT traiter chaque appel de retour (webhook), accusé ou déclencheur comme un indice.
+Il DOIT vérifier ce que le produit offre.
+Quand le produit signe le corps ou le message, il DOIT vérifier la signature en temps constant.
+Il la vérifie comme le profil déclaré le définit.
+Quand le produit envoie un jeton porteur, il DOIT comparer le jeton en temps constant.
+Il DOIT aussi vérifier la liste d’adresses autorisées quand le produit en publie une.
+
+Il DOIT ensuite relire l’objet chez le produit avant de consigner quoi que ce soit.
+Un appel de retour seul NE DOIT PAS changer un état, un statut ou un enregistrement.
+La relecture DOIT suivre l’appel de retour dans le temps.
+
+Un appel de retour qui échoue à sa vérification ou à sa fenêtre NE DOIT rien changer.
+L’adaptateur DOIT le consigner comme rejeté.
+Cela généralise FEE-070 et FEE-071 aux produits qui ne signent aucun corps.
+La relecture rend l’ordre d’arrivée sans importance, comme le dit FEE-071.
+
+== L’adaptateur est responsable de l’idempotence
+
+[[INT-013]]
+*INT-013.* Un adaptateur DOIT envoyer chaque message, enregistrement ou jeu de données avec sa propre référence stable.
+Un identifiant de transaction stable en tient lieu.
+Il DOIT stocker l’identifiant que le produit retourne au moment de l’envoi.
+Avant tout renvoi après l’expiration du délai, il DOIT lire l’état de la référence chez le produit.
+Un adaptateur DOIT traiter un produit qui ne promet aucune déduplication comme un produit qui duplique.
+
+La référence NE DOIT PAS tenir de renseignement personnel, selon API-085.
+La référence d’une notification est un code du dossier et le genre d’avis.
+Elle n’est jamais le nom du demandeur.
+
+== Le moindre privilège
+
+[[INT-014]]
+*INT-014.* Un adaptateur DOIT détenir un justificatif par direction et par cible.
+Ce justificatif porte les plus petites portées dont la direction a besoin.
+Un justificatif qui confirme ou accepte NE DOIT PAS être le justificatif qui notifie ou lit.
+Chaque justificatif DOIT être un secret selon SEC-020, SEC-022 et SEC-023, avec un responsable et une période de rotation.
+Une déclaration d’adaptateur DOIT désigner le justificatif par un nom opaque, jamais par sa valeur.
+Un adaptateur qui n’en détient aucun le dit.
+
+Un client qui notifie un registraire et accepte aussi les enregistrements peut enregistrer ce qu’il a notifié.
+Deux clients ne le peuvent pas.
+
+== La minimisation des données sortantes
+
+[[INT-015]]
+*INT-015.* Un adaptateur DOIT envoyer à un produit seulement ce dont l’appel a besoin.
+Une personnalisation NE DOIT PAS tenir une réponse ou un fichier, selon APP-085.
+Elle NE DOIT PAS tenir une {abbr-url-first} autre qu’un lien complet sur un domaine de l’organisme, selon APP-086.
+Un jeu de données NE DOIT PAS nommer une personne physique, selon PRM-102 et SRQ-080.
+Un adaptateur NE DOIT PAS copier l’identité d’un auteur hors d’une plateforme de consultation.
+
+Un adaptateur DOIT transmettre par ses seuls identifiants une charge utile de déclencheur qui tient un document d’enregistrement entier.
+Le côté {abbr-fpsot} lit l’enregistrement dont il a besoin, selon INT-012.
+
+== Les états sont mis en correspondance, jamais remplacés
+
+[[INT-016]]
+*INT-016.* Un adaptateur DOIT appliquer la table de correspondance de sa page à chaque état du produit.
+Il DOIT stocker l’état machine du produit à côté de la valeur mise en correspondance.
+Il NE DOIT PAS remplacer la valeur {abbr-fpsot} par un mot du produit.
+Il NE DOIT PAS stocker un texte d’affichage comme état.
+Un mot du produit inconnu de la table DOIT rester une lacune de la table, jamais une nouvelle valeur.
+
+Chaque page dotée d’un ensemble d’états porte sa table comme enregistrement de la classe `StatusMapping` dans `adapters/<target>-status-mapping.yaml`.
+La table met les états du produit en correspondance avec une énumération qu’une spécification sœur possède.
+Cette version vise quatre énumérations.
+Ce sont l’état de livraison d’APP-087 et l’état de dossier d’APP-030.
+Ce sont aussi le statut de formulaire d’APP-021 et l’état de paiement de FEE-042.
+
+== Les deux langues
+
+[[INT-017]]
+*INT-017.* Quand un produit a un axe de langue, un adaptateur DOIT exposer chaque libellé possédé dans les deux langues.
+Ces langues sont l’anglais et le français.
+Les gabarits, les champs fluent, les traductions `itext` et les paramètres régionaux sont de tels axes.
+Quand le produit n’en a aucun, les libellés DOIVENT venir du catalogue de messages du service, selon LOC-020.
+Une déclaration d’adaptateur DOIT énumérer les langues qu’elle expose.
+
+La page d’une cible dit si le produit a un axe de langue.
+
+== L’admissibilité et la résidence sont des données juridictionnelles
+
+[[INT-018]]
+*INT-018.* Un adaptateur DOIT prendre dans `jurisdictions/` qui peut utiliser un produit hébergé et où résident ses données.
+Il NE DOIT PAS refuser ou accepter un organisme sur la foi d’une page.
+Les données juridictionnelles et les conseillers juridiques décident.
+
+Ces valeurs vivent dans `jurisdictions/` avec une source, et aucune convention ni règle de page n’en énonce une.
+Les conditions d’un service hébergé nomment qui peut ouvrir un compte.
+Ces conditions changent.
+Une règle qui les copierait serait fausse en moins d’un an.
+
+== Le contrat est l’API, non le logiciel-service
+
+[[INT-019]]
+*INT-019.* Un adaptateur DOIT suivre l’{abbr-api-first} d’un produit à son épingle, non une instance hébergée du produit.
+Un adaptateur qui parle à une copie autohébergée du produit à la même {abbr-api} DOIT satisfaire la même page.
+Il PEUT la revendiquer.
+Une déclaration d’adaptateur DOIT nommer l’épingle.
+L’épingle porte la licence du produit et dit si cette licence a une clause d’usage en réseau.
+
+Les neuf cibles de cette version portent huit licences.
+Ce sont MIT, MPL-2.0, LGPL-3.0, AGPL-3.0, Apache-2.0, BSD-2-Clause, CC0-1.0 et CC-BY-4.0.
+AGPL-3.0 a une clause d’usage en réseau.
+Les épingles de Démarche Numérique, Decidim, Consul Democracy, openIMIS, des extensions CKAN et d’udata la marquent.
+Qui cette clause atteint est une question de licence à laquelle cette spécification ne répond pas.
+La question 7 pour les conseillers juridiques la pose.
+
+== Références
+
+=== Références informatives
+
+* link:https://www.rfc-editor.org/info/rfc6749[RFC 6749, The OAuth 2.0 Authorization Framework], IETF, 2012-10, lu le 2026-12-12. link:https://web.archive.org/web/20261210215104/https://www.rfc-editor.org/info/rfc6749/[Copie archivée du 2026-12-10, antérieure au texte lu]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

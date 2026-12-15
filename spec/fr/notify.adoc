@@ -1,0 +1,218 @@
+= Notify
+include::_fpsot-terms.adoc[]
+
+GC Notify est une version dérivée de GOV.UK Notify.
+Les deux services partagent les chemins `/v2/notifications/email` et `/v2/notifications/sms` et les mêmes mots d’état.
+Ils diffèrent exactement là où un adaptateur doit épingler.
+GC Notify prend une clé statique dans un en-tête `ApiKey-v1`.
+GOV.UK Notify prend un jeton porteur signé en HS256 qui vit trente secondes.
+Seul GOV.UK Notify imprime des lettres, et seul GC Notify offre l’envoi en lot et `scheduled_for`.
+
+Aucun des deux ne signe ses appels de retour (webhooks).
+Chacun place un jeton porteur statique dans l’en-tête `Authorization` et rien de plus.
+Aucun des deux ne garde un message au-delà de sa fenêtre de conservation.
+Cette page fixe un adaptateur avec deux profils, `gc` et `govuk`.
+Le service de la {abbr-fpsot-first} détient la préférence de canal, l’enregistrement d’APP-087 et le calendrier des rappels d’échéance.
+Le service de notification est la branche d’envoi, et rien de plus.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|GC Notify, cds-snc/notification-api |none |`6c37da8bae0d7d790a810580d502dfd7e1b647bc` |2026-12-12 |MIT
+|GOV.UK Notify, alphagov/notifications-api |none |`eb158ea5fe1ea9d8563e6b49e195977f74c1092d` |2026-12-12 |MIT
+|===
+
+Aucun éditeur n’étiquette de version, de sorte que les épingles sont des commits des branches par défaut.
+Le profil `gc` suit le fichier OpenAPI 3.0.3 `openapi/v2-notifications-api-en.yaml` du commit épinglé, dont l’`info.version` est `1.0.0`.
+Un fichier français `openapi/v2-notifications-api-fr.yaml` l’accompagne.
+Le profil `govuk` suit la documentation de l’API REST v2 de GOV.UK Notify.
+Aucun fichier OpenAPI n’existe pour GOV.UK Notify.
+
+== Contrat d’adaptateur
+
+[[INT-020]]
+*INT-020.* Un adaptateur DOIT déclarer le profil `gc` ou `govuk` et suivre son épingle.
+Un profil DOIT énoncer son authentification, sa limite de débit, son plafond quotidien et sa conservation.
+Il les énonce tels que l’épingle les donne.
+Le profil `gc` DOIT employer l’en-tête `Authorization: ApiKey-v1 <key>`, et le profil `govuk` un jeton porteur signé.
+Ce jeton DOIT porter HS256 et un `iat` dans les trente secondes.
+
+Un adaptateur DOIT employer une fonction seulement là où son profil l’a.
+Les lettres n’existent que dans `govuk`.
+L’envoi en lot et `scheduled_for` n’existent que dans `gc`.
+
+[cols="1,2,2",options="header"]
+|===
+|Fait |Profil `gc` |Profil `govuk`
+|Authentification |En-tête `ApiKey-v1` avec la clé entière |`Bearer` avec un jeton HS256, `iss` et `iat`, valide trente secondes
+|Lettres |aucune |`POST /v2/notifications/letter`
+|Lot |`POST /v2/notifications/bulk`, jusqu’à 50 000 destinataires |aucun, un appel par message
+|Planification |`scheduled_for`, jusqu’à 96 heures dans la documentation de l’API et 72 heures sur la page des fonctions |aucune documentée
+|Limite de débit |1 000 requêtes par minute par type de clé |3 000 messages par minute par type de clé
+|Plafond quotidien |10 000 courriels et 1 500 parties de message texte par défaut, dans les conditions |250 000 courriels et 250 000 textos pour un service en production
+|Conservation |renseignements personnels au plus 10 jours, statistiques seules après 7 |7 jours par défaut, 3 à 90 pour un service en production
+|===
+
+Les deux pages de GC Notify se contredisent sur l’horizon de planification.
+L’adaptateur DOIT employer la plus courte valeur jusqu’à ce que l’éditeur les concilie.
+
+[[INT-021]]
+*INT-021.* L’adaptateur DOIT détenir le canal que le demandeur a choisi et l’enregistrement de notification d’APP-087.
+Il DOIT consigner chaque envoi au dossier avec son genre, son canal, son instant et son état de livraison.
+Il DOIT stocker l’`id` que le fournisseur retourne au moment de l’envoi, à côté de l’enregistrement.
+Il NE DOIT PAS laisser le fournisseur seul détenteur de l’enregistrement, selon INT-010.
+
+Le fournisseur oublie le message après sa fenêtre de conservation.
+Les devoirs d’accès et de protection des renseignements restent à l’organisme émetteur, comme le disent les données juridictionnelles.
+
+[[INT-022]]
+*INT-022.* L’adaptateur DOIT mettre l’état du fournisseur en correspondance avec le `DeliveryStatus` d’APP-087 par la table de `adapters/notify-status-mapping.yaml`.
+Il DOIT stocker l’état du fournisseur à côté de la valeur mise en correspondance, selon INT-016.
+Il DOIT relire plus tard chaque état que la table marque pour une relecture.
+Un adaptateur `govuk` qui envoie des lettres DOIT aussi appliquer les lignes des lettres.
+
+[cols="1,1,2",options="header"]
+|===
+|État du fournisseur, courriels et messages texte, les deux profils |Valeur APP-087 |Note
+|`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Relire plus tard.
+|`sent` |`pending` |État machine `sent-unconfirmed` à côté. GOV.UK Notify le donne pour un numéro international sans autre donnée.
+|`delivered` |`delivered` |
+|`permanent-failure`, `technical-failure`, `virus-scan-failed` |`failed` |Consigner l’échec selon APP-087.
+|`temporary-failure` |`pending` |Le fournisseur réessaie. Relire dans la fenêtre de conservation.
+|===
+
+[cols="1,1,2",options="header"]
+|===
+|État du fournisseur, lettres, profil `govuk` seulement |Valeur APP-087 |Note
+|`accepted` |`pending` |Le fournisseur a accepté la lettre pour impression. Relire plus tard.
+|`received` |`pending` |L’imprimeur a reçu la lettre; le destinataire n’est pas confirmé. État machine `received` à côté.
+|`cancelled` |`failed` |Annulée avant impression; rien n’a été posté.
+|`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Consigner l’échec selon APP-087.
+|`pending-virus-check` |`pending` |Lettres précomposées. Relire plus tard.
+|===
+
+APP-087 n’a pas de valeur `sent-unconfirmed`.
+L’état machine garde le fait à côté de `pending`.
+Les lacunes connues énumèrent la demande à la spécification sur les demandes.
+
+[[INT-023]]
+*INT-023.* L’adaptateur NE DOIT PAS mettre une réponse, un fichier ou une {abbr-url-first} dans `personalisation`.
+Il DOIT consigner de chaque clé seulement son genre et, pour un lien, son domaine.
+Les genres sont la référence, la date, le libellé et le lien, et l’adaptateur ne consigne jamais la valeur.
+La seule {abbr-url} permise est un lien complet sur un domaine de l’organisme, selon APP-086.
+L’adaptateur DOIT refuser la fonction de fichier joint des deux services.
+Il NE DOIT PAS envoyer le contenu d’une décision, ses motifs ou des renseignements personnels, selon APP-085.
+
+Les deux services acceptent un fichier dans une valeur de personnalisation.
+GC Notify le joint ou en donne un lien.
+GOV.UK Notify en donne un lien avec une étape de confirmation.
+Aucune des deux voies ne respecte APP-085.
+Le gabarit dit que quelque chose a changé et où regarder.
+
+[[INT-024]]
+*INT-024.* L’adaptateur DOIT envoyer chaque message avec une `reference` qui lui appartient et qui ne tient aucun renseignement personnel.
+Après l’expiration du délai, il DOIT appeler `GET /v2/notifications?reference=` avant tout renvoi.
+Il DOIT renvoyer seulement quand la référence n’a aucun message chez le fournisseur.
+Aucun des deux services ne documente la déduplication, de sorte que l’adaptateur en est responsable selon INT-013.
+
+[[INT-025]]
+*INT-025.* L’adaptateur DOIT accepter un appel de retour seulement après une comparaison en temps constant du jeton porteur.
+Il DOIT ensuite appeler `GET /v2/notifications/{id}` et fixer l’état à partir de cette lecture, selon INT-012.
+Un appel de retour NE DOIT PAS fixer un état par lui-même.
+L’adaptateur DOIT stocker le `status` machine et DOIT traiter `status_description` comme un texte d’affichage.
+Il NE DOIT PAS stocker `status_description` comme état.
+
+GC Notify envoie plusieurs appels de retour pour un message, comme une livraison puis un rebond.
+Il réessaie un appel de retour échoué six fois sur vingt-cinq minutes et attend une réponse en une seconde.
+GOV.UK Notify réessaie toutes les cinq minutes jusqu’à cinq fois.
+L’adaptateur répond vite et lit plus tard.
+
+[[INT-026]]
+*INT-026.* L’adaptateur DOIT planifier lui-même les rappels d’échéance d’APP-084.
+Il NE DOIT PAS compter sur `scheduled_for`, dont l’horizon est plus court qu’une échéance.
+Après un `permanent-failure`, il DEVRAIT essayer un autre canal au dossier, selon APP-087.
+Il DOIT garder l’enregistrement de l’envoi et de l’échec au-delà de la fenêtre de conservation du fournisseur.
+
+Un rappel avant une échéance tombe souvent plus de quatre jours après le premier avis.
+La poste est un canal d’APP-087 que seul le profil `govuk` peut emprunter par le fournisseur.
+Sous `gc`, la poste passe par un autre fournisseur ou par l’organisme lui-même.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La notification au dossier |APP-087 |Consigne le genre, le canal, l’instant, l’état de livraison et chaque échec; stocke l’`id` du fournisseur à côté.
+|Le canal choisi par le demandeur |APP-084 |Détient la préférence; le fournisseur n’a pas de profil de destinataire.
+|Aucun contenu, réponse ou pièce jointe |APP-085 |Filtre `personalisation` et refuse les fichiers joints.
+|Liens de domaine complet |APP-086 |Permet un lien complet sur un domaine de l’organisme.
+|Rappels d’échéance |APP-084 |Les planifie lui-même.
+|Appels de retour (webhooks) |INT-012, FEE-071 |Compare le jeton, relit le message, puis fixe l’état.
+|Secrets |SEC-020, SEC-022, SEC-023 |Garde la clé d’API et le jeton d’appel de retour dans un coffre de secrets, avec un responsable et une période de rotation.
+|===
+
+== Remarques de conformité
+
+Une suite de tests peut envoyer avec une clé de test de l’un ou l’autre service.
+Une telle clé ne livre rien et ne compte rien.
+Elle peut rejouer un appel de retour avec un mauvais jeton et attendre un rejet.
+Elle peut rejouer un appel de retour avec le bon jeton et attendre aucun changement d’état avant la lecture.
+Elle peut tenir un message en `temporary-failure` et attendre une relecture ultérieure.
+L’exemple `examples/notify-gc/` montre l’envoi, l’appel de retour, la lecture, la correspondance et la vérification de référence.
+
+== Note juridictionnelle
+
+Qui peut utiliser chaque service et où il héberge ses données sont des données juridictionnelles.
+La durée de conservation d’un message l’est aussi.
+Elles vivent dans `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml` et `jurisdictions/gb.yaml`.
+Un organisme qui ne peut pas utiliser un service hébergé exploite une copie autohébergée ou un autre fournisseur, selon INT-019.
+Les questions 1 et 2 pour les conseillers juridiques portent sur un organisme québécois et sur le devoir de consentement.
+
+== Comparaison
+
+L’Australie a retiré Notify.gov.au en juillet 2021.
+La plateforme reposait sur le produit libre du Royaume-Uni.
+Les États-Unis ont archivé le dépôt de Notify.gov, dont le dernier commit date du 2026-08-20.
+Aucun des deux n’est une cible de cette version.
+
+== Lacunes connues
+
+* APP-087 n’a pas d’état de livraison `sent-unconfirmed`.
+Cette page garde l’état machine à côté de `pending`.
+Elle énumère la lacune pour une version mineure de la spécification sur les demandes.
+* Les deux pages de GC Notify se contredisent sur l’horizon de planification, 72 ou 96 heures.
+* Rien ne dit si le filtre `reference` de GC Notify est une correspondance exacte ou par préfixe.
+* Rien ne dit si les chaînes `status_description` sont stables, de sorte que l’adaptateur ne les stocke jamais comme état.
+* L’avis de fin de Notify.gov et la page australienne d’architecture sur le retrait n’ont pas été lus [à vérifier].
+
+== Références
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/cds-snc/notification-api/6c37da8bae0d7d790a810580d502dfd7e1b647bc/openapi/v2-notifications-api-en.yaml[GC Notify, Notifications API v2, OpenAPI 3.0.3, info.version 1.0.0], Service numérique canadien, commit 6c37da8, 2026-12-11, lu le 2026-12-12.
+* link:https://raw.githubusercontent.com/cds-snc/notification-api/6c37da8bae0d7d790a810580d502dfd7e1b647bc/openapi/v2-notifications-api-fr.yaml[GC Notify, API de notifications v2, fichier OpenAPI en français], Service numérique canadien, commit 6c37da8, 2026-12-11, lu le 2026-12-12.
+* link:https://documentation.notification.canada.ca/en/start.html[GC Notify API documentation: Get started], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260511054533/https://documentation.notification.canada.ca/en/start.html[Copie archivée du 2026-05-11, antérieure au texte lu]
+* link:https://documentation.notification.canada.ca/en/send.html[GC Notify API documentation: Send a message], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260311095301/https://documentation.notification.canada.ca/en/send.html[Copie archivée du 2026-03-11, antérieure au texte lu]
+* link:https://documentation.notification.canada.ca/en/status.html[GC Notify API documentation: Get message status], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260511055546/https://documentation.notification.canada.ca/en/status.html[Copie archivée du 2026-05-11, antérieure au texte lu]
+* link:https://documentation.notification.canada.ca/en/callbacks.html[GC Notify API documentation: Callbacks], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260511062549/https://documentation.notification.canada.ca/en/callbacks.html[Copie archivée du 2026-05-11, antérieure au texte lu]
+* link:https://documentation.notification.canada.ca/en/limits.html[GC Notify API documentation: Limits], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260511062228/https://documentation.notification.canada.ca/en/limits.html[Copie archivée du 2026-05-11, antérieure au texte lu]
+* link:https://documentation.notification.canada.ca/en/keys.html[GC Notify API documentation: API keys], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260511062829/https://documentation.notification.canada.ca/en/keys.html[Copie archivée du 2026-05-11, antérieure au texte lu]
+* link:https://notification.canada.ca/features[GC Notify: Features], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20260825053633/https://notification.canada.ca/features[Copie archivée du 2026-08-25, antérieure au texte lu]
+* link:https://notification.canada.ca/security[GC Notify: Security], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/security[Copie archivée du 2026-10-03, antérieure au texte lu]
+* link:https://notification.canada.ca/terms[GC Notify: Terms of use], Service numérique canadien, lu le 2026-12-12. link:https://web.archive.org/web/20261003005850/https://notification.canada.ca/terms[Copie archivée du 2026-10-03, antérieure au texte lu]
+* link:https://docs.notifications.service.gov.uk/rest-api.html[GOV.UK Notify, REST API documentation, v2], Government Digital Service, lu le 2026-12-12. link:https://web.archive.org/web/20260910175352/https://docs.notifications.service.gov.uk/rest-api.html[Copie archivée du 2026-09-10, antérieure au texte lu]
+* link:https://www.notifications.service.gov.uk/using-notify/data-retention-period[GOV.UK Notify: Data retention period], Government Digital Service, lu le 2026-12-12. link:https://web.archive.org/web/20260808010500/https://www.notifications.service.gov.uk/using-notify/data-retention-period[Copie archivée du 2026-08-08, antérieure au texte lu]
+* link:https://www.notifications.service.gov.uk/features/security[GOV.UK Notify: Security], Government Digital Service, lu le 2026-12-12. link:https://web.archive.org/web/20260512030149/https://www.notifications.service.gov.uk/features/security[Copie archivée du 2026-05-12, antérieure au texte lu]
+* link:https://www.notifications.service.gov.uk/features/who-can-use-notify[GOV.UK Notify: Who can use Notify], Government Digital Service, lu le 2026-12-12. link:https://web.archive.org/web/20260802115839/https://www.notifications.service.gov.uk/features/who-can-use-notify[Copie archivée du 2026-08-02, antérieure au texte lu]
+* link:https://www.itnews.com.au/news/dta-kills-last-of-platform-pilots-as-focus-shifts-to-mygov-rebuild-567983[DTA kills last of platform pilots as focus shifts to myGov rebuild], iTnews, 2021-08-03, lu le 2026-12-12. link:https://web.archive.org/web/20260926130519/https://www.itnews.com.au/news/dta-kills-last-of-platform-pilots-as-focus-shifts-to-mygov-rebuild-567983[Copie archivée du 2026-09-26, antérieure au texte lu]
+* link:https://github.com/GSA/notifications-api[GSA/notifications-api, dépôt archivé de Notify.gov], General Services Administration, archivé le 2026-08-20, lu le 2026-12-12. link:https://web.archive.org/web/20260910175333/https://github.com/GSA/notifications-api[Copie archivée du 2026-09-10, antérieure à la page lue]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

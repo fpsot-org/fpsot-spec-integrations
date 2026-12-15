@@ -1,0 +1,12 @@
+{
+  "en": {
+    "dogName.label": "Name of the dog",
+    "vaccinationYear.label": "Year of the last rabies vaccination",
+    "vaccinationYear.error.minimum": "Enter a year of 2000 or later"
+  },
+  "fr": {
+    "dogName.label": "Nom du chien",
+    "vaccinationYear.label": "Année du dernier vaccin contre la rage",
+    "vaccinationYear.error.minimum": "Entrez une année à partir de 2000"
+  }
+}

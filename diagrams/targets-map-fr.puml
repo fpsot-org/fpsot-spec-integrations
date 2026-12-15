@@ -1,0 +1,27 @@
+@startuml targets-map-fr
+' SPDX-License-Identifier: Community-Spec-1.0
+' Les neuf cibles autour des spécifications sœurs qu’elles servent (spec/fr/index.adoc, INT-002).
+title Les neuf cibles et les spécifications qu’elles servent
+skinparam monochrome true
+rectangle "Demandes (APP)\nnotifications APP-084 à APP-087\nformulaires APP-020 à APP-025" as app
+rectangle "Registres (REG)\ndéclarations, extraits REG-084" as reg
+rectangle "Frais (FEE)\nétats FEE-043, adaptateurs FEE-070" as fee
+rectangle "Décisions (DEC) et Affaires (CAS)\ntâches de consultation CAS-083" as dec
+rectangle "Permis (PRM), Requêtes de service (SRQ),\nVocabulaires (VOC)\nexportations PRM-100, SRQ-084, schémas VOC-035" as exp
+rectangle "notify\nGC Notify, GOV.UK Notify" as notify
+rectangle "json-forms\nprofil de moteur de rendu" as jf
+rectangle "gc-forms\ndemarche-numerique\nodk\nadaptateurs en lecture" as owners
+rectangle "civil-registration\nOpenCRVS, DCI CRVS" as crvs
+rectangle "benefits\nDCI, G2P Connect,\nOpenSPP, OpenG2P, openIMIS" as ben
+rectangle "open-data\nCKAN, DCAT-AP 3" as od
+rectangle "consultations\nDecidim, Consul Democracy" as cons
+notify -up-> app : envoie, consigne APP-087
+jf -up-> app : rend APP-020
+owners -up-> app : définitions de formulaire, réponses scellées
+crvs -up-> reg : événements comme déclarations
+crvs -up-> app : identifiant de suivi au dossier
+ben -up-> fee : état du versement mis en correspondance
+ben -up-> reg : recherche de registre
+od -up-> exp : jeux de données par exportation déclarée
+cons -up-> dec : propositions, nombres sur l’enregistrement
+@enduml

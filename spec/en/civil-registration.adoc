@@ -1,0 +1,206 @@
+= Civil registration
+include::_fpsot-terms.adoc[]
+
+OpenCRVS is a civil registration system that governments adopt and configure.
+Version 2 replaced its FHIR store with an events model.
+A record is an event, such as a birth, plus an append-only list of actions.
+An action is a notice, a declaration, a validation, a registration, a rejection, an archival or a correction.
+Integration runs through a {abbr-rest-first} {abbr-api-first} over the gateway, OAuth 2.0 client credentials and action triggers inside the country configuration.
+The webhook service of version 1 is gone.
+
+This page sets four adapters.
+A notifier sends a notification into the registrar.
+A trigger receiver, deployed inside the country configuration, forwards the ids of an action to the {abbr-fpsot-first} service.
+A reader reads the event again, and a confirmer accepts or rejects a paused action.
+A fourth path, a reader through the DCI CRVS interface, exists for the previous major version only.
+
+No Canadian or Québec registrar exposes an endpoint.
+The contract stays neutral, and the jurisdiction note names the local analogue.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|OpenCRVS core, opencrvs/opencrvs-core |v2.1.4 |`377e3d52271123932b100894f003531d1bcf8fbd` |2026-12-12 |MPL-2.0
+|OpenCRVS country configuration, opencrvs/opencrvs-countryconfig |v2.0.7 |`00e5f63dfffcb9732593b04501ade8c32b6d2a3d` |2026-12-12 |not asserted
+|OpenCRVS DCI CRVS API, opencrvs/dci-crvs-api |none |`d38db5c096cd781becd76849fb5585db87eef125` |2026-12-12 |not asserted
+|===
+
+The events {abbr-api} of the pinned core serves `POST /events`, `GET /events/{eventId}`, `POST /events/{eventId}/notify` and `POST /events/notify` under `/api/events`.
+The router source also declares `POST /events/search` and `GET /config`.
+The OpenAPI 3.1.0 document of the events {abbr-api} carries the title OpenCRVS API and the version 2.0.0.
+It requires `transactionId` and `type` to create an event.
+It requires `transactionId`, `createdAtLocation` and `eventType` to create and notify in one call.
+
+Its event document carries `id`, `type`, `trackingId` and the actions, each with its `transactionId`.
+The action types of the pinned commit include `NOTIFY`, `DECLARE`, `VALIDATE`, `REGISTER`, `REJECT`, `ARCHIVE` and the correction actions.
+The event statuses are `CREATED`, `NOTIFIED`, `DECLARED`, `REGISTERED` and `ARCHIVED`.
+The country configuration, not core, holds the event types, the declaration field ids, the scopes and the triggers.
+The DCI bridge targets OpenCRVS v1.9, and another repository maintains it.
+
+== Adapter contract
+
+[[INT-070]]
+*INT-070.* A notifier, a trigger receiver, a reader or a confirmer MUST follow a core release of 2.1.0 or later.
+It MUST follow a named release of the country configuration.
+It MUST read the event configurations of the deployment at `GET /config` and MUST NOT assume a universal schema.
+Its declaration MUST name the release of the country configuration that the deployment forked.
+
+Release 2.1.0 removed the token exchange grant and introduced the scopes `record.action.accept` and `record.action.reject`.
+An adapter written for 1.9 webhooks has nothing to talk to.
+
+[[INT-071]]
+*INT-071.* The notifier MUST hold a system client with the scope `record.notify` for its event type.
+It MUST hold `record.create` as well when it creates the event.
+It MUST send `POST /events` then `POST /events/{eventId}/notify`, or `POST /events/notify` in one call.
+The `transactionId` MUST be the application file id of the {abbr-fpsot} service, or a UUID derived from it.
+It MUST stay stable across retries, under INT-013.
+
+The notifier MUST store the returned event `id` on the application file.
+It MUST store the `trackingId` and, once registered, the `registrationNumber` on the file as well.
+
+The one-call endpoint serves a notifier that cannot keep the event id between two calls.
+A notifier that can keep it SHOULD use two calls, so that a retry of the notify finds the event.
+
+[[INT-072]]
+*INT-072.* The trigger receiver MUST run inside the country configuration as an action trigger handler.
+It MUST forward to the {abbr-fpsot} service the event id, the action id, the action type and the tracking id.
+It MUST forward nothing more, under INT-015, and its declaration MUST list those keys as the only forwardable ones.
+
+The receiver MUST authenticate the forward with mutual TLS or with a signature over the body.
+The {abbr-fpsot} service verifies it under INT-012.
+It MUST answer the trigger with a 200 when it needs no decision.
+Where it pauses the workflow with a 202, the confirmer MUST accept or reject later.
+
+The trigger carries the full record document with the declaration and the history.
+The receiver does not keep it, and holds no OpenCRVS client.
+
+[[INT-073]]
+*INT-073.* One client MUST serve one direction, under INT-014.
+The notifier client MUST NOT hold `record.action.accept` or `record.action.reject`.
+The confirmer client MUST hold `record.action.accept` and `record.action.reject` and nothing else.
+The reader client MUST hold `record.read` and nothing more than `record.search`.
+Each client secret MUST live in a secret store, under SEC-020, SEC-022 and SEC-023.
+
+[[INT-074]]
+*INT-074.* Before the {abbr-fpsot} service acts on a trigger, the reader MUST read the event with `GET /events/{eventId}`.
+The read MUST follow the trigger in time.
+The service MUST set a state and seal a record from that read only, under INT-012.
+A trigger payload alone MUST NOT change a state.
+
+[[INT-075]]
+*INT-075.* An adapter that reads records through the pinned DCI CRVS bridge at `/registry/sync/search` MUST claim the profile `dci-reader`.
+It MUST claim nothing of INT-070.
+Its declaration MUST state that the bridge targets core 1.9 and that no bridge for core 2.1 exists.
+It MUST verify the signatures of the bridge against its `/.well-known/jwks.json`, under INT-081.
+
+The profile exists for a deployment that still runs the previous major version.
+The known gaps list the missing bridge.
+
+[[INT-076]]
+*INT-076.* The adapter MUST map an event onto a record of a register.
+It MUST map each action onto a filing of that record, whose content never changes once received, under REG-022.
+A correction action MUST become a correction filing under REG-027, not a change of the earlier filing.
+
+The `registrationNumber` MUST be the legal identifier of the record.
+The `trackingId` MUST be the reference kept on the application file.
+The action type MUST map onto the file state of the application file with `adapters/civil-registration-status-mapping.yaml`.
+The action type stays beside the state.
+
+The {abbr-fpsot} service MUST seal what it receives under LOG-010.
+The product has no sealed extract and no transparency log.
+The country configuration MUST carry an `en` and an `fr` column for each key that the adapter surfaces.
+That meets INT-017.
+
+[cols="1,1,2",options="header"]
+|===
+|Action type |APP-030 state |Note
+|`NOTIFY` |`submitted` |The record is notified, not yet declared.
+|`DECLARE`, `VALIDATE` |`in-review` |
+|`REGISTER` |`decided` |The registration is a filing and a decision record.
+|`REJECT` |`information-requested` |The pinned source names the action a rejection of the declaration with a built-in reason, and the event statuses hold no rejected value, so the rejection is not final. Whether the product returns the declaration for updates, as version 1 did, was not confirmed [unverified]. The reader reads the event again before a request for information opens.
+|`ARCHIVE` |none |No APP-030 state fits an archived record; the file keeps its state and the action type beside it. A gap of the table.
+|===
+
+The product exposes a current record and its legal statuses, not a bitemporal view.
+The extract of REG-084 comes from the {abbr-fpsot} register, never from the product.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The event |REG-022 |One record of the register, whose filings never change once received.
+|Each action |REG-022 |One filing.
+|A correction action |REG-027 |A correction filing that names the filing it corrects.
+|The registration number |REG-022 |The legal identifier of the record.
+|The tracking id |APP-030 |The reference kept on the application file.
+|The notification file |APP-030 |The action type maps onto the file state with `adapters/civil-registration-status-mapping.yaml`.
+|Sealed copies |LOG-010 |What the service receives, sealed on its side.
+|Triggers |INT-012 |Forwarded by ids over an authenticated channel, read again before any act.
+|Clients |INT-014, SEC-020, SEC-022, SEC-023 |Notifier, reader and confirmer, each with its own client and secret.
+|Extracts |REG-084 |From the FPSOT register only.
+|===
+
+== Conformance remarks
+
+A test can notify a test event with a fixed `transactionId` twice and expect one event.
+It can send a trigger payload with a changed field.
+It then expects the service to act on the read, not on the payload.
+It can give the confirmer client a read scope and expect the check to refuse the declaration.
+The example `examples/opencrvs-notify-and-trigger/` shows the notifier, the receiver, the reader and the confirmer.
+
+== Jurisdiction note
+
+No Canadian or Québec registrar exposes a programmatic interface in the pages read.
+The provinces and the federal departments exchange birth and death notices through the National Routing System of Statistics Canada.
+Bilateral agreements govern that system.
+It is the local analogue of the notify flow from a registrar to a benefits system.
+
+The Directeur de l'état civil and ServiceOntario run parent-facing portals only.
+The rows live in `jurisdictions/ca.yaml` and `jurisdictions/ca/qc.yaml`.
+The Statistics Canada papers answered 403 and carry the mark [unverified].
+
+== Known gaps
+
+* The research found no DCI CRVS bridge for core 2.1.
+The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
+* `ARCHIVE` has no APP-030 state and stays unmapped.
+* Whether `REJECT` returns a declaration for updates in version 2 was not confirmed in the pinned configuration [unverified].
+* The OpenAPI document of the events {abbr-api} omits `/events/search`, which the router source declares.
+* Nobody read the schema of the search request and the status values of the search response [unverified].
+* The pages read publish no governance body of the publisher beyond its legal name [unverified].
+* The message format of the National Routing System and its current participants were not read [unverified].
+
+== References
+
+=== Informative
+
+* link:https://documentation.opencrvs.org/technical/apis/core-apis/events[OpenCRVS documentation: Events API, with the embedded OpenAPI 3.1.0 document, version 2.0.0], OpenCRVS, read 2026-12-13. link:https://web.archive.org/web/20260713090309/https://documentation.opencrvs.org/technical/apis/core-apis/events[Archived copy of 2026-07-13, older than the text read]
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/index.ts[packages/events/src/router/event/index.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-12.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/actions/createAndNotify.ts[packages/events/src/router/event/actions/createAndNotify.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-12.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/ActionType.ts[packages/commons/src/events/ActionType.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/EventStatus.ts[packages/commons/src/events/EventStatus.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[OpenCRVS core v2.1.4, release], OpenCRVS, 2026-12-03, read 2026-12-12. link:https://web.archive.org/web/20261214021235/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[Archived copy]
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[OpenCRVS core v2.1.0, release], OpenCRVS, 2026-09-30, read 2026-12-12. link:https://web.archive.org/web/20261214021256/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[Archived copy]
+* link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[OpenCRVS core v2.0.0, release], OpenCRVS, 2026-06-25, read 2026-12-12. link:https://web.archive.org/web/20261214021320/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[Archived copy]
+* link:https://github.com/opencrvs/opencrvs-countryconfig/releases/tag/v2.0.7[OpenCRVS country configuration v2.0.7, release], OpenCRVS, 2026-11-24, read 2026-12-12. link:https://web.archive.org/web/20261214021346/https://github.com/opencrvs/opencrvs-countryconfig/releases/tag/v2.0.7[Archived copy]
+* link:https://documentation.opencrvs.org/functional/markdown/interoperability/action-triggers[OpenCRVS documentation: Action triggers], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260713090740/https://documentation.opencrvs.org/functional/markdown/interoperability/action-triggers[Archived copy of 2026-07-13, older than the text read]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/integrations/authenticate-a-client[OpenCRVS documentation: Authenticate a client], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260714034148/https://documentation.opencrvs.org/technical/guides/configuration/integrations/authenticate-a-client[Archived copy of 2026-07-14, older than the text read]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/integrations/create-a-client[OpenCRVS documentation: Create a client], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260713092323/https://documentation.opencrvs.org/technical/guides/configuration/integrations/create-a-client[Archived copy of 2026-07-13, older than the text read]
+* link:https://documentation.opencrvs.org/technical/guides/configuration/3.2.9.1-managing-language-content[OpenCRVS documentation: Managing language content], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260713092541/https://documentation.opencrvs.org/technical/guides/configuration/3.2.9.1-managing-language-content[Archived copy of 2026-07-13, older than the text read]
+* link:https://documentation.opencrvs.org/technical/architecture/standards[OpenCRVS documentation: Standards], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260714044513/https://documentation.opencrvs.org/technical/architecture/standards[Archived copy of 2026-07-14, older than the text read]
+* link:https://raw.githubusercontent.com/opencrvs/dci-crvs-api/d38db5c096cd781becd76849fb5585db87eef125/README.md[README of opencrvs/dci-crvs-api], OpenCRVS, commit d38db5c, 2026-09-11, read 2026-12-12.
+* link:https://www.opencrvs.org/license[OpenCRVS: License], OpenCRVS, read 2026-12-12. link:https://web.archive.org/web/20260816140038/https://www.opencrvs.org/license[Archived copy of 2026-08-16, older than the text read]
+* link:https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf[Statement of Statistics Canada on the National Routing System, hearing of the National Committee on Vital and Health Statistics], 2017-07, read 2026-12-12. link:https://web.archive.org/web/20250110213131/https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf[Archived copy of 2025-01-10, older than the text read]
+* link:https://www.quebec.ca/famille-et-soutien-aux-personnes/grossesse-parentalite/demarches-nouveaux-parents/declarer-naissance[Déclarer une naissance], Québec.ca, read 2026-12-12. link:https://web.archive.org/web/20251002133343/https://www.quebec.ca/famille-et-soutien-aux-personnes/grossesse-parentalite/demarches-nouveaux-parents/declarer-naissance[Archived copy of 2025-10-02, older than the text read]
+* link:https://www150.statcan.gc.ca/n1/pub/11-522-x/2008000/article/11009-eng.pdf[The National Routing System, Statistics Canada, 2008], not read at the source [unverified]. link:https://web.archive.org/web/20260408070306/https://www150.statcan.gc.ca/n1/pub/11-522-x/2008000/article/11009-eng.pdf[Archived copy of 2026-04-08]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-14 |First version.
+|===

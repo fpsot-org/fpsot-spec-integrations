@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The DCAT-AP 3 description of a PRM-100 export, as the dcat-feed of the FPSOT product serves it (INT-091, INT-092).
+# Synthetic: a fictional city on a documentation domain. Valid against dcat-ap-SHACL.ttl of DCAT-AP 3.0.1.
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://permis.ville-exemple.example/open-data/catalog> a dcat:Catalog ;
+    dct:title "Données ouvertes de la Ville Exemple"@fr, "Open data of the Example City"@en ;
+    dct:description "Les exportations déclarées du registre des permis."@fr, "The declared exports of the permits register."@en ;
+    dct:publisher <https://permis.ville-exemple.example/organization> ;
+    dcat:dataset <https://permis.ville-exemple.example/open-data/datasets/permits-public-export> .
+
+<https://permis.ville-exemple.example/organization> a foaf:Agent ;
+    foaf:name "Ville Exemple"@fr, "Example City"@en .
+
+<https://permis.ville-exemple.example/open-data/datasets/permits-public-export> a dcat:Dataset ;
+    dct:title "Permis de construction, de transformation et de démolition"@fr, "Construction, alteration and demolition permits"@en ;
+    dct:description "Une ligne par permis et emplacement visé, sans nom de personne physique; points généralisés au tronçon de rue pour les habitations."@fr, "One row per permit and subject, no natural person; points generalized to the street segment for dwellings."@en ;
+    dct:publisher <https://permis.ville-exemple.example/organization> ;
+    dcat:contactPoint <https://permis.ville-exemple.example/open-data/contact> ;
+    dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/DAILY> ;
+    dct:license <http://creativecommons.org/licenses/by/4.0/> ;
+    dct:conformsTo <https://fpsot.org/spec/permits/PRM-100> ;
+    dct:language <http://publications.europa.eu/resource/authority/language/FRA>, <http://publications.europa.eu/resource/authority/language/ENG> ;
+    dcat:version "2026-12-11" ;
+    dct:issued "2026-06-01"^^xsd:date ;
+    dct:modified "2026-12-11T05:00:00Z"^^xsd:dateTime ;
+    dcat:keyword "permis"@fr, "permits"@en ;
+    dcat:distribution <https://permis.ville-exemple.example/open-data/permits-public-export.csv>, <https://permis.ville-exemple.example/open-data/permits-public-export.json> .
+
+# The shapes of DCAT-AP 3.0.1 ask that each referenced value carry its class, so the feed types the
+# authority concepts and the standard it points at.
+<http://publications.europa.eu/resource/authority/frequency/DAILY> a dct:Frequency .
+<http://publications.europa.eu/resource/authority/language/FRA> a dct:LinguisticSystem .
+<http://publications.europa.eu/resource/authority/language/ENG> a dct:LinguisticSystem .
+<http://publications.europa.eu/resource/authority/file-type/CSV> a dct:MediaTypeOrExtent .
+<http://publications.europa.eu/resource/authority/file-type/JSON> a dct:MediaTypeOrExtent .
+<https://www.iana.org/assignments/media-types/text/csv> a dct:MediaType .
+<https://www.iana.org/assignments/media-types/application/json> a dct:MediaType .
+<http://creativecommons.org/licenses/by/4.0/> a dct:LicenseDocument .
+<https://fpsot.org/spec/permits/PRM-100> a dct:Standard .
+
+<https://permis.ville-exemple.example/open-data/contact> a vcard:Kind ;
+    vcard:fn "Open data desk of the Example City" ;
+    vcard:hasEmail <mailto:donnees-ouvertes@ville-exemple.example> .
+
+<https://permis.ville-exemple.example/open-data/permits-public-export.csv> a dcat:Distribution ;
+    dcat:accessURL <https://permis.ville-exemple.example/open-data/permits-public-export.csv> ;
+    dcat:downloadURL <https://permis.ville-exemple.example/open-data/permits-public-export.csv> ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
+    dct:license <http://creativecommons.org/licenses/by/4.0/> ;
+    dct:modified "2026-12-11T05:00:00Z"^^xsd:dateTime ;
+    dct:title "Permis (CSV)"@fr, "Permits (CSV)"@en .
+
+<https://permis.ville-exemple.example/open-data/permits-public-export.json> a dcat:Distribution ;
+    dcat:accessURL <https://permis.ville-exemple.example/open-data/permits-public-export.json> ;
+    dcat:downloadURL <https://permis.ville-exemple.example/open-data/permits-public-export.json> ;
+    dct:format <http://publications.europa.eu/resource/authority/file-type/JSON> ;
+    dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ;
+    dct:license <http://creativecommons.org/licenses/by/4.0/> ;
+    dct:modified "2026-12-11T05:00:00Z"^^xsd:dateTime ;
+    dct:title "Permis (JSON)"@fr, "Permits (JSON)"@en .

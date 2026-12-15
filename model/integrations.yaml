@@ -1,0 +1,562 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+id: https://fpsot.org/model/integrations
+name: integrations
+title: FPSOT integrations model
+description: >-
+  LinkML model of the FPSOT integrations specification: the small records that an adapter keeps
+  about an outside product, and nothing about the domain that the product serves. An adapter
+  declaration names the target page it claims, its direction, its pin, its credential, how it
+  verifies callbacks, which status mapping it applies, which languages it surfaces and which
+  features of a lossy transform it does not carry (INT-004, INT-011 to INT-017). A target pin is
+  the machine-readable form of the "Pinned version" section of a page: product, tag, full commit,
+  date read, license, API version and endpoints (INT-011). A status mapping maps each status string
+  of a product onto one value of an enumeration that another FPSOT specification owns, with the
+  rule that owns it, and never replaces that value (INT-016). A portal profile and a frequency
+  mapping carry the open-data facts of INT-096 and INT-097. The exchange record keeps what the
+  adapter sent, received and read again, by identifiers and codes only (INT-012). The notification
+  record, the form definition, the delivery status, the file state and the payment status come
+  from the applications and fees models; the instant, the date, the duration, the code value and
+  the UUID from the data types model. This model redefines none of them. The applications and fees
+  models each define ProfileDefaults, ProfileSource, Verification, JurisdictionCode and MonthDay
+  with the same meaning and a different text; this model never ranges a slot over one of those five
+  names and defines no name that an import defines (INT-004). The model says nothing
+  about storage (DMO-003). Each element cites its requirement IDs.
+version: 0.1.0
+license: Community-Spec-1.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  dat: https://fpsot.org/model/data-types/
+  applications: https://fpsot.org/model/applications/
+  fees: https://fpsot.org/model/fees/
+  int: https://fpsot.org/model/integrations/
+  intdir: https://fpsot.org/vocabularies/adapter-directions/concepts/
+  intverif: https://fpsot.org/vocabularies/callback-verifications/concepts/
+  intmode: https://fpsot.org/vocabularies/adapter-modes/concepts/
+  intfreq: https://fpsot.org/vocabularies/refresh-frequencies/concepts/
+default_prefix: int
+default_range: string
+imports:
+  - linkml:types
+  # A copy of model/data-types.yaml, release v0.1.2 of the FPSOT data types specification, with no
+  # change (DMO-012). The file is identical in releases v0.1.1 and v0.1.2.
+  - imports/data-types
+  # A copy of model/applications.yaml, release v0.2.0 of the FPSOT applications specification, with
+  # no change. Its own imports (data types, decisions, party) resolve from model/imports/imports/.
+  - imports/applications
+  # A copy of model/fees.yaml, release v0.1.0 of the FPSOT fees specification, with no change. Its
+  # own imports (data types, decisions) resolve from model/imports/imports/, where each file is the
+  # same content as the copy that the applications model imports.
+  - imports/fees
+
+types:
+  CommitHash:
+    typeof: string
+    description: "A full Git commit hash, forty lower-case hexadecimal characters. INT-011."
+    pattern: "^[0-9a-f]{40}$"
+  IntegrationRuleId:
+    typeof: string
+    description: "A requirement ID of an FPSOT specification, such as APP-087. INT-016."
+    pattern: "^[A-Z]{3}-[0-9]{3}$"
+  ProductStatus:
+    typeof: string
+    description: "A status string exactly as the product writes it, such as permanent-failure or en_instruction. INT-016."
+    pattern: "^\\S(.*\\S)?$"
+  IntegrationLanguageTag:
+    typeof: string
+    description: "A BCP 47 language tag in the usual case, such as en or fr-CA. INT-017, LOC-001."
+    pattern: "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2}|-[0-9]{3})?$"
+
+classes:
+  IntegrationsContainer:
+    tree_root: true
+    description: "The root of an example or of a data file: adapter declarations, pins, status mappings, portal profiles, frequency mappings, exchanges and the records that the examples carry."
+    attributes:
+      adapters: {range: AdapterDeclaration, multivalued: true, inlined_as_list: true, description: "INT-004."}
+      pins: {range: TargetPin, multivalued: true, inlined_as_list: true, description: "INT-011."}
+      statusMappings: {range: StatusMapping, multivalued: true, inlined_as_list: true, description: "INT-016."}
+      portalProfiles: {range: PortalProfile, multivalued: true, inlined_as_list: true, description: "INT-096."}
+      frequencyMappings: {range: FrequencyMapping, multivalued: true, inlined_as_list: true, description: "INT-096."}
+      exchanges: {range: IntegrationExchange, multivalued: true, inlined_as_list: true, description: "INT-012, INT-013."}
+      notifications: {range: Notification, multivalued: true, inlined_as_list: true, description: "The APP-087 records that a notify adapter keeps. INT-021."}
+      notificationStatusReads: {range: NotificationStatusRead, multivalued: true, inlined_as_list: true, description: "INT-022, INT-025."}
+      formDefinitions: {range: FormDefinition, multivalued: true, inlined_as_list: true, description: "The APP-020 form definitions that a read adapter or a renderer produces or renders. INT-030, INT-040, INT-051, INT-060."}
+      formReads: {range: FormRead, multivalued: true, inlined_as_list: true, description: "INT-040, INT-051, INT-060."}
+      submissionReads: {range: SubmissionRead, multivalued: true, inlined_as_list: true, description: "INT-042, INT-054, INT-062."}
+      rendererConfigurations: {range: RendererConfiguration, multivalued: true, inlined_as_list: true, description: "INT-030."}
+      datasetPublications: {range: DatasetPublication, multivalued: true, inlined_as_list: true, description: "INT-092, INT-095."}
+      contributionReads: {range: ContributionRead, multivalued: true, inlined_as_list: true, description: "INT-102."}
+
+  AdapterDeclaration:
+    description: "What a body states when it claims a page of the integrations specification for one adapter. INT-002, INT-004, INT-011 to INT-017."
+    attributes:
+      code: {range: CodeValue, required: true, description: "The code of the adapter within the deployment."}
+      target: {range: IntegrationTarget, required: true, description: "The page that the adapter claims. INT-002."}
+      profile: {range: CodeValue, description: "The profile of the page, such as gc or govuk for notify, or opencrvs-notifier, opencrvs-trigger-receiver and dci-reader for civil registration. INT-020, INT-071 to INT-073."}
+      direction: {range: AdapterDirection, required: true, description: "outbound, inbound, read or render. INT-004."}
+      pinRef: {range: CodeValue, required: true, description: "The code of the TargetPin that the adapter is built against. INT-011."}
+      credentialKind: {range: CredentialKind, required: true, description: "The kind of credential that the adapter holds for its direction. INT-014."}
+      credentialRef: {pattern: "^\\S+$", description: "An opaque reference to the credential in the secret store, never the secret. Required unless credentialKind is none. One credential per direction and per target. INT-014, SEC-020."}
+      scopes: {range: string, multivalued: true, description: "The scopes or permissions that the credential holds, exactly as the product names them. INT-014, INT-073."}
+      callbackVerification: {range: CallbackVerification, required: true, description: "How the adapter verifies a callback before it reads the object again, or none when the target offers no callback. INT-012."}
+      signatureProfile: {range: CodeValue, description: "The signature profile that a benefits adapter declares, such as ed25519-envelope, rsa-envelope or detached-jws. Required for the benefits target. INT-081."}
+      jwksUri: {range: uri, description: "Where the adapter publishes the keys that verify its signatures. Required for the benefits target. INT-081."}
+      statusMappingRef: {range: CodeValue, description: "The code of the StatusMapping that the adapter applies. Required when the target has a status set. INT-016."}
+      openDataMode: {range: OpenDataMode, description: "dcat-feed or ckan-push. Required for the open-data target. INT-090."}
+      portalProfileRef: {range: CodeValue, description: "The portal that a ckan-push adapter writes to. INT-096."}
+      languagesSurfaced: {range: IntegrationLanguageTag, multivalued: true, required: true, description: "Every language in which the adapter surfaces the labels that it owns. INT-017."}
+      lossyTransform: {range: boolean, required: true, description: "Whether the adapter transforms a form definition with loss. INT-061."}
+      unsupportedFeatures: {range: string, multivalued: true, description: "The features of the product or of JSON Schema that the adapter does not carry, required when lossyTransform is true. INT-033, INT-045, INT-051, INT-061."}
+      allowedLinkDomains: {range: string, multivalued: true, description: "The domains of the body whose full links a notification may carry. INT-023, APP-086."}
+      roleNames: {range: string, multivalued: true, description: "The desk or role names of the body that may appear as the author, maintainer or contact point of a dataset, never a person. INT-094."}
+      readableFields: {range: string, multivalued: true, description: "The fields that a consultation adapter may read back, such as id, title, body, counts and publishedAt. INT-102."}
+      forwardableKeys: {range: string, multivalued: true, description: "The keys that an inbound adapter may forward to the FPSOT service, such as eventId, actionId, type and trackingId. INT-072."}
+      systemOfRecordNote: {range: string, description: "One sentence that says which FPSOT record the adapter serves and keeps, such as the APP-087 notification record. INT-010."}
+
+  TargetPin:
+    description: "One pinned product of a target page: the tag, the full commit, the date read, the license, the API version and the endpoints used. The page quotes it and they agree. INT-011."
+    attributes:
+      code: {range: CodeValue, required: true, description: "The code of the pin, such as gc-notify."}
+      target: {range: IntegrationTarget, required: true}
+      product: {required: true, pattern: "\\S", description: "The product name as its publisher writes it."}
+      repository: {range: uri, required: true, description: "The source repository."}
+      tag: {required: true, pattern: "^\\S+$", description: "The release tag, or none when the publisher tags no release and the pin is a commit of the default branch."}
+      commit: {range: CommitHash, required: true, description: "The full commit that the tag names, or the commit read. INT-011."}
+      dateRead: {range: CalendarDate, required: true, description: "The day the pin was read. INT-011."}
+      releaseDate: {range: CalendarDate, description: "The day the publisher released the tag, when stated."}
+      license: {range: TargetLicense, required: true, description: "The license of the pinned code, as its repository states it."}
+      licenseVerified: {range: boolean, required: true, description: "Whether the license text was read in the repository, or only asserted by a registry or a page. INT-011."}
+      networkCopyleft: {range: boolean, required: true, description: "Whether the license has a network-use clause, such as section 13 of AGPL-3.0. Who the clause reaches is question 7 for counsel. INT-019."}
+      apiVersion: {pattern: "\\S", description: "The API version string that the pin targets, such as v2, info.version 1.0.0 or GraphQL v2."}
+      endpoints: {range: PinnedEndpoint, multivalued: true, inlined_as_list: true, description: "The endpoints, queries or mutations that the adapter uses."}
+      testedAgainst: {range: string, multivalued: true, description: "Other products or releases that the adapter was tested against, as footnotes. INT-085."}
+      note: {range: string, description: "What the pin does not cover, such as an interface that another repository maintains apart."}
+
+  PinnedEndpoint:
+    description: "One endpoint, query or mutation that the adapter uses. INT-011."
+    attributes:
+      method: {range: EndpointMethod, required: true}
+      path: {required: true, pattern: "\\S", description: "The path, the GraphQL operation or the Action API function."}
+      purpose: {required: true, pattern: "\\S"}
+      ruleIds: {range: IntegrationRuleId, multivalued: true, description: "The rules of the page that use it."}
+
+  StatusMapping:
+    description: "The fixed table that maps the status set of a product onto one enumeration of another FPSOT specification. The adapter stores the product status beside the mapped value and never replaces the value. INT-016."
+    attributes:
+      code: {range: CodeValue, required: true}
+      target: {range: IntegrationTarget, required: true}
+      product: {required: true, pattern: "\\S"}
+      productField: {required: true, pattern: "\\S", description: "The field of the product that carries the status, such as status or DossierState."}
+      fpsotEnumeration: {range: FpsotEnumeration, required: true, description: "The enumeration of the imported model that the mapping targets. INT-016."}
+      owningRule: {range: IntegrationRuleId, required: true, description: "The rule of the sibling specification that owns the enumeration, such as APP-087."}
+      rows: {range: StatusMappingRow, multivalued: true, inlined_as_list: true, required: true}
+
+  StatusMappingRow:
+    description: "One product status and the FPSOT value it maps onto. INT-016."
+    attributes:
+      productStatus: {range: ProductStatus, required: true}
+      fpsotValue: {range: CodeValue, required: true, description: "A permissible value of the enumeration of the mapping. INT-016."}
+      machineStatus: {range: CodeValue, description: "A machine status that the adapter stores beside the mapped value when the FPSOT enumeration has no finer value, such as sent-unconfirmed. INT-022."}
+      reRead: {range: boolean, description: "Whether the adapter reads the object again later, because the product status is not final. INT-022."}
+      note: {range: string}
+
+  NotificationStatusRead:
+    description: "What a notify adapter read at the product about one notification: the product status beside the mapped delivery status, and whether a callback hinted at it. INT-022, INT-025."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      notificationId: {range: Notification, required: true, description: "The APP-087 record. INT-021."}
+      providerId: {required: true, pattern: "\\S", description: "The id of the message at the product, stored at send time. INT-024."}
+      reference: {pattern: "\\S", description: "The reference that the adapter sent, with no personal information. INT-024."}
+      readAt: {range: Instant, required: true, description: "When the adapter read the status at the product. INT-025."}
+      hintedBy: {range: IntegrationExchange, description: "The callback that prompted the read, if any. INT-025."}
+      productStatus: {range: ProductStatus, required: true, description: "The machine status of the product. INT-016."}
+      machineStatus: {range: CodeValue, description: "INT-022."}
+      mappedStatus: {range: DeliveryStatus, required: true, description: "The APP-087 value that the mapping gives. INT-022."}
+
+  IntegrationExchange:
+    description: "One message that an adapter sent, received or read, kept by identifiers, codes and instants. A callback changes nothing until a later exchange reads the object again. INT-012, INT-013."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      adapterCode: {range: CodeValue, required: true}
+      kind: {range: ExchangeKind, required: true}
+      at: {range: Instant, required: true}
+      endpoint: {pattern: "\\S", description: "The path, operation or Action API function."}
+      providerObjectId: {pattern: "\\S", description: "The id of the object at the product. INT-013."}
+      idempotencyKey: {pattern: "\\S", description: "The reference, transactionId or Idempotency-Key that the adapter owns. INT-013."}
+      verification: {range: CallbackVerification, description: "How a received callback was verified. INT-012."}
+      verificationDetail: {range: CallbackVerificationDetail, inlined: true, description: "INT-012, INT-025, INT-053."}
+      outcome: {range: ExchangeOutcome, description: "For a callback: rejected, hint-recorded; for a re-read: applied or no-change. INT-012."}
+      reReadOf: {range: IntegrationExchange, description: "The callback that this read answers. INT-012."}
+      stateChanged: {range: boolean, description: "Whether the exchange changed a state of an FPSOT record. A callback never does. INT-012."}
+      productStatus: {range: ProductStatus, description: "The status string that the exchange carried or read. INT-016."}
+      mappedValue: {range: CodeValue, description: "The FPSOT value that the mapping gives for productStatus. INT-016."}
+      personalisation: {range: PersonalisationEntry, multivalued: true, inlined_as_list: true, description: "The keys of the personalization that a send carried, each with its kind and, for a link, its domain; never the values. INT-023."}
+      forwardedKeys: {range: string, multivalued: true, description: "The keys of a payload that the adapter forwarded or kept, so that a check can see that only ids and codes travel. INT-074, INT-102."}
+      scopesUsed: {range: string, multivalued: true, description: "INT-073."}
+      recordRef: {range: Uuid, description: "The FPSOT record that the exchange serves, such as an application file."}
+      note: {range: string}
+
+  CallbackVerificationDetail:
+    description: "How a callback was verified. INT-012, INT-025, INT-053."
+    attributes:
+      constantTimeCompare: {range: boolean, description: "Whether the token or signature compare ran in constant time. INT-012."}
+      signedOverRawBody: {range: boolean, description: "Whether the signature was checked over the raw body, before any parsing. INT-053, FEE-070."}
+      timestampAgeSeconds: {range: integer, minimum_value: 0, description: "The age of the signed timestamp when checked. INT-053."}
+      windowSeconds: {range: integer, minimum_value: 1, description: "The window that the adapter accepts. INT-053."}
+      sourceAllowListed: {range: boolean, description: "Whether the source address was on the allow-list, where the product offers one. INT-012."}
+
+  PersonalisationEntry:
+    description: "One key of a notification personalization, with the kind of its value and never the value itself. INT-023."
+    attributes:
+      key: {required: true, pattern: "\\S"}
+      kind: {range: PersonalisationKind, required: true, description: "reference, date, link or label. An answer or a file is never a kind. INT-023."}
+      linkDomain: {description: "For a link, the full domain of the body that it points to, required for the kind link. INT-023, APP-086."}
+      valueDigest: {pattern: "^[0-9a-f]{64}$", description: "A SHA-256 digest of the value, for a later comparison without the value. INT-023."}
+
+  FormRead:
+    description: "A read of a form descriptor at a form owner, and the form definition it produced. INT-040, INT-051, INT-060."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      adapterCode: {range: CodeValue, required: true}
+      productFormId: {required: true, pattern: "\\S", description: "The form, démarche or form id at the product."}
+      productVersion: {required: true, pattern: "\\S", description: "The versionNumber, revision id or orx:version read."}
+      productVersionStatus: {range: ProductStatus, required: true, description: "DRAFT, PUBLISHED, SUPERSEDED, a revision state or published. INT-040, INT-060."}
+      formUrl: {range: uri, required: true, description: "The url of the FormDefinition. APP-020."}
+      formVersion: {required: true, pattern: "^\\S{1,64}$", description: "The version of the FormDefinition. APP-020."}
+      mappedStatus: {range: FormStatus, required: true, description: "APP-021."}
+      readAt: {range: Instant, required: true}
+      elementCount: {range: integer, minimum_value: 0, description: "How many elements, descriptors or fields the product gave."}
+      mappedCount: {range: integer, minimum_value: 0, description: "How many became properties of the schema."}
+      unsupportedElements: {range: string, multivalued: true, description: "Each element that did not cross, named; as many as elementCount minus mappedCount. INT-045, INT-051, INT-061."}
+      productRequired: {range: string, multivalued: true, description: "The question ids whose element the product flags as required; the schema required list equals it. INT-040, INT-051, INT-060."}
+
+  SubmissionRead:
+    description: "A read of one submission at a form owner, and what the adapter sealed. INT-042, INT-054, INT-062."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      adapterCode: {range: CodeValue, required: true}
+      productSubmissionId: {required: true, pattern: "\\S"}
+      productFormVersion: {required: true, pattern: "\\S", description: "The version or revision on which the submission was filed. INT-040, INT-051."}
+      createdAtProduct: {range: Instant, required: true, description: "When the product received it."}
+      readAt: {range: Instant, required: true}
+      confirmedAt: {range: Instant, description: "When the adapter confirmed receipt to the product, where the product asks for one. INT-043."}
+      confirmWindow: {range: Duration, description: "The window within which the product asks for a confirmation. INT-043."}
+      readWindow: {range: Duration, description: "The window within which the product keeps the submission readable, so the adapter reads and seals within it. INT-043."}
+      answerKeys: {range: string, multivalued: true, required: true, description: "The stable ids of the product under which the answers were sealed. APP-020."}
+      answerMap: {range: AnswerKeyMapping, multivalued: true, inlined_as_list: true, description: "The pairing of each question id of the form definition with the product id it derives from, one to one. INT-040, INT-051, INT-060."}
+      receivedAt: {range: Instant, description: "The received instant of the receipt record: when the product received the submission, under APP-041, with readAt beside it. INT-042, INT-054, INT-062."}
+      integrity: {range: IntegrityDigest, inlined: true, required: true, description: "The digest the adapter computed, SHA-256 only. INT-044, APP-062."}
+      productFields: {range: OpaqueProductField, multivalued: true, inlined_as_list: true, description: "Fields of the product recorded as opaque strings, such as checksum or md5, never used as integrity. INT-044."}
+      fileRef: {range: Uuid, description: "The application file that the submission became."}
+      productState: {range: ProductStatus, description: "The state of the dossier or submission at the product, when it has one. INT-052."}
+      mappedFileState: {range: FileState, description: "The APP-030 state that the mapping gives. INT-052."}
+
+  AnswerKeyMapping:
+    description: "One question id of the form definition and the product id it derives from. INT-040, INT-051, INT-060."
+    attributes:
+      questionId: {required: true, pattern: "^[a-z][A-Za-z0-9]{0,63}$"}
+      productId: {required: true, pattern: "\\S"}
+
+  IntegrityDigest:
+    description: "A digest as an algorithm and a value. APP-062."
+    attributes:
+      algorithm: {range: IntegrityAlgorithm, required: true}
+      value: {required: true, pattern: "^[0-9a-f]{64}$"}
+
+  OpaqueProductField:
+    description: "A field of the product kept as text, never interpreted. INT-044."
+    attributes:
+      name: {required: true, pattern: "\\S"}
+      value: {required: true}
+
+  RendererConfiguration:
+    description: "How a front end configures JSON Forms to render an APP-020 form. INT-030 to INT-033."
+    attributes:
+      code: {range: CodeValue, required: true}
+      adapterCode: {range: CodeValue, required: true}
+      formUrl: {range: uri, required: true, description: "APP-020."}
+      formVersion: {required: true, pattern: "^\\S{1,64}$", description: "APP-020."}
+      schemaDialect: {range: uri, required: true, description: "The $schema of the form definition. INT-030."}
+      ajvClass: {range: AjvClass, required: true, description: "The Ajv class that the renderer injects. INT-030."}
+      ajvStrict: {range: boolean, required: true, description: "The strict option, false under INT-030."}
+      ajvFormats: {range: boolean, required: true, description: "Whether ajv-formats is added. INT-030."}
+      uiSchemaProvided: {range: boolean, required: true, description: "Whether a UI schema is given. Optional under INT-031."}
+      i18nSource: {range: CodeValue, required: true, description: "message-catalog when the labels come from the FPSOT catalog. INT-032."}
+      i18nKeyedBy: {range: CodeValue, required: true, description: "question-id under INT-032."}
+      validatedNotRendered: {range: string, multivalued: true, description: "The keywords that the renderers validate and do not lay out. INT-033."}
+
+  DatasetPublication:
+    description: "One FPSOT export described as a dataset and published through a feed or a push. INT-092, INT-095."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      adapterCode: {range: CodeValue, required: true}
+      mode: {range: OpenDataMode, required: true}
+      exportCode: {range: CodeValue, required: true, description: "The export declaration of the sibling specification, such as a PRM-100 declaration."}
+      exportRule: {range: IntegrationRuleId, required: true, description: "The rule that declares the export, such as PRM-100 or SRQ-084. INT-092."}
+      datasetIri: {range: uri, required: true, description: "The IRI of the dcat:Dataset. INT-092."}
+      licenseIri: {range: uri, required: true, description: "dct:license as an IRI. INT-092."}
+      refresh: {range: RefreshFrequency, required: true, description: "The FPSOT refresh value. INT-092."}
+      frequencyIri: {range: uri, required: true, description: "The EU frequency authority URI that dct:accrualPeriodicity carries. INT-092."}
+      portalFrequencyCode: {description: "The code of the portal, from the crosswalk, when pushed. INT-096."}
+      asOf: {range: Instant, required: true, description: "dct:modified of the distributions. INT-092, REG-084."}
+      version: {pattern: "\\S", description: "dcat:version. INT-092."}
+      distributionFormats: {range: string, multivalued: true, required: true, description: "One distribution per format. INT-092."}
+      languages: {range: IntegrationLanguageTag, multivalued: true, required: true, description: "The languages of the literals. INT-097."}
+      turtleFile: {description: "The Turtle file of the example that holds the description."}
+      portalProfileRef: {range: CodeValue, description: "Required for ckan-push."}
+      actions: {range: CkanAction, multivalued: true, description: "The Action API functions that the push called, in order. INT-095."}
+      portalUserRole: {range: PortalUserRole, description: "The role of the portal user whose token the push uses: editor of the organization of the body, never a sysadmin. Required for ckan-push. INT-095."}
+      payloadFile: {description: "The file of the example that holds the pushed package."}
+
+  ContributionRead:
+    description: "A read of contributions and results at a consultation platform, by counts and published text only. INT-102, INT-103."
+    attributes:
+      id: {identifier: true, range: Uuid, description: "DMO-021."}
+      adapterCode: {range: CodeValue, required: true}
+      platformIds: {range: string, multivalued: true, required: true, description: "The ids of the process, component and proposals at the platform, recorded on the FPSOT record. INT-103."}
+      recordRef: {range: Uuid, required: true, description: "The decision or case record that the consultation serves. INT-103."}
+      readAt: {range: Instant, required: true}
+      fieldsRead: {range: string, multivalued: true, required: true, description: "The fields read back, never an author, a name, a nickname or an email. INT-102."}
+      proposalCount: {range: integer, minimum_value: 0}
+      commentCount: {range: integer, minimum_value: 0}
+      supportCount: {range: integer, minimum_value: 0}
+
+  PortalProfile:
+    description: "What one CKAN portal requires of a pushed dataset: its CKAN version, its schema fields, its license ids, its language handling and its frequency codes. INT-096."
+    attributes:
+      code: {range: CodeValue, required: true}
+      name: {required: true, pattern: "\\S"}
+      apiBase: {range: uri, required: true}
+      ckanVersion: {required: true, pattern: "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"}
+      ckanVersionReadAt: {range: CalendarDate, required: true}
+      schemaSource: {range: uri, required: true, description: "The scheming_dataset_schema_show call or the schema file of the portal."}
+      writesAllowed: {range: boolean, required: true, description: "Whether the public API accepts writes."}
+      writeNote: {range: string}
+      languageHandling: {range: PortalLanguageHandling, required: true}
+      requiredFields: {range: PortalField, multivalued: true, inlined_as_list: true, required: true}
+      licenseIds: {range: string, multivalued: true, required: true, description: "The license_id values that the portal accepts for an FPSOT export."}
+      frequencyField: {required: true, pattern: "\\S"}
+      frequencyCodes: {range: string, multivalued: true, required: true}
+      aggregatedBy: {range: CodeValue, description: "The portal that aggregates this one, when known."}
+      note: {range: string}
+
+  PortalField:
+    description: "One required field of a portal schema. INT-096."
+    attributes:
+      name: {required: true, pattern: "\\S"}
+      kind: {range: PortalFieldKind, required: true}
+      fpsotSource: {required: true, description: "Which FPSOT value fills it, or fixed when the portal fixes it."}
+      note: {range: string}
+
+  FrequencyMapping:
+    description: "The crosswalk between the FPSOT refresh value, the EU frequency authority URI and the portal codes. A VOC-041 mapping carried as data. INT-096."
+    attributes:
+      code: {range: CodeValue, required: true}
+      euSchemeUri: {range: uri, required: true}
+      euSchemeVersion: {required: true, pattern: "\\S"}
+      rows: {range: FrequencyMappingRow, multivalued: true, inlined_as_list: true, required: true}
+
+  FrequencyMappingRow:
+    description: "One refresh value and its equivalents. INT-096."
+    attributes:
+      refresh: {range: RefreshFrequency, required: true}
+      duration: {range: Duration, description: "The ISO 8601 duration that an export declaration carries for this value, when one exists. PRM-100."}
+      euUri: {range: uri, required: true}
+      matchKind: {range: MatchKind, required: true, description: "VOC-041."}
+      openCanadaCode: {description: "The ckanext-canada frequency code."}
+      donneesQuebecCode: {description: "The Données Québec update_frequency code."}
+      montrealCode: {description: "The Montréal update_frequency code."}
+
+enums:
+  IntegrationTarget:
+    description: "The nine target pages. INT-002."
+    permissible_values:
+      notify: {}
+      json-forms: {}
+      gc-forms: {}
+      demarche-numerique: {}
+      odk: {}
+      civil-registration: {}
+      benefits: {}
+      open-data: {}
+      consultations: {}
+  AdapterDirection:
+    description: "Codes of the scheme adapter-directions, release 0.1.0. INT-004."
+    enum_uri: int:AdapterDirection
+    see_also: [https://fpsot.org/vocabularies/adapter-directions]
+    permissible_values:
+      outbound: {meaning: intdir:outbound, description: "The adapter sends records or messages of the FPSOT service to the product."}
+      inbound: {meaning: intdir:inbound, description: "The adapter receives messages or triggers from the product and forwards them to the FPSOT service."}
+      read: {meaning: intdir:read, description: "The adapter reads form descriptors, submissions, records or contributions at the product."}
+      render: {meaning: intdir:render, description: "The adapter is a renderer profile of a front end and exchanges nothing with a product."}
+  CallbackVerification:
+    description: "Codes of the scheme callback-verifications, release 0.1.0. INT-012."
+    enum_uri: int:CallbackVerification
+    see_also: [https://fpsot.org/vocabularies/callback-verifications]
+    permissible_values:
+      body-signature: {meaning: intverif:body-signature, description: "A signature over the body or the message, checked as the declared profile defines it, in constant time."}
+      bearer-token: {meaning: intverif:bearer-token, description: "A static bearer token, compared in constant time."}
+      ip-allow-list: {meaning: intverif:ip-allow-list, description: "The source address is on the list that the product publishes."}
+      none: {meaning: intverif:none, description: "The product offers no callback, or the callback is ignored and the adapter polls."}
+      mutual-tls: {meaning: intverif:mutual-tls, description: "The sender presents a client certificate that the adapter verifies, as between a country configuration and the FPSOT service."}
+  OpenDataMode:
+    description: "Codes of the scheme adapter-modes, release 0.1.0. INT-090."
+    enum_uri: int:OpenDataMode
+    see_also: [https://fpsot.org/vocabularies/adapter-modes]
+    permissible_values:
+      dcat-feed: {meaning: intmode:dcat-feed, description: "The FPSOT product serves its catalog as DCAT-AP 3."}
+      ckan-push: {meaning: intmode:ckan-push, description: "The adapter writes datasets to a CKAN portal through the Action API."}
+  RefreshFrequency:
+    description: "Codes of the scheme refresh-frequencies, release 0.1.0. INT-096."
+    enum_uri: int:RefreshFrequency
+    see_also: [https://fpsot.org/vocabularies/refresh-frequencies]
+    permissible_values:
+      continuous: {meaning: intfreq:continuous}
+      hourly: {meaning: intfreq:hourly}
+      daily: {meaning: intfreq:daily}
+      weekly: {meaning: intfreq:weekly}
+      biweekly: {meaning: intfreq:biweekly}
+      monthly: {meaning: intfreq:monthly}
+      bimonthly: {meaning: intfreq:bimonthly}
+      quarterly: {meaning: intfreq:quarterly}
+      semiannual: {meaning: intfreq:semiannual}
+      annual: {meaning: intfreq:annual}
+      biennial: {meaning: intfreq:biennial}
+      triennial: {meaning: intfreq:triennial}
+      quinquennial: {meaning: intfreq:quinquennial}
+      as-needed: {meaning: intfreq:as-needed}
+      irregular: {meaning: intfreq:irregular}
+      not-planned: {meaning: intfreq:not-planned}
+  CredentialKind:
+    description: "The kinds of credential that the targets issue. INT-014."
+    permissible_values:
+      api-key: {description: "A static key in a header, such as the ApiKey-v1 header of GC Notify or a CKAN API token."}
+      jwt-bearer-shared-secret: {description: "A short-lived JWT signed with a shared secret, such as the HS256 token of GOV.UK Notify."}
+      private-key-jwt: {description: "A JWT signed with a private key and exchanged for a short-lived access token, such as GC Forms through Zitadel."}
+      bearer-token: {description: "A static bearer token in the Authorization header, such as a Démarche Numérique token."}
+      oauth-client-credentials: {description: "OAuth 2.0 client credentials, such as an OpenCRVS system client or an OpenSPP client."}
+      session-token: {description: "A token from a session endpoint, such as ODK Central sessions."}
+      app-user-key: {description: "A key in the URL prefix of a limited user, such as an ODK app user."}
+      api-credentials: {description: "A key and secret exchanged at a sign-in endpoint, such as Decidim API credentials."}
+      oauth-pkce: {description: "An OAuth 2.0 authorization code with PKCE, for participant-facing reads."}
+      pre-shared-token: {description: "A pre-shared token, such as the DCI server tokens of OpenSPP."}
+      signed-envelope: {description: "A signature over each message, verified against published keys, as DCI and G2P Connect do."}
+      none: {description: "No credential: a public read, or a renderer."}
+  TargetLicense:
+    description: "The licenses of the pinned products, as SPDX identifiers. INT-019."
+    permissible_values:
+      MIT: {}
+      MPL-2.0: {}
+      LGPL-3.0-only: {}
+      AGPL-3.0-only: {}
+      Apache-2.0: {}
+      BSD-2-Clause: {}
+      CC0-1.0: {}
+      CC-BY-4.0: {}
+      CC-BY-SA-4.0: {}
+      not-asserted: {description: "The repository states no license that a reader could check."}
+  EndpointMethod:
+    description: "How the adapter calls the endpoint."
+    permissible_values:
+      GET: {}
+      POST: {}
+      PUT: {}
+      PATCH: {}
+      DELETE: {}
+      QUERY: {description: "A GraphQL query."}
+      MUTATION: {description: "A GraphQL mutation."}
+      ACTION: {description: "A CKAN Action API function."}
+      RECEIVE: {description: "An endpoint that the adapter serves and the product calls."}
+  FpsotEnumeration:
+    description: "The enumerations of the imported models that a status mapping may target. INT-016."
+    permissible_values:
+      DeliveryStatus: {description: "APP-087."}
+      FileState: {description: "APP-030."}
+      FormStatus: {description: "APP-021."}
+      PaymentStatus: {description: "FEE-042, FEE-043."}
+      OrderStatus: {description: "FEE-045."}
+  ExchangeKind:
+    description: "What an exchange was. INT-012, INT-013."
+    permissible_values:
+      send: {}
+      callback-received: {}
+      callback-rejected: {}
+      re-read: {}
+      poll: {}
+      submission-read: {}
+      record-forwarded: {}
+      trigger-received: {}
+      action-confirmed: {}
+      dataset-published: {}
+      contribution-read: {}
+      proposal-posted: {}
+  ExchangeOutcome:
+    description: "What the adapter did with an exchange. INT-012."
+    permissible_values:
+      hint-recorded: {description: "The callback was stored as a hint and changed nothing."}
+      rejected: {description: "The callback failed its verification and changed nothing."}
+      duplicate: {description: "The callback id was seen before and changed nothing."}
+      applied: {description: "The re-read changed a status or a state."}
+      no-change: {description: "The re-read found the same status."}
+      accepted: {description: "The adapter accepted the action at the product with its dedicated client."}
+      rejected-at-product: {description: "The adapter rejected the action at the product with its dedicated client."}
+  IntegrityAlgorithm:
+    description: "The only digest FPSOT uses. APP-062."
+    permissible_values:
+      SHA-256: {}
+  AjvClass:
+    description: "The Ajv class that a renderer injects. INT-030."
+    permissible_values:
+      Ajv: {description: "The default draft-07 class."}
+      Ajv2019: {}
+      Ajv2020: {description: "The class for JSON Schema 2020-12, required by INT-030."}
+  CkanAction:
+    description: "The Action API functions that a push may call. INT-095."
+    permissible_values:
+      scheming_dataset_schema_show: {}
+      package_show: {}
+      package_search: {}
+      package_create: {}
+      package_patch: {}
+      package_revise: {}
+      package_update: {description: "Destructive. Never called by a conformant adapter. INT-095."}
+      resource_create: {}
+      resource_patch: {}
+      resource_update: {description: "Destructive on the resource. Never called by a conformant adapter. INT-095."}
+  PortalUserRole:
+    description: "The role of the dedicated portal user of a push. INT-095."
+    permissible_values:
+      editor: {description: "Editor of the organization of the body, the role that a push needs."}
+      admin: {description: "Administrator of the organization of the body; wider than a push needs."}
+      member: {description: "Member of the organization; cannot write."}
+      sysadmin: {description: "Portal-wide rights. Never used by a conformant push. INT-095."}
+  PersonalisationKind:
+    description: "What kind of value a personalization key carries. INT-023."
+    permissible_values:
+      reference: {description: "A reference of the file or the notice, with no personal information."}
+      date: {description: "A date or a deadline."}
+      link: {description: "A full link on a domain of the body. APP-086."}
+      label: {description: "A short label from the message catalog, such as the name of a program."}
+  PortalLanguageHandling:
+    description: "How a portal carries languages. INT-097."
+    permissible_values:
+      fluent-en-fr: {description: "Fluent fields with one text per language, such as title_translated."}
+      single-language-field: {description: "One text and a language field, such as language FR or FR_EN."}
+  PortalFieldKind:
+    description: "The kind of a portal field."
+    permissible_values:
+      text: {}
+      fluent-text: {}
+      choice: {}
+      multiple-choice: {}
+      date: {}
+      boolean: {}
+      tags: {}
+      fluent-tags: {}
+  MatchKind:
+    description: "The SKOS mapping property of a crosswalk row. VOC-041."
+    permissible_values:
+      exact-match: {}
+      close-match: {}
+      broad-match: {}
+      narrow-match: {}
+      related-match: {}

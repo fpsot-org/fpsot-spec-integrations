@@ -1,0 +1,151 @@
+= Consultations
+include::_fpsot-terms.adoc[]
+
+Decidim is a participation platform that an association maintains since 2019.
+The consultation platform of the Québec government states that it runs on it.
+Its GraphQL {abbr-api-first} at `POST /api` is public for reads.
+Writes need either an OAuth application with PKCE or machine credentials that carry administrative rights.
+Each mutation seen acts inside one component, such as the proposals of a process.
+None creates a space.
+
+This page sets Decidim as the main contract and Consul Democracy as a read-only annex.
+A consultation under the decisions or the case specification maps onto a process that an administrator created.
+That process holds a proposals component.
+The adapter posts proposals and reads counts and published text back.
+It never copies the identity of an author out of the platform.
+
+== Pinned version
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Product |Tag |Commit |Date read |License
+|Decidim, decidim/decidim |v0.32.3 |`3f3c20683d32562dc2c4aa88ec7076f16ceeea77` |2026-12-12 |AGPL-3.0
+|Consul Democracy, consuldemocracy/consuldemocracy |2.6.1 |`0f268cbe6c1253fc13f4f2fc0613f032e8a502a5` |2026-12-12 |AGPL-3.0
+|===
+
+The pinned Decidim ships the locales `en`, `fr` and `fr-CA` in `decidim-core/config/locales`.
+Its security policy covers the last two minor versions, 0.32.x and 0.31.x on the date read.
+Machine credentials sign in at `/api/sign_in` and sign out at `DELETE /api/sign_out`.
+An OAuth application carries the scopes `api:read` and `api:write`.
+It sends the token as a bearer and the client id in `X-Jwt-Aud`.
+The default rate limit is one hundred requests a minute per address.
+
+Consul Democracy serves a read-only GraphQL {abbr-api} at `/graphql`.
+It gives twenty-five items a page at a depth of eight, with types that each instance defines.
+Both licenses have a network-use clause, and question 7 for counsel asks who it reaches.
+
+== Adapter contract
+
+[[INT-100]]
+*INT-100.* An adapter MUST follow the pin of Decidim and its GraphQL {abbr-api} at `/api`.
+Machine writes MUST use the credentials of `/api/sign_in`, kept in a secret store under SEC-020, SEC-022 and SEC-023.
+Participant-facing reads MUST use an OAuth application with PKCE and the scope `api:read`, never the machine credentials, under INT-014.
+Public reads MAY use the unauthenticated {abbr-api}.
+The adapter MUST stay under the rate limit of the instance.
+
+Those credentials carry the rights of an administrator.
+A read with them is one credential for two jobs.
+
+[[INT-101]]
+*INT-101.* A consultation under DEC-040 or CAS-083 MUST map onto a participatory process that an administrator created.
+That process MUST hold a proposals component.
+The adapter MUST post proposals into that component and MUST NOT create a space, a process or a component.
+The adapter MUST hold an idempotency key for each proposal it posts, under INT-013.
+It MUST store the proposal id that the platform returns.
+Before any resend, it MUST search the component for that stored id, since the mutation carries no idempotency field.
+
+The mutations of the pinned release act inside components.
+A process holds the dates, the phases and the rules that the administrator set.
+
+[[INT-102]]
+*INT-102.* The adapter MUST read back counts and published text only: proposals, comments, supports, meetings and results.
+It MUST NOT copy an author name, nickname, email or avatar out of the platform, under INT-015.
+It MAY read the nightly export of `/open-data/download` instead of the {abbr-api}, under the same rule.
+
+The proposal serializer of the pinned release writes author fields into the export.
+The adapter drops them before anything reaches the {abbr-fpsot-first} record.
+
+[[INT-103]]
+*INT-103.* The adapter MUST record the ids of the process, the component and each proposal.
+They go on the decision or case record it serves.
+The {abbr-fpsot} record MUST hold a copy of the counts and the published results, under INT-010.
+The instance MUST have a French and an English locale present, such as `fr-CA` and `en`, under INT-017.
+An adapter for Consul Democracy MUST read only, through the public GraphQL {abbr-api} of the pin.
+It MUST hand a proposal off out of band.
+
+Consul Democracy has no write {abbr-api} and each deployment is a fork.
+The contract pins the fields that the adapter reads, not a version of the types.
+
+== Mapping to FPSOT rules
+
+[cols="2,1,3",options="header"]
+|===
+|Record or act |Rule |What the adapter does
+|The consultation |DEC-040, CAS-083 |A process with a proposals component, named on the record by its ids.
+|The results |INT-010 |Counts and published text copied onto the record.
+|Contributions |CAS-076 |An exhibit of the record where the body relies on them, as published text with no author.
+|Credentials |INT-014, SEC-020, SEC-022, SEC-023 |Machine credentials for writes, OAuth for participant reads.
+|Idempotency |INT-013 |One key per posted proposal, held by the adapter, with a search of the component before a resend.
+|===
+
+== Conformance remarks
+
+A test can post a proposal, lose the answer and run the resend with the same key.
+It expects the search to find the stored id and one proposal.
+It can read a proposal and expect no author field in the record.
+It can try a space mutation and expect the check to refuse the declaration.
+The example `examples/decidim-proposals/` shows a posted proposal and a read of counts and text.
+
+== Jurisdiction note
+
+The platform that the Québec government offers to public bodies and what it shares of participants live in `jurisdictions/ca/qc.yaml`.
+Its {abbr-api} path answered 403 to a plain request on the date read.
+The research found no federal target, and the vendor of the platform of Montréal is unknown [unverified].
+Question 6 for counsel asks about contributions read back without their author.
+
+== Comparison
+
+Cap Collectif is a commercial hosted platform whose source repository is under AGPL-3.0.
+Go Vocal and EngagementHQ are commercial platforms with no published code read.
+None is a target of this release.
+
+== Known gaps
+
+* Nobody read which Decidim release introduced the {abbr-api} mutations and the machine credentials [unverified].
+* One public instance gave the exact mutation names of the pinned release, and no second instance confirmed them.
+* Nobody read the file list of the nightly export and its anonymization rules [unverified].
+* The feature pages of Consul Democracy beyond the GraphQL and update pages were not reached.
+* The governance page of Decidim returned 404.
+* The documentation of Decidim has no versioned address for its API pages.
+The references point at the `develop` pages with dated archived copies.
+
+== References
+
+=== Informative
+
+* link:https://docs.decidim.org/en/develop/develop/api/authentication[Decidim documentation: API authentication], Decidim, read 2026-12-12. link:https://web.archive.org/web/20260805040645/https://docs.decidim.org/en/develop/develop/api/authentication[Archived copy of 2026-08-05, older than the text read]
+* link:https://docs.decidim.org/en/develop/develop/api[Decidim documentation: API], Decidim, read 2026-12-12. link:https://web.archive.org/web/20260417035552/https://docs.decidim.org/en/develop/develop/api/[Archived copy of 2026-04-17, older than the text read]
+* link:https://docs.decidim.org/en/develop/open-data[Decidim documentation: Open data], Decidim, read 2026-12-12. link:https://web.archive.org/web/20210515143112/https://docs.decidim.org/en/develop/open-data/[Archived copy of 2021-05-15, older than the text read]
+* link:https://docs.decidim.org/en/develop/admin/spaces/processes/components[Decidim documentation: Components of a process], Decidim, read 2026-12-12. link:https://web.archive.org/web/20260812153839/https://docs.decidim.org/en/develop/admin/spaces/processes/components[Archived copy of 2026-08-12, older than the text read]
+* link:https://meta.decidim.org/api/docs/operation/mutation[Mutation, GraphQL documentation of meta.decidim.org], Decidim, read 2026-12-12. link:https://web.archive.org/web/20251215123455/https://meta.decidim.org/api/docs/operation/mutation[Archived copy of 2025-12-15, older than the text read]
+* link:https://raw.githubusercontent.com/decidim/decidim/3f3c20683d32562dc2c4aa88ec7076f16ceeea77/SECURITY.md[SECURITY.md of Decidim], Decidim, tag v0.32.3, commit 3f3c206, read 2026-12-12.
+* link:https://raw.githubusercontent.com/decidim/decidim/3f3c20683d32562dc2c4aa88ec7076f16ceeea77/decidim-proposals/lib/decidim/proposals/proposal_serializer.rb[decidim-proposals/lib/decidim/proposals/proposal_serializer.rb of Decidim], Decidim, tag v0.32.3, commit 3f3c206, read 2026-12-12.
+* link:https://github.com/decidim/decidim/releases/tag/v0.32.3[Decidim v0.32.3, release], Decidim, 2026-11-24, read 2026-12-12. link:https://web.archive.org/web/20261202100002/https://github.com/decidim/decidim/releases/tag/v0.32.3[Archived copy of 2026-12-02, older than the page read]
+* link:https://decidim.org/about[About Decidim], Decidim, read 2026-12-12. link:https://web.archive.org/web/20261121075745/https://decidim.org/about[Archived copy of 2026-11-21, older than the text read]
+* link:https://consultation.quebec.ca/pages/faq?locale=en[Frequently asked questions, consultation platform of the Government of Québec], Gouvernement du Québec, read 2026-12-12. link:https://web.archive.org/web/20260707133428/https://consultation.quebec.ca/pages/faq?locale=en[Archived copy of 2026-07-07, older than the text read]
+* link:https://www.quebec.ca/gouvernement/services-organisations-publiques/services-transformation-numerique/plateforme-gouvernementale-consultation-publique[Plateforme gouvernementale de consultation publique], Québec.ca, 2026-03-19, read 2026-12-12. link:https://web.archive.org/web/20261214021910/https://www.quebec.ca/gouvernement/services-organisations-publiques/services-transformation-numerique/plateforme-gouvernementale-consultation-publique[Archived copy]
+* link:https://montreal.ca/services/realisons-montreal[Réalisons Montréal], Ville de Montréal, read 2026-12-12. link:https://web.archive.org/web/20260613213908/https://montreal.ca/services/realisons-montreal[Archived copy of 2026-06-13, older than the text read]
+* link:https://docs.consuldemocracy.org/tech_docs/features/graphql[Consul Democracy documentation: GraphQL API], Consul Democracy Foundation, read 2026-12-12. link:https://web.archive.org/web/20260314200027/https://docs.consuldemocracy.org/tech_docs/features/graphql[Archived copy of 2026-03-14, older than the text read]
+* link:https://docs.consuldemocracy.org/tech_docs/getting_started/update[Consul Democracy documentation: Update], Consul Democracy Foundation, read 2026-12-12. link:https://web.archive.org/web/20260314201039/https://docs.consuldemocracy.org/tech_docs/getting_started/update[Archived copy of 2026-03-14, older than the text read]
+* link:https://github.com/consuldemocracy/consuldemocracy/releases/tag/2.6.1[Consul Democracy 2.6.1, release], Consul Democracy Foundation, 2026-10-08, read 2026-12-12. link:https://web.archive.org/web/20261009054622/https://github.com/consuldemocracy/consuldemocracy/releases/tag/2.6.1[Archived copy of 2026-10-09, older than the page read]
+* link:https://consuldemocracy.org/the-foundation/[The Foundation], Consul Democracy Foundation, read 2026-12-12. link:https://web.archive.org/web/20261208152134/https://consuldemocracy.org/the-foundation/[Archived copy of 2026-12-08, older than the text read]
+* link:https://developers.cap-collectif.com/[Cap Collectif developer documentation], Cap Collectif, read 2026-12-12. link:https://web.archive.org/web/20241128222535/https://developers.cap-collectif.com/[Archived copy of 2024-11-28, older than the text read]
+* link:https://www.govocal.com/news/citizenlab-rebrands-to-go-vocal[CitizenLab rebrands to Go Vocal], Go Vocal, read 2026-12-12. link:https://web.archive.org/web/20260807113840/https://www.govocal.com/news/citizenlab-rebrands-to-go-vocal[Archived copy of 2026-08-07, older than the text read]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-14 |First version.
+|===

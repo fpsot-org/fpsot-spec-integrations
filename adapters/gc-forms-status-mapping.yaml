@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mapping of the gc-forms page (INT-016, INT-040): the template version statuses of
+# GC Forms onto the FormStatus of APP-021. The adapter stores the product status beside the
+# mapped value and never replaces it.
+statusMappings:
+  - code: gc-forms-template-version
+    target: gc-forms
+    product: GC Forms
+    productField: TemplateVersionSnapshot.status
+    fpsotEnumeration: FormStatus
+    owningRule: APP-021
+    rows:
+      - {productStatus: DRAFT, fpsotValue: draft}
+      - {productStatus: PUBLISHED, fpsotValue: active}
+      - {productStatus: SUPERSEDED, fpsotValue: retired, note: "A superseded version still serves the submissions filed on it, as APP-021 asks of a retired version."}

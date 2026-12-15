@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The status mappings of the demarche-numerique page (INT-016, INT-051, INT-052): the DossierState of
+# the GraphQL schema at the pinned commit onto the file states of APP-030, and the revision state of
+# a démarche onto the FormStatus of APP-021. The adapter stores the product state beside the mapped
+# value and never replaces it. A decided dossier also carries a decision outcome of DEC-024 that
+# this table does not set. Each row whose APP meaning is narrower than the product word says so in
+# its note; the page lists those rows for the owners of the applications specification.
+statusMappings:
+  - code: demarche-numerique-dossier-state
+    target: demarche-numerique
+    product: Démarche Numérique
+    productField: DossierState
+    fpsotEnumeration: FileState
+    owningRule: APP-030
+    rows:
+      - {productStatus: en_construction, fpsotValue: submitted, note: "The body has received the dossier, and the applicant may still edit it; APP-030 submitted means received and not yet reviewed. The adapter seals a FileVersion at each application_updated event while the dossier stays in this state (INT-054)."}
+      - {productStatus: en_instruction, fpsotValue: in-review}
+      - {productStatus: accepte, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome granted."}
+      - {productStatus: refuse, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome refused."}
+      - {productStatus: sans_suite, fpsotValue: withdrawn, note: "Narrower in APP: classé sans suite covers an inadmissible, abandoned, duplicate or withdrawn dossier, while APP-030 withdrawn means that the applicant withdrew before a decision. The adapter keeps sans_suite and the motivation of the product beside the state. Whether withdrawn or a new APP value fits is a question for the French review and the applications owners (TERMS-NEEDED, decision 20)."}
+  - code: demarche-numerique-revision
+    target: demarche-numerique
+    product: Démarche Numérique
+    productField: Revision as the activeRevision or a past revision of the démarche
+    fpsotEnumeration: FormStatus
+    owningRule: APP-021
+    rows:
+      - {productStatus: draftRevision, fpsotValue: draft, note: "The revision that the administrator edits and has not published."}
+      - {productStatus: activeRevision, fpsotValue: active, note: "The revision on which new dossiers are filed."}
+      - {productStatus: pastRevision, fpsotValue: retired, note: "A revision that a newer one replaced; the dossiers filed on it keep it."}

@@ -1,0 +1,23 @@
+{
+  "specversion": "1.0",
+  "id": "019b1000-0000-7000-8000-000000000905",
+  "source": "https://decisions.ville-exemple.example/integrations",
+  "type": "org.fpsot.integrations.contribution.read",
+  "subject": "019b1000-0000-7000-8000-000000000902",
+  "time": "2026-12-12T06:00:00Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "adapterCode": "decidim-reader",
+    "target": "consultations",
+    "exchangeId": "019b1000-0000-7000-8000-000000000903",
+    "at": "2026-12-12T06:00:00Z",
+    "contributionReadId": "019b1000-0000-7000-8000-000000000904",
+    "recordId": "019b1000-0000-7000-8000-000000000902",
+    "proposalCount": 2,
+    "commentCount": 37,
+    "actor": {
+      "actorId": "svc-integrations-0001",
+      "role": "adapter"
+    }
+  }
+}

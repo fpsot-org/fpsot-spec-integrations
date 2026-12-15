@@ -1,0 +1,184 @@
+= Démarche Numérique
+include::_fpsot-terms.adoc[]
+
+Démarche Numérique est la plateforme de formulaires et de dossiers de l’État français.
+Elle se nommait demarches-simplifiees.fr.
+
+Un organisme rédige une démarche, et chaque dossier qu’un demandeur dépose suit une révision de celle-ci.
+Son {abbr-api-first} GraphQL expose les descripteurs de chaque révision, les dossiers et leur état.
+Ses appels de retour (webhooks) suivent le schéma Standard Webhooks.
+C’est une signature sur le corps brut, avec une fenêtre de cinq minutes.
+C’est la seule correspondance exacte de FEE-070 parmi les propriétaires de formulaire de cette spécification.
+
+Cette page fixe un adaptateur en lecture pour un propriétaire du formulaire.
+Elle est une cible de comparaison pour le Québec et une cible d’exploitation pour un organisme français.
+L’adaptateur lit une révision en une {term-form-definition} et chaque dossier en réponses scellées.
+Il met l’état du dossier en correspondance avec APP-030.
+Il n’écrit rien dans une démarche.
+
+== Version épinglée
+
+[cols="2,1,3,1,1",options="header"]
+|===
+|Produit |Étiquette |Commit |Date de lecture |Licence
+|Démarche Numérique, demarches-simplifiees/demarches-simplifiees.fr |2026-12-08-01 |`6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701` |2026-12-12 |AGPL-3.0
+|Standard Webhooks, standard-webhooks/standard-webhooks |none |`d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf` |2026-12-12 |non déclarée
+|===
+
+Le dépôt vit maintenant à `demarche-numerique/demarche.numerique.gouv.fr`, constaté le 2026-12-13.
+L’ancien nom y redirige, et le commit épinglé se résout sous les deux.
+Le schéma `app/graphql/schema.graphql` du commit épinglé définit `DossierState` avec cinq valeurs : `en_construction`, `en_instruction`, `accepte`, `refuse` et `sans_suite`.
+Il définit quarante-deux types qui implémentent `ChampDescriptor`.
+Le point d’accès est `/api/v2/graphql` avec l’en-tête `Authorization: Bearer token=<token>`.
+Les jetons créés à partir du 2026-07-01 exigent une liste d’adresses autorisées.
+
+La licence a une clause d’usage en réseau, et la question 7 pour les conseillers juridiques demande qui elle atteint.
+
+== Contrat d’adaptateur
+
+[[INT-050]]
+*INT-050.* L’adaptateur DOIT appeler l’{abbr-api} GraphQL v2 de l’épingle.
+Son jeton DOIT porter des droits de lecture seulement, sur les démarches qu’il lit et aucune autre.
+Il DOIT enregistrer les adresses depuis lesquelles il appelle, puisque le produit exige une liste d’adresses pour les nouveaux jetons.
+Le jeton DOIT vivre dans un coffre de secrets, selon SEC-020, SEC-022, SEC-023 et INT-014.
+
+Quand l’adaptateur enregistre son webhook par la mutation `webhookCreer`, il DOIT employer une fois un jeton d’écriture distinct.
+Cela suit INT-014.
+Si un jeton de lecture peut créer un webhook n’a pas été lu [à vérifier].
+
+[[INT-051]]
+*INT-051.* L’adaptateur DOIT lire les `champDescriptors` d’une révision et produire une {term-form-definition} selon APP-020.
+Le schéma DOIT tenir une propriété par descripteur, par un identifiant stable dérivé de l’`id` du descripteur.
+Il DOIT prendre `required` de l’indicateur `required` du descripteur.
+L’adaptateur DOIT déclarer les types de descripteur qu’il ne porte pas, selon INT-061.
+Un dossier DOIT garder la révision sur laquelle le demandeur l’a déposé comme version de formulaire, selon APP-021.
+
+L’adaptateur DOIT mettre l’état de révision en correspondance par la seconde table de `adapters/demarche-numerique-status-mapping.yaml`.
+La révision active devient `active`, une révision passée `retired` et une révision non publiée `draft`.
+
+L’adaptateur DOIT dériver les identifiants un à un.
+Il DOIT garder l’appariement de chaque identifiant de question avec son identifiant de descripteur.
+Le produit ne tient ni finalité ni profil pour un champ, ni avis de collecte.
+L’organisme DOIT tenir une surcouche indexée par identifiant de descripteur.
+La surcouche fournit la `purpose` d’APP-023, les `profiles` et l’avis de collecte de la définition de formulaire.
+L’adaptateur DOIT refuser une révision qui tient un descripteur absent de la surcouche.
+
+Le produit épingle chaque dossier à sa révision, et un identifiant de descripteur correspond à une révision.
+L’identifiant dérivé d’un descripteur commence par une lettre, comme `champ` devant un nombre.
+Il respecte alors APP-020.
+
+[[INT-052]]
+*INT-052.* L’adaptateur DOIT mettre `DossierState` en correspondance avec l’état de dossier d’APP-030 par la table de `adapters/demarche-numerique-status-mapping.yaml`.
+Il DOIT stocker l’état du produit à côté de la valeur mise en correspondance, selon INT-016.
+Un dossier décidé DOIT aussi donner un enregistrement de décision selon DEC-040 dont la table ne fixe pas l’issue.
+
+[cols="1,1,2",options="header"]
+|===
+|`DossierState` |État APP-030 |Note
+|`en_construction` |`submitted` |Le demandeur peut encore modifier; l’organisme l’a reçu.
+|`en_instruction` |`in-review` |
+|`accepte` |`decided` |Enregistrement de décision avec l’issue accordée.
+|`refuse` |`decided` |Enregistrement de décision avec l’issue refusée.
+|`sans_suite` |`withdrawn` |Plus étroit dans APP : le mot du produit couvre un dossier irrecevable, abandonné, en double ou retiré, alors qu’APP-030 `withdrawn` signifie que le demandeur s’est retiré. L’adaptateur garde `sans_suite` et la `motivation` à côté de l’état.
+|===
+
+Deux lignes donnent à un état APP un sens plus étroit que le mot du produit, `en_construction` et `sans_suite`.
+Les lacunes connues les énumèrent pour les responsables de la spécification sur les demandes.
+
+[[INT-053]]
+*INT-053.* L’adaptateur DOIT vérifier chaque appel de retour selon le schéma Standard Webhooks de l’épingle.
+Il DOIT calculer le HMAC-SHA256 sur `webhook-id`, `webhook-timestamp` et le corps brut, dans cet ordre avec des points entre eux.
+La clé est la partie base64 du secret après `whsec_`.
+L’en-tête `webhook-signature` PEUT tenir plusieurs signatures `v1,` séparées par des espaces.
+L’adaptateur DOIT accepter le lot quand l’une d’elles correspond en temps constant.
+
+Il DOIT rejeter un horodatage éloigné de plus de cinq minutes, dans le passé comme dans le futur.
+Il DOIT ensuite lire le dossier par la requête `dossier` et fixer l’état à partir de cette lecture, selon INT-012.
+Un appel de retour seul NE DOIT PAS changer un état.
+
+Le produit envoie des lots de un à cent événements avec une `sequence`, un `type` et un `application_number`.
+Il réessaie sur vingt-quatre heures et désactive un webhook après dix échecs consécutifs.
+Il garde les événements sept jours, et le filtre `updatedSince` resynchronise un événement manqué.
+
+[[INT-054]]
+*INT-054.* L’adaptateur DOIT sceller les réponses d’un dossier comme version de dossier selon APP-037, par `champDescriptorId`.
+Chaque version de dossier DOIT avoir un reçu selon APP-040 à APP-042, dans un format de LOG-010.
+Tant que le dossier est `en_construction`, l’adaptateur DOIT sceller une nouvelle version de dossier à chaque événement `application_updated`.
+Il DOIT en sceller une dernière quand le dossier atteint `en_instruction`.
+
+L’instant de réception du reçu DOIT être l’instant auquel le produit a reçu le dossier, selon APP-041.
+L’instant de la lecture reste à côté.
+Le produit avise lui-même le demandeur.
+L’adaptateur DOIT consigner cet avis comme l’accusé de réception qu’APP-043 demande.
+Il DOIT calculer une empreinte SHA-256 de chaque pièce jointe qu’il télécharge, selon APP-062.
+
+Les libellés du produit sont en français.
+L’adaptateur DOIT prendre les libellés anglais dans le catalogue de messages du service de la {abbr-fpsot-first}, selon APP-025 et INT-017.
+
+== Correspondance avec les règles FPSOT
+
+[cols="2,1,3",options="header"]
+|===
+|Enregistrement ou acte |Règle |Ce que fait l’adaptateur
+|La définition de formulaire |APP-020 |Descripteurs de révision vers `FormDefinition` avec un schéma 2020-12 généré.
+|Immuabilité des versions |APP-021 |Un dossier garde sa révision.
+|États de dossier |APP-030 |`DossierState` mis en correspondance, état du produit gardé à côté.
+|Décisions |DEC-040 |`accepte` et `refuse` donnent un enregistrement de décision.
+|Appels de retour (webhooks) |FEE-070, INT-012 |Signature sur le corps brut, fenêtre de cinq minutes, puis la lecture du dossier.
+|Soumission scellée |APP-037, APP-040 à APP-042, LOG-010 |Une version de dossier par mise à jour tant que le dossier est modifiable, un reçu avec l’instant de réception du produit, empreintes SHA-256 selon APP-062.
+|Finalité, profils et avis de collecte |APP-023, APP-025 |De la surcouche de l’organisme, indexée par identifiant de descripteur.
+|Libellés |APP-025, LOC-020 |Le français du produit, l’anglais du catalogue.
+|===
+
+== Remarques de conformité
+
+Un test peut enregistrer un webhook sur une démarche de test et rejouer un lot signé avec un horodatage périmé.
+Il attend un rejet et aucun changement d’état.
+Il peut rejouer un lot valide et attendre aucun changement d’état avant la lecture du dossier.
+L’exemple `examples/demarche-numerique-read/` montre la lecture des descripteurs, l’appel de retour vérifié, celui rejeté et la lecture du dossier.
+
+== Note juridictionnelle
+
+Qui peut utiliser la plateforme et où elle héberge ses données vit dans `jurisdictions/fr.yaml`.
+La plateforme est d’abord française, et les pages lues ne nomment aucun organisme québécois comme utilisateur.
+
+== Comparaison
+
+Cette page est la cible de comparaison des propriétaires de formulaire pour le Québec.
+GC Forms n’a aucun appel de retour et une enveloppe chiffrée.
+Démarche Numérique a un appel de retour signé et une lecture GraphQL.
+Les deux épinglent une version de formulaire et les deux indexent les réponses par un identifiant stable.
+
+== Lacunes connues
+
+* Personne n’a lu les mutations qui créent ou modifient une démarche [à vérifier].
+Cette page fixe donc un adaptateur en lecture seulement.
+* La déclaration d’accessibilité dit « partiellement conforme », et la recherche n’en a pas extrait le taux.
+* Personne n’a lu si l’interface publique offre l’anglais aux demandeurs.
+Le code tient une locale `en`.
+* La forme française de `sans_suite` et son état APP attendent la révision française et les responsables des demandes.
+Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` rétrécissent le sens du mot du produit.
+* Si un jeton de lecture seule peut enregistrer un webhook n’a pas été lu [à vérifier].
+
+== Références
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/demarches-simplifiees/demarches-simplifiees.fr/6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701/app/graphql/schema.graphql[app/graphql/schema.graphql de Démarche Numérique], DINUM, étiquette 2026-12-08-01, commit 6afb239, lu le 2026-12-12. link:https://web.archive.org/web/20261214022835/https://raw.githubusercontent.com/demarches-simplifiees/demarches-simplifiees.fr/6afb239d8f6fb24b3e02ca365ce7b27b8fd9a701/app/graphql/schema.graphql[Copie archivée]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/point-dentree-et-schema-graphql[Point d'entrée et schéma GraphQL], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260606072751/https://doc.demarches-simplifiees.fr/api-graphql/point-dentree-et-schema-graphql[Copie archivée du 2026-06-06, antérieure au texte lu]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/jeton-dauthentification[Jeton d'authentification], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260722143810/https://doc.demarches-simplifiees.fr/api-graphql/jeton-dauthentification[Copie archivée du 2026-07-22, antérieure au texte lu]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/les-queries/getdemarchedescriptor[getDemarcheDescriptor], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260606075831/https://doc.demarches-simplifiees.fr/api-graphql/les-queries/getdemarchedescriptor[Copie archivée du 2026-06-06, antérieure au texte lu]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/webhooks/recevoir-les-notifications[Recevoir les notifications], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20261214020910/https://doc.demarches-simplifiees.fr/api-graphql/webhooks/recevoir-les-notifications[Copie archivée]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/webhooks/gerer-ses-webhooks[Gérer ses webhooks], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20261214021015/https://doc.demarches-simplifiees.fr/api-graphql/webhooks/gerer-ses-webhooks[Copie archivée]
+* link:https://doc.demarches-simplifiees.fr/api-graphql/les-mutations/modifier-letat-dun-dossier[Modifier l'état d'un dossier], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260606070107/https://doc.demarches-simplifiees.fr/api-graphql/les-mutations/modifier-letat-dun-dossier[Copie archivée du 2026-06-06, antérieure au texte lu]
+* link:https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/expiration-et-suppression-des-dossiers[Expiration et suppression des dossiers], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260720191753/https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/expiration-et-suppression-des-dossiers[Copie archivée du 2026-07-20, antérieure au texte lu]
+* link:https://www.demarches-simplifiees.fr/declaration-accessibilite[Déclaration d'accessibilité], DINUM, lu le 2026-12-12. link:https://web.archive.org/web/20260722143604/https://www.demarches-simplifiees.fr/declaration-accessibilite[Copie archivée du 2026-07-22, antérieure au texte lu]
+* link:https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/d897a9ffdcbb694d8b7fcfbbe18aba43fe0dbddf/spec/standard-webhooks.md[Standard Webhooks specification], Standard Webhooks, commit d897a9f, 2026-12-04, lu le 2026-12-12.
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-14 |Première version.
+|===

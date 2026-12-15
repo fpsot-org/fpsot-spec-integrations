@@ -1,0 +1,34 @@
+# Comparison data. The format is defined by fpsot-spec-doc (model/jurisdiction.yaml).
+# The federal rows describe hosted products of the Government of Canada and federal open-data
+# instruments. The terms, features and security pages of GC Notify and GC Forms were read on
+# 2026-12-12. The Directive on Open Government and the Policy on Service and Digital answered 403
+# to automated readers, so their rows rest on their archived copies only and are marked to be
+# verified. This file is informational and not legal advice.
+code: CA
+name: {en: Canada, fr: Canada}
+rows:
+  - id: INT-018
+    text: {en: "GC Notify is offered to federal public servants, who open an account with a government email address; the terms allow non-emergency, unclassified or Protected A information only, and place the duty to answer access and privacy requests and to obtain consent on the sending organization. GC Forms is available to Canadian federal departments and agencies, up to Protected B, and its terms require publication in both official languages.", fr: "GC Notify est offert aux fonctionnaires fédéraux, qui ouvrent un compte avec une adresse de courriel gouvernementale; les conditions n’admettent que des renseignements non urgents, non classifiés ou Protégé A, et placent sur l’organisation émettrice le devoir de répondre aux demandes d’accès et de protection des renseignements personnels et d’obtenir le consentement. GC Forms est offert aux ministères et organismes fédéraux canadiens, jusqu’à Protégé B, et ses conditions exigent la publication dans les deux langues officielles."}
+    status: stricter
+    source: {title: "Terms of use, GC Notify; Terms of use, GC Forms", date: "2026-12-12", url: "https://notification.canada.ca/terms", archive: "https://web.archive.org/web/20261003005850/https://notification.canada.ca/terms"}
+    last_checked: "2026-12-12"
+  - id: INT-003
+    text: {en: "GC Notify states that its data is stored in Canada on infrastructure of a cloud provider, under a Protected B, medium integrity, medium availability profile with an authority to operate renewed in 2026; personal information is kept for at most ten days, and only statistics remain after seven. The hosting region and the residency of GC Forms were not stated on the pages read. To be verified.", fr: "GC Notify déclare que ses données sont stockées au Canada sur l’infrastructure d’un fournisseur infonuagique, sous un profil Protégé B, intégrité moyenne, disponibilité moyenne, avec une autorisation d’exploiter renouvelée en 2026; les renseignements personnels sont gardés au plus dix jours, et seules des statistiques demeurent après sept. La région d’hébergement et la résidence de GC Forms n’étaient pas indiquées sur les pages lues. À vérifier."}
+    status: same
+    source: {title: "Security, GC Notify; Features, GC Notify", date: "2026-12-12", url: "https://notification.canada.ca/security", archive: "https://web.archive.org/web/20261003005850/https://notification.canada.ca/security"}
+    last_checked: "2026-12-12"
+  - id: INT-092
+    text: {en: "The Directive on Open Government, in force since 2014, and the Policy on Service and Digital, amended in 2025, frame the publication of federal data; both pages refused automated readers and their requirement numbers are not quoted. The federal portal requires bilingual title, description and keywords, a subject, a frequency code, a jurisdiction, a publication date and two approval flags. To be verified.", fr: "La Directive sur le gouvernement ouvert, en vigueur depuis 2014, et la Politique sur les services et le numérique, modifiée en 2025, encadrent la publication des données fédérales; les deux pages ont refusé les lecteurs automatisés et leurs numéros d’exigence ne sont pas cités. Le portail fédéral exige un titre, une description et des mots-clés bilingues, un sujet, un code de fréquence, une juridiction, une date de publication et deux indicateurs d’approbation. À vérifier."}
+    status: stricter
+    source: {title: "Directive on Open Government, Treasury Board of Canada Secretariat (not read at the source; archived copy only)", date: "2026-12-02", url: "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108", archive: "https://web.archive.org/web/20261202083620/https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=28108"}
+    last_checked: "2026-12-12"
+  - id: INT-096
+    text: {en: "The Open Government Licence – Canada 2.0 grants a worldwide, royalty-free, perpetual, non-exclusive right to use the information for any lawful purpose, requires an attribution statement, and excludes personal information, third-party rights and official symbols; the portal codes it ca-ogl-lgo and lists the provincial licences and the Québec CC BY licence beside it.", fr: "La Licence du gouvernement ouvert – Canada 2.0 accorde un droit mondial, gratuit, perpétuel et non exclusif d’utiliser l’information à toute fin licite, exige une mention d’attribution, et exclut les renseignements personnels, les droits des tiers et les symboles officiels; le portail la code ca-ogl-lgo et liste à côté les licences provinciales et la licence CC BY du Québec."}
+    status: same
+    source: {title: "Open Government Licence – Canada", version: "2.0", date: "2026-12-12", url: "https://open.canada.ca/en/open-government-licence-canada", archive: "https://web.archive.org/web/20261211004404/https://open.canada.ca/en/open-government-licence-canada"}
+    last_checked: "2026-12-12"
+  - id: INT-100
+    text: {en: "No federal consultation platform with a programmatic interface was found in the pages read; the civil-registration exchange between provinces and federal departments runs through the National Routing System of Statistics Canada under bilateral agreements, which exposes no public endpoint.", fr: "Aucune plateforme fédérale de consultation dotée d’une interface programmatique n’a été trouvée dans les pages lues; l’échange d’état civil entre les provinces et les ministères fédéraux passe par le National Routing System de Statistique Canada sous des ententes bilatérales, qui n’expose aucun point d’accès public."}
+    status: not-covered
+    source: {title: "Statement of Statistics Canada to the National Committee on Vital and Health Statistics, opening session", date: "2017-07", url: "https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf", archive: "https://web.archive.org/web/20250110213131/https://ncvhs.hhs.gov/wp-content/uploads/2017/07/NCVHS-Vitals-Hearing-Opening-session-Gaston.pdf"}
+    last_checked: "2026-12-12"

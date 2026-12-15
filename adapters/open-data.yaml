@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Pins of the open-data page (INT-011, INT-090). Read on 2026-12-12. The page quotes these values.
+# The portal profiles are in open-data/portals.yaml and the frequency crosswalk in
+# open-data/frequency-crosswalk.yaml.
+pins:
+  - code: ckan
+    target: open-data
+    product: CKAN (ckan/ckan)
+    repository: https://github.com/ckan/ckan
+    tag: ckan-2.12.1
+    commit: 3e9afe078125182454c36c8adfc96f545d119553
+    dateRead: "2026-12-12"
+    releaseDate: "2026-10-28"
+    license: not-asserted
+    licenseVerified: false
+    networkCopyleft: true
+    apiVersion: "Action API v3 at /api/3/action/{function}; API tokens in the Authorization header"
+    note: >-
+      The forge detects no license for the repository, and the documentation pages read do not
+      state one; the AGPL-3.0 of CKAN core is asserted by the ckanext-dcat README for itself only
+      [unverified for core]. The network clause is marked as a precaution.
+    endpoints:
+      - {method: ACTION, path: "scheming_dataset_schema_show", purpose: "Read the schema of the portal before a push.", ruleIds: [INT-095, INT-096]}
+      - {method: ACTION, path: "package_show", purpose: "Read the dataset before a diff.", ruleIds: [INT-095]}
+      - {method: ACTION, path: "package_create", purpose: "Create the dataset once.", ruleIds: [INT-095]}
+      - {method: ACTION, path: "package_patch", purpose: "Change only the fields that the adapter owns.", ruleIds: [INT-095]}
+      - {method: ACTION, path: "resource_patch", purpose: "Change a distribution.", ruleIds: [INT-095]}
+  - code: ckanext-dcat
+    target: open-data
+    product: ckanext-dcat (ckan/ckanext-dcat)
+    repository: https://github.com/ckan/ckanext-dcat
+    tag: v2.4.6
+    commit: ea6cc582988d22f71bd85605b120904993763d29
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-10"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "default profile euro_dcat_ap_3; dcat:version serialized since v2.4.3; catalog at /catalog.{format} with page and modified_since"
+    endpoints:
+      - {method: GET, path: "/catalog.ttl?page=&modified_since=", purpose: "The catalog of a portal, paged with Hydra.", ruleIds: [INT-091]}
+      - {method: GET, path: "/dataset/{id}.ttl", purpose: "One dataset.", ruleIds: [INT-091]}
+  - code: ckanext-scheming
+    target: open-data
+    product: ckanext-scheming (ckan/ckanext-scheming)
+    repository: https://github.com/ckan/ckanext-scheming
+    tag: release-3.1.0
+    commit: da2daad24b825dbe521325dee7e45d02ac6ec371
+    dateRead: "2026-12-12"
+    releaseDate: "2025-03-27"
+    license: not-asserted
+    licenseVerified: false
+    networkCopyleft: false
+    apiVersion: "scheming_dataset_schema_show"
+    note: The forge detects no license for the repository, and the license text was not read [unverified].
+  - code: ckanext-canada
+    target: open-data
+    product: ckanext-canada (open-data/ckanext-canada)
+    repository: https://github.com/open-data/ckanext-canada
+    tag: v.2026.10.16
+    commit: 63daba74b570ffc22b42c253009b68677e5a571a
+    dateRead: "2026-12-12"
+    releaseDate: "2026-10-16"
+    license: not-asserted
+    licenseVerified: false
+    networkCopyleft: false
+    apiVersion: "schemas ckanext/canada/schemas/presets.yaml and dataset.yaml at the pinned commit; CKAN 2.10 only"
+    note: The forge detects no license for the repository [unverified].
+  - code: dcat-ap
+    target: open-data
+    product: DCAT-AP (SEMICeu/DCAT-AP)
+    repository: https://github.com/SEMICeu/DCAT-AP
+    tag: none
+    commit: 4470b8ea907b7eb9ec55ab22befd1ecd2210ff32
+    dateRead: "2026-12-12"
+    license: CC-BY-4.0
+    licenseVerified: true
+    networkCopyleft: false
+    apiVersion: "releases/3.0.1/shacl/dcat-ap-SHACL.ttl, DCAT-AP 3.0.1 of 2025-10-27, a maintenance release of 3.0.0 of 2024-06-14"
+    note: The repository tags no release; the pin is the commit of the default branch read on the date, whose releases/3.0.1 folder holds the shapes.
+  - code: udata
+    target: open-data
+    product: udata (opendatateam/udata)
+    repository: https://github.com/opendatateam/udata
+    tag: v17.32.2
+    commit: 52ed6be0747348aca60af7bbea5c85ef95d4a3fc
+    dateRead: "2026-12-12"
+    releaseDate: "2026-12-07"
+    license: AGPL-3.0-only
+    licenseVerified: true
+    networkCopyleft: true
+    apiVersion: "harvesting backends dcat, csw-dcat, csw-iso-19139, ckan, dkan, maaf; comparison only"
