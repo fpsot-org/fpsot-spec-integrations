@@ -210,6 +210,6 @@ Neither is a target of this release.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps the statuses `sent` and `received` onto the value `sent` of APP-087, drops the machine status `sent-unconfirmed`, and makes a returned letter `failed`.
+|0.2.0 |2026-12-16 |Maps the statuses `sent` and `received` onto the value `sent` of APP-087, drops the machine status `sent-unconfirmed`, and makes a returned letter `failed`.
 |0.1.0 |2026-12-14 |First version.
 |===

@@ -200,6 +200,6 @@ Le code tient une locale `en`.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Fait correspondre `sans_suite` à `closed` avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039, au lieu de `withdrawn`, avec le motif et le fondement tirés d’un code de fermeture de l’organisme (INT-055).
+|0.2.0 |2026-12-16 |Fait correspondre `sans_suite` à `closed` avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039, au lieu de `withdrawn`, avec le motif et le fondement tirés d’un code de fermeture de l’organisme (INT-055).
 |0.1.0 |2026-12-14 |Première version.
 |===

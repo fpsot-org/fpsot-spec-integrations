@@ -178,6 +178,6 @@ Question 7 for counsel asks it.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |A row that maps onto `closed` lists the closure reasons of APP-039, and the adapter records the one that the body coded, with its basis, or records a referral to staff. A product word that the pin can undo maps onto no final value.
+|0.2.0 |2026-12-16 |A row that maps onto `closed` lists the closure reasons of APP-039, and the adapter records the one that the body coded, with its basis, or records a referral to staff. A product word that the pin can undo maps onto no final value.
 |0.1.0 |2026-12-14 |First version.
 |===

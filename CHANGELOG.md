@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Changed (breaking)
 
 - INT-022: the notify statuses `sent` (both profiles) and `received` (letters of the `govuk` profile) map onto the new value `sent` of APP-087 in applications v0.3.0, instead of `pending` with a machine status beside it. The slot `machineStatus` leaves `StatusMappingRow` and `NotificationStatusRead`, and the property `machineStatus` leaves the event `org.fpsot.integrations.message.status-changed`, whose `mappedStatus` gains `sent`. A mapping, a status read or an event that carries the machine status `sent-unconfirmed` or `received`, which the check accepted, is now refused. A letter never becomes `delivered`.
@@ -70,5 +72,6 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 - The archived copy of the ODK Central API overview page could not be created on 2026-12-14; the authentication and form management pages have copies. Most archived copies are older than the text read, and each reference says so.
 - The `examples` job installs neither LinkML nor rdflib nor pyshacl, so the continuous integration runs the structural check only; `examples/test-examples.sh` runs the LinkML, scheme and SHACL steps where the tools are installed.
 
-[Unreleased]: https://github.com/fpsot-org/fpsot-spec-integrations/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/fpsot-org/fpsot-spec-integrations/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/fpsot-org/fpsot-spec-integrations/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/fpsot-org/fpsot-spec-integrations/releases/tag/v0.1.0

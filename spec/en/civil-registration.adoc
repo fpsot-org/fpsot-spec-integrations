@@ -207,6 +207,6 @@ The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps `MARK_AS_DUPLICATE` onto `closed` for `duplicate` as an act of staff, keeps `ARCHIVE` on no state with a referral to staff since `UNARCHIVE` can undo it, and drops `VALIDATE`, which the pin does not have.
+|0.2.0 |2026-12-16 |Maps `MARK_AS_DUPLICATE` onto `closed` for `duplicate` as an act of staff, keeps `ARCHIVE` on no state with a referral to staff since `UNARCHIVE` can undo it, and drops `VALIDATE`, which the pin does not have.
 |0.1.0 |2026-12-14 |First version.
 |===

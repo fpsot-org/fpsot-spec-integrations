@@ -181,6 +181,6 @@ La question 7 pour les conseillers juridiques la pose.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Une ligne qui mène à `closed` énumère les motifs de fermeture d’APP-039, et l’adaptateur consigne celui que l’organisme a codé, avec son fondement, ou consigne un renvoi au personnel. Un mot du produit que le produit épinglé peut annuler ne correspond à aucune valeur finale.
+|0.2.0 |2026-12-16 |Une ligne qui mène à `closed` énumère les motifs de fermeture d’APP-039, et l’adaptateur consigne celui que l’organisme a codé, avec son fondement, ou consigne un renvoi au personnel. Un mot du produit que le produit épinglé peut annuler ne correspond à aucune valeur finale.
 |0.1.0 |2026-12-14 |Première version.
 |===

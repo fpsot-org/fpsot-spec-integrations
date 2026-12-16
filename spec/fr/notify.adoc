@@ -214,6 +214,6 @@ Aucun des deux n’est une cible de cette version.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Fait correspondre les états `sent` et `received` à la valeur `sent` d’APP-087, retire l’état machine `sent-unconfirmed`, et fait d’une lettre retournée une lettre `failed`.
+|0.2.0 |2026-12-16 |Fait correspondre les états `sent` et `received` à la valeur `sent` d’APP-087, retire l’état machine `sent-unconfirmed`, et fait d’une lettre retournée une lettre `failed`.
 |0.1.0 |2026-12-14 |Première version.
 |===

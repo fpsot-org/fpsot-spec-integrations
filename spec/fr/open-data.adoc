@@ -219,6 +219,6 @@ Le PDF de la politique de Montréal non plus [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Note que les règles d’exportation des spécifications sœurs pointent vers cette page et qu’une déclaration d’exportation accepte les valeurs de fréquence sans durée.
+|0.2.0 |2026-12-16 |Note que les règles d’exportation des spécifications sœurs pointent vers cette page et qu’une déclaration d’exportation accepte les valeurs de fréquence sans durée.
 |0.1.0 |2026-12-14 |Première version.
 |===

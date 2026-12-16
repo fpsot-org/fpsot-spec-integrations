@@ -176,6 +176,6 @@ Les événements suivent les versions que la spécification sur l’API RESTful 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Prend les définitions partagées des modèles dans la spécification sur les types de données et cite les nouvelles versions des autres spécifications.
+|0.2.0 |2026-12-16 |Prend les définitions partagées des modèles dans la spécification sur les types de données et cite les nouvelles versions des autres spécifications.
 |0.1.0 |2026-12-14 |Première version.
 |===

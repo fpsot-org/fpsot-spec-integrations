@@ -211,6 +211,6 @@ La passerelle épinglée vise le cœur 1.9 et ne sert que le profil `dci-reader`
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Fait correspondre `MARK_AS_DUPLICATE` à `closed` pour `duplicate` comme acte du personnel, garde `ARCHIVE` sans état avec un renvoi au personnel puisque `UNARCHIVE` peut l’annuler, et retire `VALIDATE`, que le commit épinglé n’a pas.
+|0.2.0 |2026-12-16 |Fait correspondre `MARK_AS_DUPLICATE` à `closed` pour `duplicate` comme acte du personnel, garde `ARCHIVE` sans état avec un renvoi au personnel puisque `UNARCHIVE` peut l’annuler, et retire `VALIDATE`, que le commit épinglé n’a pas.
 |0.1.0 |2026-12-14 |Première version.
 |===

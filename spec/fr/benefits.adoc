@@ -259,6 +259,6 @@ La documentation affirme MPL-2.0 [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Note que la spécification sur les frais exclut les versements de sa portée; la table de correspondance reste donc sur cette page et ne reprend que les codes de FEE-042 (INT-083).
+|0.2.0 |2026-12-16 |Note que la spécification sur les frais exclut les versements de sa portée; la table de correspondance reste donc sur cette page et ne reprend que les codes de FEE-042 (INT-083).
 |0.1.0 |2026-12-14 |Première version.
 |===

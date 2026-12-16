@@ -249,6 +249,6 @@ No {abbr-fpsot} model holds the outcome of a disbursement, so `succ` stays unfin
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Notes that the fees specification leaves disbursements out of its scope, so the mapping table stays on this page and reuses the codes of FEE-042 only (INT-083).
+|0.2.0 |2026-12-16 |Notes that the fees specification leaves disbursements out of its scope, so the mapping table stays on this page and reuses the codes of FEE-042 only (INT-083).
 |0.1.0 |2026-12-14 |First version.
 |===

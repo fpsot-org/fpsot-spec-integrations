@@ -196,6 +196,6 @@ The code holds an `en` locale.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps `sans_suite` onto `closed` with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn`, with the reason and the basis from a closure code of the body (INT-055).
+|0.2.0 |2026-12-16 |Maps `sans_suite` onto `closed` with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn`, with the reason and the basis from a closure code of the body (INT-055).
 |0.1.0 |2026-12-14 |First version.
 |===

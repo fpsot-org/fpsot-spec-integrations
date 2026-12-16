@@ -212,6 +212,6 @@ The crosswalk leaves that cell empty for the EU concept of every two months.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Notes that the export rules of the sibling specifications point at this page, and that an export declaration accepts the refresh values without a duration.
+|0.2.0 |2026-12-16 |Notes that the export rules of the sibling specifications point at this page, and that an export declaration accepts the refresh values without a duration.
 |0.1.0 |2026-12-14 |First version.
 |===
