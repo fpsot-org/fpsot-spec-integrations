@@ -4,7 +4,7 @@ include::_fpsot-terms.adoc[]
 OpenCRVS is a civil registration system that governments adopt and configure.
 Version 2 replaced its FHIR store with an events model.
 A record is an event, such as a birth, plus an append-only list of actions.
-An action is a notice, a declaration, a validation, a registration, a rejection, an archival or a correction.
+An action is a notice, a declaration, a registration, a rejection, a duplicate mark, an archival or a correction.
 Integration runs through a {abbr-rest-first} {abbr-api-first} over the gateway, OAuth 2.0 client credentials and action triggers inside the country configuration.
 The webhook service of version 1 is gone.
 
@@ -34,7 +34,7 @@ It requires `transactionId` and `type` to create an event.
 It requires `transactionId`, `createdAtLocation` and `eventType` to create and notify in one call.
 
 Its event document carries `id`, `type`, `trackingId` and the actions, each with its `transactionId`.
-The action types of the pinned commit include `NOTIFY`, `DECLARE`, `VALIDATE`, `REGISTER`, `REJECT`, `ARCHIVE` and the correction actions.
+The action types of the pinned commit include `NOTIFY`, `DECLARE`, `REGISTER`, `REJECT`, `MARK_AS_DUPLICATE`, `ARCHIVE`, `UNARCHIVE` and the correction actions.
 The event statuses are `CREATED`, `NOTIFIED`, `DECLARED`, `REGISTERED` and `ARCHIVED`.
 The country configuration, not core, holds the event types, the declaration field ids, the scopes and the triggers.
 The DCI bridge targets OpenCRVS v1.9, and another repository maintains it.
@@ -117,10 +117,12 @@ That meets INT-017.
 |===
 |Action type |APP-030 state |Note
 |`NOTIFY` |`submitted` |The record is notified, not yet declared.
-|`DECLARE`, `VALIDATE` |`in-review` |
+|`DECLARE` |`in-review` |
 |`REGISTER` |`decided` |The registration is a filing and a decision record.
 |`REJECT` |`information-requested` |The pinned source names the action a rejection of the declaration with a built-in reason, and the event statuses hold no rejected value, so the rejection is not final. Whether the product returns the declaration for updates, as version 1 did, was not confirmed [unverified]. The reader reads the event again before a request for information opens.
-|`ARCHIVE` |`closed` |With the closure reason `inadmissible`, `duplicate` or `abandoned` of APP-039 that the body coded for the archival, under INT-016. The pinned action carries no coded reason [unverified]; a move for `duplicate` stays an act of staff.
+|`MARK_AS_DUPLICATE` |`closed` |With the closure reason `duplicate` of APP-039, as an act of staff who name the open file of the other event. The adapter proposes the move and never makes it alone.
+|`ARCHIVE` |None |The file keeps its state, and the adapter refers the move to staff under INT-016. `UNARCHIVE` can undo the archival, so no final state fits. The pinned `ArchiveAction` carries only an optional free-text reason. Its source says that archiving collects no reason of its own, and that only the flow that marks a duplicate archives with one.
+|`UNARCHIVE` |None |The archival is undone and nothing moves. The reader reads the event again, and the referral to staff ends.
 |===
 
 The product exposes a current record and its legal statuses, not a bitemporal view.
@@ -166,7 +168,9 @@ The Statistics Canada papers answered 403 and carry the mark [unverified].
 
 * The research found no DCI CRVS bridge for core 2.1.
 The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
-* The pinned action `ARCHIVE` carries no coded reason [unverified], so the reason of the closure comes from the body.
+* `ARCHIVE` maps onto no file state, since `UNARCHIVE` can undo it, and its move goes to staff of the body.
+* Whether a country configuration of release 2.1.4 enables `UNARCHIVE` was not read [unverified].
+* The pinned commit has no `VALIDATE` action. What replaced the validation step of version 1 was not read [unverified].
 * Whether `REJECT` returns a declaration for updates in version 2 was not confirmed in the pinned configuration [unverified].
 * The OpenAPI document of the events {abbr-api} omits `/events/search`, which the router source declares.
 * Nobody read the schema of the search request and the status values of the search response [unverified].
@@ -182,6 +186,7 @@ The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
 * link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/events/src/router/event/actions/createAndNotify.ts[packages/events/src/router/event/actions/createAndNotify.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-12.
 * link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/ActionType.ts[packages/commons/src/events/ActionType.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
 * link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/EventStatus.ts[packages/commons/src/events/EventStatus.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-13.
+* link:https://raw.githubusercontent.com/opencrvs/opencrvs-core/377e3d52271123932b100894f003531d1bcf8fbd/packages/commons/src/events/ActionDocument.ts[packages/commons/src/events/ActionDocument.ts of OpenCRVS core], OpenCRVS, tag v2.1.4, commit 377e3d5, read 2026-12-16.
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[OpenCRVS core v2.1.4, release], OpenCRVS, 2026-12-03, read 2026-12-12. link:https://web.archive.org/web/20261214021235/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.4[Archived copy]
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[OpenCRVS core v2.1.0, release], OpenCRVS, 2026-09-30, read 2026-12-12. link:https://web.archive.org/web/20261214021256/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.1.0[Archived copy]
 * link:https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[OpenCRVS core v2.0.0, release], OpenCRVS, 2026-06-25, read 2026-12-12. link:https://web.archive.org/web/20261214021320/https://github.com/opencrvs/opencrvs-core/releases/tag/v2.0.0[Archived copy]
@@ -202,6 +207,6 @@ The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps `ARCHIVE` onto `closed` with a closure reason of APP-039, instead of leaving it unmapped.
+|0.2.0 |Unreleased |Maps `MARK_AS_DUPLICATE` onto `closed` for `duplicate` as an act of staff, keeps `ARCHIVE` on no state with a referral to staff since `UNARCHIVE` can undo it, and drops `VALIDATE`, which the pin does not have.
 |0.1.0 |2026-12-14 |First version.
 |===

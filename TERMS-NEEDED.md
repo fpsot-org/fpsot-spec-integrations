@@ -43,6 +43,7 @@ The term base already holds *provider adapter* (« adaptateur de fournisseur »)
 33. **overlay → « surcouche »**, the file of the body, keyed by element id, descriptor id or field name, that gives the purpose, the profiles and the collection notice that a form owner does not hold (INT-040, INT-051, INT-060). To confirm.
 34. **reader → « lecteur »** and **confirmer → « confirmateur »**, the third and fourth OpenCRVS adapters beside the notifier and the trigger receiver (INT-073, INT-074). To confirm.
 35. **locale → « paramètres régionaux »**, the language setting of a Decidim instance (INT-103), after the OQLF usage; the French pages no longer write « locale ». To confirm.
+36. **closure code → « code de fermeture »**, the code that a body gives a closure in a product, such as a label of a dossier, and that its table maps onto a closure reason and a basis (INT-055); and **referral to staff → « renvoi au personnel »**, a move that the adapter leaves to staff of the body and records (INT-016). To confirm.
 
 ```yaml
   - id: integration-note

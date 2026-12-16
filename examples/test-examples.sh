@@ -355,8 +355,15 @@ case_fails machine-status-refused 'machineStatus is not a slot of StatusMappingR
   'p = "adapters/notify-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "sent"); r["machineStatus"] = "sent-unconfirmed"; wy(p, y)'
 case_fails sans-suite-without-reasons 'maps sans_suite onto closed with no closure reason of APP-039 \(INT-016, APP-039\)' \
   'p = "adapters/demarche-numerique-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "sans_suite"); del r["closureReasons"]; wy(p, y)'
-case_fails archive-for-no-response 'lets ARCHIVE close a file for no-response, which only a move out of information-requested gives \(INT-016, APP-039\)' \
-  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "ARCHIVE"); r["closureReasons"].append("no-response"); wy(p, y)'
+case_fails duplicate-mark-for-no-response 'lets MARK_AS_DUPLICATE close a file for no-response, which only a move out of information-requested gives \(INT-016, APP-039\)' \
+  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "MARK_AS_DUPLICATE"); r["closureReasons"].append("no-response"); wy(p, y)'
+# A product word that the pin can undo maps onto no final state; a row without a value refers or reads again (INT-016).
+case_fails archive-maps-to-final-state 'maps ARCHIVE, which UNARCHIVE reverses in the pin, onto the final value closed \(INT-016\)' \
+  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "ARCHIVE"); del r["referToStaff"]; r["fpsotValue"] = "closed"; r["closureReasons"] = ["inadmissible"]; wy(p, y)'
+case_fails archive-final-without-reversed-by 'maps ARCHIVE, which UNARCHIVE reverses in the pin, onto the final value closed \(INT-016\)' \
+  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "ARCHIVE"); del r["referToStaff"]; del r["reversedBy"]; r["fpsotValue"] = "closed"; r["closureReasons"] = ["inadmissible"]; wy(p, y)'
+case_fails archive-neither-referred-nor-read 'gives ARCHIVE no FPSOT value and neither refers it to staff nor reads it again \(INT-016\)' \
+  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "ARCHIVE"); del r["referToStaff"]; wy(p, y)'
 case_fails reasons-on-open-row 'gives closure reasons to en_instruction, which does not map onto closed \(INT-016, APP-039\)' \
   'p = "adapters/demarche-numerique-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "en_instruction"); r["closureReasons"] = ["abandoned"]; wy(p, y)'
 case_fails sans-suite-read-without-reason 'maps onto closed with no closure reason \(INT-016, APP-039\)' \
@@ -374,6 +381,19 @@ case_fails crosswalk-code-off-portal 'gives P1D-ish, which is not a frequency co
 case_fails features-differ 'the English and French features differ in tags, scenarios or steps \(TST-032\)' \
   'p = "examples/features/fr/integrations.feature"; wt(p, rt(p).replace("@INT-012", "@INT-011", 1))'
 
+# The reason and the basis of a sans_suite closing come from the closure code of the body, never from the
+# free-text motivation; without a code the move goes to staff, on record (INT-016, INT-052, APP-039).
+case_fails sans-suite-reason-without-basis 'closes as abandoned with no closureBasis \(INT-016, APP-039\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "abandoned"; s["productClosureCode"] = "sans-suite-abandon"; wj(DN + D, d)'
+case_fails sans-suite-closed-without-code 'closes the file with no closure code of the table of the body: the move goes to staff \(INT-016, INT-052\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "abandoned"; s["mappedClosureBasis"] = {"uri": "https://www.example.org/programme-aide/reglement#article-9"}; wj(DN + D, d)'
+case_fails sans-suite-basis-not-of-its-code 'gives a closureBasis other than the one of the code sans-suite-hors-delai \(INT-016, INT-052\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "inadmissible"; s["productClosureCode"] = "sans-suite-hors-delai"; s["mappedClosureBasis"] = {"uri": "https://www.example.org/programme-aide/motivation"}; wj(DN + D, d)'
+case_fails sans-suite-read-without-referral 'maps sans_suite onto no state and records no referral to staff \(INT-016\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; del s["mappedFileState"]; wj(DN + D, d)'
+case_fails closure-code-without-basis 'closure code sans-suite-abandon stands for abandoned with no closureBasis \(INT-052, APP-039\)' \
+  'd = rj(DN + D); del d["closureCodings"][1]["closureBasis"]; wj(DN + D, d)'
+
 # Changes that keep the examples valid.
 case_passes callback-duplicate-recorded \
   'd = rj(NG + D); ex(d, 1)["outcome"] = "duplicate"; wj(NG + D, d)'
@@ -384,7 +404,9 @@ case_passes webhook-inside-window \
 case_passes international-sms-sent \
   'd = rj(NG + D); r = d["notificationStatusReads"][0]; r["productStatus"] = r["mappedStatus"] = "sent"; d["notifications"][0]["deliveryStatus"] = "sent"; wj(NG + D, d)'
 case_passes dossier-classe-sans-suite-abandoned \
-  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "abandoned"; e = ex(d, 1); e["productStatus"] = "sans_suite"; e["mappedValue"] = "closed"; ex(d, 0)["productStatus"] = "sans_suite"; wj(DN + D, d)'
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "abandoned"; s["productClosureCode"] = "sans-suite-abandon"; s["mappedClosureBasis"] = d["closureCodings"][1]["closureBasis"]; e = ex(d, 1); e["productStatus"] = "sans_suite"; e["mappedValue"] = "closed"; ex(d, 0)["productStatus"] = "sans_suite"; wj(DN + D, d)'
+case_passes dossier-classe-sans-suite-uncoded-referred \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; del s["mappedFileState"]; s["referredToStaff"] = True; wj(DN + D, d)'
 case_passes portal-push-create-then-patch \
   'd = rj(OD + D); d["datasetPublications"][1]["actions"] = ["scheming_dataset_schema_show", "package_show", "package_create", "package_show", "package_patch"]; wj(OD + D, d)'
 

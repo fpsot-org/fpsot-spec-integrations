@@ -83,6 +83,8 @@ Il NE DOIT rien faire bouger par lui-même.
 Seul l’état d’un versement PEUT se mettre en correspondance avec le `PaymentStatus` de FEE-042.
 Cet état est celui que la lecture de transaction de `/disburse/txn/status` ou de `/disburse/sync/txn/status` retourne.
 Cette correspondance DOIT suivre la table de `adapters/benefits-status-mapping.yaml`.
+Elle reprend les codes de FEE-042 comme simple liste de codes.
+Aucune règle FEE, comme FEE-043, ne lie un versement.
 
 L’adaptateur NE DOIT PAS remplacer un état FEE par `succ` ou par tout autre mot du produit, selon INT-016.
 Il NE DOIT PAS mettre `succ` en correspondance avec un état final de FEE-042.
@@ -257,6 +259,6 @@ La documentation affirme MPL-2.0 [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Note que la spécification sur les frais exclut les versements de sa portée; la table de correspondance reste donc sur cette page.
+|0.2.0 |Non publiée |Note que la spécification sur les frais exclut les versements de sa portée; la table de correspondance reste donc sur cette page et ne reprend que les codes de FEE-042 (INT-083).
 |0.1.0 |2026-12-14 |Première version.
 |===

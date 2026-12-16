@@ -76,16 +76,14 @@ A decided dossier MUST also give a decision record under DEC-040 whose outcome t
 |`en_instruction` |`in-review` |
 |`accepte` |`decided` |Decision record with the outcome granted.
 |`refuse` |`decided` |Decision record with the outcome refused.
-|`sans_suite` |`closed` |With the closure reason `inadmissible` or `abandoned` of APP-039 that the body coded for the `motivation`, under INT-016. The adapter keeps `sans_suite` and the `motivation` beside the state.
+|`sans_suite` |`closed` |With the closure reason `inadmissible` or `abandoned` of APP-039 and its `closureBasis`, both from the closure code of the body, under INT-055. The adapter keeps `sans_suite` and the `motivation` beside the state.
 |===
 
 The row `en_construction` gives an APP state a meaning narrower than the product word.
 The known gaps list it for the owners of the applications specification.
 
 An instructor classes a dossier `sans_suite` with a `motivation`, without a decision on the merits.
-The file then closes under APP-039.
-Its `closureBasis` is the provision or program rule that the motivation cites.
-A motivation coded as a duplicate or a withdrawal goes to staff, who record that move under APP-030.
+The file then closes under APP-039 and INT-055, with a reason and a basis from a code of the body.
 
 [[INT-053]]
 *INT-053.* The adapter MUST verify each webhook under the Standard Webhooks scheme of the pin.
@@ -117,6 +115,22 @@ It MUST compute a SHA-256 digest of each attachment it downloads, under APP-062.
 The labels of the product are French.
 The adapter MUST take the English labels from the message catalog of the {abbr-fpsot-first} service, under APP-025 and INT-017.
 
+== Closures without a decision
+
+[[INT-055]]
+*INT-055.* The adapter MUST NOT take a reason or a basis from the free-text `motivation` of a `sans_suite` dossier.
+The body MUST code each such closure with a label or a private annotation of the dossier.
+The pinned schema exposes both, as `labels` and `annotations`.
+Its table of closure codes MUST give the closure reason of each code, as records of the class `ClosureCoding`.
+
+For `inadmissible` or `abandoned`, the table MUST also give the `closureBasis`.
+The adapter MUST take both from that table, with the code in `productClosureCode` and the basis in `mappedClosureBasis`.
+It MUST refer the move to staff under INT-016 when the dossier carries no code of the table.
+A code for a duplicate or a withdrawal goes to staff as well, who record that move under APP-030.
+
+A body codes a closure once, in the words of its program.
+The example `examples/demarche-numerique-read/` holds a synthetic table of three codes.
+
 == Mapping to FPSOT rules
 
 [cols="2,1,3",options="header"]
@@ -125,6 +139,7 @@ The adapter MUST take the English labels from the message catalog of the {abbr-f
 |The form definition |APP-020 |Revision descriptors to `FormDefinition` with a generated 2020-12 schema.
 |Version immutability |APP-021 |A dossier keeps its revision.
 |File states |APP-030 |`DossierState` mapped, product state kept beside.
+|Closures without a decision |APP-039, INT-016 |Reason and basis from the closure code of the body, never from the `motivation`; no code, a referral to staff.
 |Decisions |DEC-040 |`accepte` and `refuse` give a decision record.
 |Webhooks |FEE-070, INT-012 |Signature over the raw body, five-minute window, then the dossier read.
 |Sealed submission |APP-037, APP-040 to APP-042, LOG-010 |A file version per update while editable, a receipt record with the received instant of the product, SHA-256 digests under APP-062.
@@ -159,6 +174,7 @@ Both pin a form version and both key answers by a stable id.
 The code holds an `en` locale.
 * The row `en_construction` as `submitted` gives an APP state a narrower meaning than the product word.
 * Whether a read-only token may register a webhook was not read [unverified].
+* Whether a démarche can make instructors give a label before they class a dossier `sans_suite` was not read [unverified].
 
 == References
 
@@ -180,6 +196,6 @@ The code holds an `en` locale.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps `sans_suite` onto `closed` with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn`.
+|0.2.0 |Unreleased |Maps `sans_suite` onto `closed` with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn`, with the reason and the basis from a closure code of the body (INT-055).
 |0.1.0 |2026-12-14 |First version.
 |===

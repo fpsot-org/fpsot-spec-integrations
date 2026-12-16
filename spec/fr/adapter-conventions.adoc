@@ -118,6 +118,12 @@ Une ligne vers `closed` d’APP-030 DOIT énumérer les motifs de fermeture d’
 L’adaptateur DOIT consigner comme `closureReason` le motif de cette liste que l’organisme a codé.
 Il NE DOIT PAS déduire un motif d’un texte libre.
 Si l’organisme n’en a codé aucun, l’adaptateur DOIT laisser le dossier dans son état et renvoyer le passage au personnel.
+Il DOIT consigner ce renvoi comme une lecture sans état mis en correspondance et avec `referredToStaff` à `true`.
+Il DOIT aussi tirer le `closureBasis` d’APP-039 du code de l’organisme, jamais d’un texte libre.
+
+Le produit épinglé peut offrir une action ou un état qui annule un mot du produit.
+Ce mot NE DOIT PAS correspondre à une valeur finale de l’énumération, et sa ligne nomme l’inverse dans `reversedBy`.
+Une ligne sans valeur {abbr-fpsot} DOIT mettre `referToStaff` ou `reRead`.
 
 Chaque page dotée d’un ensemble d’états porte sa table comme enregistrement de la classe `StatusMapping` dans `adapters/<target>-status-mapping.yaml`.
 La table met les états du produit en correspondance avec une énumération qu’une spécification sœur possède.
@@ -175,6 +181,6 @@ La question 7 pour les conseillers juridiques la pose.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Une ligne qui mène à `closed` énumère les motifs de fermeture d’APP-039, et l’adaptateur consigne celui que l’organisme a codé.
+|0.2.0 |Non publiée |Une ligne qui mène à `closed` énumère les motifs de fermeture d’APP-039, et l’adaptateur consigne celui que l’organisme a codé, avec son fondement, ou consigne un renvoi au personnel. Un mot du produit que le produit épinglé peut annuler ne correspond à aucune valeur finale.
 |0.1.0 |2026-12-14 |Première version.
 |===

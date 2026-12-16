@@ -3,9 +3,10 @@
 # event, as packages/commons/src/events/ActionType.ts of the pinned commit names them, onto the file
 # states of APP-030 for the application file that the notifier opened. The filing that each action
 # becomes in an FPSOT register is text of the page, not a value of this table. The adapter stores the
-# action type beside the mapped state and never replaces it. ARCHIVE moves the file to closed with a
-# closure reason of APP-039 that the body coded (INT-016). Each row whose APP meaning is narrower
-# than the product word says so in its note.
+# action type beside the mapped state and never replaces it. The pinned product can undo ARCHIVE with
+# UNARCHIVE, so ARCHIVE maps onto no state: the file keeps its state and the adapter refers the move
+# to staff (INT-016). MARK_AS_DUPLICATE is the coded duplicate path. The pinned commit has no
+# VALIDATE action. Each row whose APP meaning is narrower than the product word says so in its note.
 statusMappings:
   - code: opencrvs-action-to-filing
     target: civil-registration
@@ -16,7 +17,8 @@ statusMappings:
     rows:
       - {productStatus: NOTIFY, fpsotValue: submitted, note: "The record is notified, not yet declared: the APP file is submitted."}
       - {productStatus: DECLARE, fpsotValue: in-review}
-      - {productStatus: VALIDATE, fpsotValue: in-review}
       - {productStatus: REGISTER, fpsotValue: decided, note: "The registration is a filing of the register and a decision record; the APP file is decided."}
       - {productStatus: REJECT, fpsotValue: information-requested, reRead: true, note: "The pinned source names the action REJECT_DECLARATION with a built-in rejection reason and the event statuses hold no rejected value, so a rejected declaration is not final. Whether the product returns it to the declarant for updates, as version 1 did, was not confirmed in the pinned configuration [unverified]; the adapter reads the event again before it opens a request for information."}
-      - {productStatus: ARCHIVE, fpsotValue: closed, closureReasons: [inadmissible, duplicate, abandoned], note: "The declaration is archived and goes no further, with no decision on the merits. The pinned action carries no coded reason [unverified], so the adapter takes the reason that the body coded for the archival, and a move for duplicate stays an act of staff under APP-039; without a coded reason the move goes to staff of the body."}
+      - {productStatus: MARK_AS_DUPLICATE, fpsotValue: closed, closureReasons: [duplicate], note: "The registrar marked the declaration as a duplicate, optionally of the event in content.duplicateOf, and the product archives it. The move to closed for duplicate stays an act of staff under APP-039, who name the open file of the other event; the adapter proposes it and never makes it alone."}
+      - {productStatus: ARCHIVE, referToStaff: true, reversedBy: [UNARCHIVE], note: "The declaration is archived with no decision on the merits. The pinned ArchiveAction carries only an optional free-text reason, and its source says that archiving collects no reason of its own; only the flow that marks a duplicate archives with one. UNARCHIVE can bring the event back, so the file keeps its state, the action type stays beside it, and the adapter refers the move to staff under INT-016."}
+      - {productStatus: UNARCHIVE, reRead: true, note: "The archival is undone. The file kept its state under ARCHIVE, so nothing moves; the reader reads the event again, and a referral to staff for the archival ends."}

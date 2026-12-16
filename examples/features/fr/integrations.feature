@@ -91,10 +91,10 @@ Fonctionnalité: Relier un service FPSOT à un produit externe sans laisser le p
     Alors l’état "en_instruction" devient "in-review" et un appel de retour vieux de "940" secondes est rejeté
 
   @INT-052
-  Scénario: Un dossier classé sans suite ferme le dossier de demande avec le motif de fermeture que l’organisme a codé
-    Soit le dossier "dossier-88213" que l’instructeur classe "sans_suite" avec une motivation que l’organisme a codée "abandoned"
+  Scénario: Un dossier classé sans suite ferme le dossier de demande avec le motif et le fondement du code de l’organisme
+    Soit le dossier "dossier-88213" que l’instructeur classe "sans_suite" avec l’étiquette "sans-suite-abandon", que la table de l’organisme code "abandoned"
     Quand l’adaptateur relit le dossier
-    Alors l’état du dossier de demande est "closed" avec le motif de fermeture "abandoned", et "sans_suite" reste à côté
+    Alors l’état du dossier de demande est "closed" avec le motif de fermeture "abandoned" et le fondement de ce code, et "sans_suite" reste à côté
 
   @INT-061
   Scénario: Une transformation ODK déclare ce qui ne passe pas

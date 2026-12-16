@@ -96,6 +96,8 @@ Un adaptateur `govuk` qui envoie des lettres DOIT aussi appliquer les lignes des
 La version 0.3.0 de la spécification sur les demandes ajoute la valeur `sent` à APP-087.
 Elle marque un message que le canal ou son transporteur a accepté et dont personne n’a encore confirmé la livraison.
 Selon APP-057, une telle tentative compte quand elle part sur un autre canal que l’avis de la demande.
+Une lettre que la poste retourne à l’organisme DOIT devenir `failed` dès que l’organisme l’apprend, selon APP-087.
+Elle ne compte alors plus comme tentative de contact selon APP-057.
 
 [[INT-023]]
 *INT-023.* L’adaptateur NE DOIT PAS mettre une réponse, un fichier ou une {abbr-url-first} dans `personalisation`.
@@ -183,6 +185,7 @@ Aucun des deux n’est une cible de cette version.
 * Rien ne dit si le filtre `reference` de GC Notify est une correspondance exacte ou par préfixe.
 * Rien ne dit si les chaînes `status_description` sont stables, de sorte que l’adaptateur ne les stocke jamais comme état.
 * L’avis de fin de Notify.gov et la page australienne d’architecture sur le retrait n’ont pas été lus [à vérifier].
+* GOV.UK Notify signale une lettre retournée hors de ses valeurs d’état. Si son API l’expose n’a pas été lu [à vérifier]. D’ici là, l’organisme consigne le retour à partir de son propre service du courrier.
 
 == Références
 
@@ -211,6 +214,6 @@ Aucun des deux n’est une cible de cette version.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.2.0 |Non publiée |Fait correspondre les états `sent` et `received` à la valeur `sent` d’APP-087 et retire l’état machine `sent-unconfirmed`.
+|0.2.0 |Non publiée |Fait correspondre les états `sent` et `received` à la valeur `sent` d’APP-087, retire l’état machine `sent-unconfirmed`, et fait d’une lettre retournée une lettre `failed`.
 |0.1.0 |2026-12-14 |Première version.
 |===

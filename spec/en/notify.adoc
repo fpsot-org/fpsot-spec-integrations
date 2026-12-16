@@ -95,6 +95,8 @@ A `govuk` adapter that sends letters MUST apply the letter rows as well.
 Applications v0.3.0 adds the value `sent` to APP-087.
 It marks a message that the channel or its carrier accepted and whose delivery nobody has confirmed yet.
 Under APP-057, such a contact attempt counts when it went out on another channel than the notice of the request.
+A letter that the post returns to the body MUST become `failed` once the body learns of it, under APP-087.
+It then no longer counts as a contact attempt under APP-057.
 
 [[INT-023]]
 *INT-023.* The adapter MUST NOT put an answer, a file or a {abbr-url-first} in `personalisation`.
@@ -179,6 +181,7 @@ Neither is a target of this release.
 * Whether the `reference` filter of GC Notify is an exact match or a prefix match is not stated.
 * Whether `status_description` strings are stable is not stated, so the adapter never stores them as the status.
 * The sunset notice of Notify.gov and the architecture page of Australia on the retirement were not read [unverified].
+* GOV.UK Notify reports a returned letter outside its status values. Whether its API exposes it was not read [unverified]. The body records the return from its own mail room until then.
 
 == References
 
@@ -207,6 +210,6 @@ Neither is a target of this release.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.2.0 |Unreleased |Maps the statuses `sent` and `received` onto the value `sent` of APP-087, and drops the machine status `sent-unconfirmed`.
+|0.2.0 |Unreleased |Maps the statuses `sent` and `received` onto the value `sent` of APP-087, drops the machine status `sent-unconfirmed`, and makes a returned letter `failed`.
 |0.1.0 |2026-12-14 |First version.
 |===

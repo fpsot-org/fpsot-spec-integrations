@@ -90,10 +90,10 @@ Feature: Connect an FPSOT service to an outside product without letting the prod
     Then the state "en_instruction" maps onto "in-review" and a webhook "940" seconds old is rejected
 
   @INT-052
-  Scenario: A dossier classé sans suite closes the application file with the closure reason that the body coded
-    Given the dossier "dossier-88213" that the instructor classes "sans_suite" with a motivation that the body coded "abandoned"
+  Scenario: A dossier classé sans suite closes the application file with the reason and the basis of the code of the body
+    Given the dossier "dossier-88213" that the instructor classes "sans_suite" with the label "sans-suite-abandon", which the table of the body codes "abandoned"
     When the adapter reads the dossier
-    Then the file state is "closed" with the closure reason "abandoned", and "sans_suite" stays beside it
+    Then the file state is "closed" with the closure reason "abandoned" and the basis of that code, and "sans_suite" stays beside it
 
   @INT-061
   Scenario: An ODK transform declares what does not cross

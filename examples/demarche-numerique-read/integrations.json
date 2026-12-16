@@ -213,5 +213,30 @@
         }
       ]
     }
+  ],
+  "closureCodings": [
+    {
+      "adapterCode": "dn-reader",
+      "productCode": "sans-suite-hors-delai",
+      "closureReason": "inadmissible",
+      "closureBasis": {
+        "uri": "https://www.example.org/programme-aide/reglement#article-4",
+        "citation": "Règlement du programme d’aide d’exemple, article 4"
+      }
+    },
+    {
+      "adapterCode": "dn-reader",
+      "productCode": "sans-suite-abandon",
+      "closureReason": "abandoned",
+      "closureBasis": {
+        "uri": "https://www.example.org/programme-aide/reglement#article-9",
+        "citation": "Règlement du programme d’aide d’exemple, article 9"
+      }
+    },
+    {
+      "adapterCode": "dn-reader",
+      "productCode": "sans-suite-doublon",
+      "closureReason": "duplicate"
+    }
   ]
 }
