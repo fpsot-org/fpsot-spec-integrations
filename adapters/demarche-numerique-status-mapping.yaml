@@ -3,8 +3,10 @@
 # the GraphQL schema at the pinned commit onto the file states of APP-030, and the revision state of
 # a démarche onto the FormStatus of APP-021. The adapter stores the product state beside the mapped
 # value and never replaces it. A decided dossier also carries a decision outcome of DEC-024 that
-# this table does not set. Each row whose APP meaning is narrower than the product word says so in
-# its note; the page lists those rows for the owners of the applications specification.
+# this table does not set. A dossier classé sans suite moves to closed with the closure reason and
+# the basis of APP-039 that the closure code of the body stands for, never read from the free-text
+# motivation (INT-016). The row en_construction gives submitted a narrower meaning than the product
+# word and says so in its note.
 statusMappings:
   - code: demarche-numerique-dossier-state
     target: demarche-numerique
@@ -17,7 +19,7 @@ statusMappings:
       - {productStatus: en_instruction, fpsotValue: in-review}
       - {productStatus: accepte, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome granted."}
       - {productStatus: refuse, fpsotValue: decided, note: "The decision record of DEC-040 carries the outcome refused."}
-      - {productStatus: sans_suite, fpsotValue: withdrawn, note: "Narrower in APP: classé sans suite covers an inadmissible, abandoned, duplicate or withdrawn dossier, while APP-030 withdrawn means that the applicant withdrew before a decision. The adapter keeps sans_suite and the motivation of the product beside the state. Whether withdrawn or a new APP value fits is a question for the French review and the applications owners (TERMS-NEEDED, decision 20)."}
+      - {productStatus: sans_suite, fpsotValue: closed, closureReasons: [inadmissible, abandoned], note: "Classé sans suite: the instructor closed the dossier without a decision on the merits and wrote a free-text motivation. The body codes each closure with a label or a private annotation of the dossier; its ClosureCoding table gives the reason, inadmissible or abandoned, and the closureBasis of APP-039 for each code. A dossier with no code of the table, or with a code for a duplicate or a withdrawal, goes to staff of the body, who record the move under APP-030. The adapter keeps sans_suite and the motivation beside the state."}
   - code: demarche-numerique-revision
     target: demarche-numerique
     product: Démarche Numérique

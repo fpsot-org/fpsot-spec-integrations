@@ -14,10 +14,10 @@ It runs three kinds of checks, and reports every failure with the rule it breaks
   required slots, ranges, types, patterns, enumerations, lists and inheritance). It is not a LinkML
   validator; examples/test-examples.sh also runs linkml-validate when it is installed. Events are
   checked against the JSON Schemas of their types. The concept schemes in vocabularies/ must hold
-  the same codes as the enumerations of the model. The applications and fees models each define
-  ProfileDefaults, ProfileSource, Verification, JurisdictionCode and MonthDay differently; the check
-  tolerates those five and refuses any other name defined twice, and refuses a slot of the
-  integrations model that ranges over one of them (INT-004).
+  the same codes as the enumerations of the model. The shared definitions of the models come from
+  the data types model once (DAT-090 to DAT-098); the check refuses any name defined twice with a
+  different content, a name of the integrations model that an import also defines, and the bare
+  name ProfileDefaults, which each specification prefixes, defined or ranged over (INT-004).
 - Integrity: no file names MD5 or SHA-1 as an algorithm, and a product field named md5 or checksum
   is kept as an opaque string only (INT-044); links and telephone numbers are synthetic; no event
   holds a name, a status description or a personalization value; an exchange stores the keys and
@@ -70,11 +70,22 @@ HTTP_URL = re.compile(r"https?://([^/\s]+)")
 PHONE = re.compile(r"\b(\+?1[ -]?)?\(?[0-9]{3}\)?[ -]?[0-9]{3}[ -]?[0-9]{4}\b")
 FINISHED_FEE = {"success", "failed", "cancelled", "error"}
 ACK_WORDS = {"rcvd", "pdng", "succ"}
+# Notify words for a message that the carrier accepted with no delivery confirmation to come: an
+# international text message, and a letter printed and posted (INT-022, APP-087).
+CARRIER_ACCEPTED = {"sent", "received"}
+# The final values of the enumerations that a mapping targets: a product word that the pinned product
+# can undo never maps onto one of them (INT-016).
+FINAL_VALUES = {"FileState": {"decided", "withdrawn", "closed"}, "DeliveryStatus": {"delivered", "failed"},
+                "PaymentStatus": {"success", "failed", "cancelled", "error"}}
+# Closure reasons for which APP-039 asks for a closureBasis.
+BASIS_REASONS = {"inadmissible", "abandoned"}
 TXN_STATUS = re.compile(r"disburse.*txn/status")
 PERSON_FIELDS = re.compile(r"(?i)^(author|maintainer|contact|contact_name|author_name)$")
 STATUS_DESCRIPTION_WORDS = {"In transit", "Delivered", "Blocked", "No such number", "No such address", "Content or inbox issue",
                             "Carrier issue", "Tech issue", "Attachment has virus", "Pending", "Sent", "Failed", "Created"}
-SHARED_NAMES = {"ProfileDefaults", "ProfileSource", "Verification", "JurisdictionCode", "MonthDay"}
+# A bare spec-specific name that no imported model defines any more; each specification prefixes it,
+# such as ApplicationProfileDefaults or FeeProfileDefaults. A regression check (INT-004).
+BARE_NAMES = {"ProfileDefaults"}
 TARGETS = ("notify", "json-forms", "gc-forms", "demarche-numerique", "odk", "civil-registration", "benefits",
            "open-data", "consultations")
 HOLD_STATE = ("callback-received", "trigger-received", "poll")
@@ -121,6 +132,7 @@ class Model:
         self.types, self.classes, self.enums = {}, {}, {}
         self.seen = set()
         self.own = set()
+        self.imported = set()
         self.own_path = os.path.normpath(path)
         self._read(path)
 
@@ -137,22 +149,26 @@ class Model:
             for name, spec in (schema.get(key) or {}).items():
                 if path == self.own_path:
                     self.own.add(name)
+                else:
+                    self.imported.add(name)
                 if name in store:
                     old, new = dict(store[name] or {}), dict(spec or {})
                     old.pop("description", None)
                     new.pop("description", None)
-                    if old != new and name not in SHARED_NAMES:
+                    if old != new:
                         fail(os.path.relpath(path), f"{name} is defined twice, in this schema and in an import", "INT-004")
                 store.setdefault(name, spec)
 
     def check_own(self, where):
-        for name in self.own & SHARED_NAMES:
+        for name in sorted(self.own & self.imported):
             fail(where, f"the integrations model defines {name}, a name of an imported model", "INT-004")
+        for name in sorted(self.own & BARE_NAMES):
+            fail(where, f"the integrations model defines {name}, a bare name that each specification prefixes", "INT-004")
         for cls in self.own:
             spec = self.classes.get(cls) or {}
             for sname, slot in (spec.get("attributes") or {}).items():
-                if (slot or {}).get("range") in SHARED_NAMES:
-                    fail(where, f"{cls}.{sname} ranges over {slot['range']}, one of the five shared names", "INT-004")
+                if (slot or {}).get("range") in BARE_NAMES:
+                    fail(where, f"{cls}.{sname} ranges over {slot['range']}, a bare name that each specification prefixes", "INT-004")
 
     def attrs(self, cls):
         chain, c = [], cls
@@ -221,6 +237,9 @@ class Model:
                 self.check(v, rng, where, rule, path)
             else:
                 self.value(v, ident, where, rule, path)
+            return
+        if rng not in BUILTIN and rng not in self.types:
+            fail(where, f"{path} ranges over {rng}, which no model defines", rule)
             return
         base, patterns = self.base(rng)
         if slot.get("pattern"):
@@ -294,14 +313,39 @@ def check_adapters(model, root):
             enum = model.enums.get(m.get("fpsotEnumeration")) or {}
             values = enum.get("permissible_values") or {}
             seen = set()
+            words = {r.get("productStatus") for r in m.get("rows") or []}
             for row in m.get("rows") or []:
-                if row.get("fpsotValue") not in values:
-                    fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} onto {row.get('fpsotValue')}, which is not a value of {m.get('fpsotEnumeration')}: a product word never replaces an FPSOT value", "INT-016")
+                ps = row.get("productStatus")
+                if "fpsotValue" not in row:
+                    if not (row.get("referToStaff") or row.get("reRead")):
+                        fail(where, f"mapping {m.get('code')} gives {ps} no FPSOT value and neither refers it to staff nor reads it again", "INT-016")
+                elif row.get("referToStaff"):
+                    fail(where, f"mapping {m.get('code')} refers {ps} to staff and still maps it onto {row.get('fpsotValue')}", "INT-016")
+                elif row.get("fpsotValue") not in values:
+                    fail(where, f"mapping {m.get('code')} maps {ps} onto {row.get('fpsotValue')}, which is not a value of {m.get('fpsotEnumeration')}: a product word never replaces an FPSOT value", "INT-016")
+                # A product word that the pin can undo, by a row of the table that reverses it or by its UN-
+                # counterpart, never maps onto a final value (INT-016).
+                inverses = set(row.get("reversedBy") or []) | ({"UN" + ps} & words if ps else set())
+                for inv in row.get("reversedBy") or []:
+                    if inv not in words:
+                        fail(where, f"mapping {m.get('code')} says that {inv} reverses {ps}, and has no row for {inv}", "INT-016")
+                if inverses and row.get("fpsotValue") in FINAL_VALUES.get(m.get("fpsotEnumeration"), set()):
+                    fail(where, f"mapping {m.get('code')} maps {ps}, which {', '.join(sorted(inverses))} reverses in the pin, onto the final value {row.get('fpsotValue')}", "INT-016")
                 if row.get("productStatus") in seen:
                     fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} twice", "INT-016")
                 seen.add(row.get("productStatus"))
                 if row.get("productStatus") in STATUS_DESCRIPTION_WORDS:
                     fail(where, f"mapping {m.get('code')} maps the display text {row.get('productStatus')!r}: status_description is never the status", "INT-022")
+                reasons = row.get("closureReasons") or []
+                if m.get("fpsotEnumeration") == "FileState" and row.get("fpsotValue") == "closed":
+                    if not reasons:
+                        fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} onto closed with no closure reason of APP-039", "INT-016, APP-039")
+                    if "no-response" in reasons:
+                        fail(where, f"mapping {m.get('code')} lets {row.get('productStatus')} close a file for no-response, which only a move out of information-requested gives", "INT-016, APP-039")
+                elif reasons:
+                    fail(where, f"mapping {m.get('code')} gives closure reasons to {row.get('productStatus')}, which does not map onto closed", "INT-016, APP-039")
+                if m.get("fpsotEnumeration") == "DeliveryStatus" and row.get("productStatus") in CARRIER_ACCEPTED and row.get("fpsotValue") != "sent":
+                    fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} onto {row.get('fpsotValue')}: the carrier accepted the message and no confirmation comes, which is sent under APP-087", "INT-022, APP-087")
                 if m.get("fpsotEnumeration") == "PaymentStatus" and row.get("productStatus") in ACK_WORDS and row.get("fpsotValue") in FINISHED_FEE:
                     fail(where, f"mapping {m.get('code')} maps the acknowledgment word {row.get('productStatus')} onto the finished FEE status {row.get('fpsotValue')}: an acknowledgment is not a payment outcome", "INT-083, FEE-042")
             mappings[m.get("code")] = m
@@ -516,14 +560,19 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(where, f"exchange {e['id']} carries a mapped value with no product status beside it", "INT-016")
             elif rows and ps not in rows:
                 fail(where, f"exchange {e['id']} carries the product status {ps!r}, which the mapping does not know", "INT-016")
-            elif rows and rows[ps]["fpsotValue"] != e["mappedValue"]:
-                fail(where, f"exchange {e['id']} maps {ps} onto {e['mappedValue']}, while the table gives {rows[ps]['fpsotValue']}", "INT-016")
+            elif rows and rows[ps].get("fpsotValue") != e["mappedValue"]:
+                fail(where, f"exchange {e['id']} maps {ps} onto {e['mappedValue']}, while the table gives {rows[ps].get('fpsotValue')}", "INT-016")
             if a.get("target") == "benefits":
                 values = (model.enums[mapping["fpsotEnumeration"]].get("permissible_values") or {}) if mapping else {}
                 if e["mappedValue"] not in values:
                     fail(where, f"exchange {e['id']} replaced a FEE status by {e['mappedValue']}", "INT-083")
                 if kind != "re-read" or not TXN_STATUS.search(e.get("endpoint", "")):
                     fail(where, f"exchange {e['id']} sets a payment status from {e.get('endpoint')}: only a disbursement transaction status read maps onto FEE", "INT-083")
+        row = rows.get(e.get("productStatus")) or {}
+        if row.get("referToStaff") and kind == "re-read" and not e.get("referredToStaff"):
+            fail(where, f"exchange {e['id']} read {e.get('productStatus')}, which the table refers to staff, and records no referral", "INT-016")
+        if e.get("referredToStaff") and e.get("mappedValue"):
+            fail(where, f"exchange {e['id']} refers its move to staff and still maps a value", "INT-016")
         if a.get("target") == "benefits" and e.get("mappedValue") is None and kind == "re-read" and not TXN_STATUS.search(e.get("endpoint", "")) and e.get("recordRef") and (mappings.get(a.get("statusMappingRef")) or {}).get("fpsotEnumeration") == "PaymentStatus":
             fail(where, f"exchange {e['id']} applies a registry read to a fee order record", "INT-083")
         if e.get("productStatus") in STATUS_DESCRIPTION_WORDS:
@@ -559,8 +608,8 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
             fail(where, f"status read {r['id']} stores the display text {r['productStatus']!r} as the status", "INT-022")
         elif rows and r.get("productStatus") not in rows:
             fail(where, f"status read {r['id']} holds the product status {r.get('productStatus')!r}, which the mapping does not know", "INT-016")
-        elif rows and rows[r["productStatus"]]["fpsotValue"] != r.get("mappedStatus"):
-            fail(where, f"status read {r['id']} maps {r['productStatus']} onto {r.get('mappedStatus')}, while the table gives {rows[r['productStatus']]['fpsotValue']}", "INT-022")
+        elif rows and rows[r["productStatus"]].get("fpsotValue") != r.get("mappedStatus"):
+            fail(where, f"status read {r['id']} maps {r['productStatus']} onto {r.get('mappedStatus')}, while the table gives {rows[r['productStatus']].get('fpsotValue')}", "INT-022")
         if r.get("hintedBy") and r["hintedBy"] in exchanges and instant(r["readAt"]) < instant(exchanges[r["hintedBy"]]["at"]):
             fail(where, f"status read {r['id']} precedes the callback that hinted it", "INT-025")
     notifs = {n["id"]: n for n in doc.get("notifications") or []}
@@ -584,8 +633,8 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
             fail(where, f"form read {fr['id']} reads a draft version as published", "INT-040, INT-060")
         if rows and fr.get("productVersionStatus") not in rows:
             fail(where, f"form read {fr['id']} holds the version status {fr.get('productVersionStatus')!r}, which the mapping does not know", "INT-016")
-        elif rows and rows[fr["productVersionStatus"]]["fpsotValue"] != fr.get("mappedStatus"):
-            fail(where, f"form read {fr['id']} maps {fr['productVersionStatus']} onto {fr.get('mappedStatus')}, while the table gives {rows[fr['productVersionStatus']]['fpsotValue']}", "INT-016")
+        elif rows and rows[fr["productVersionStatus"]].get("fpsotValue") != fr.get("mappedStatus"):
+            fail(where, f"form read {fr['id']} maps {fr['productVersionStatus']} onto {fr.get('mappedStatus')}, while the table gives {rows[fr['productVersionStatus']].get('fpsotValue')}", "INT-016")
         if fr.get("elementCount") is not None and fr.get("mappedCount") is not None and fr["mappedCount"] < fr["elementCount"]:
             dropped = fr["elementCount"] - fr["mappedCount"]
             if len(fr.get("unsupportedElements") or []) != dropped:
@@ -618,6 +667,18 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                     fail(where, f"submission read {sr['id']} maps two product ids onto one question id, or one product id twice: the derivation is not one to one", "INT-040, INT-051, INT-060")
                 if set(q) != qids or set(pids) != set(sr.get("answerKeys") or []):
                     fail(where, f"submission read {sr['id']} pairs ids that are not the questions of the form and the answer keys sealed", "INT-040, INT-051, INT-060")
+    def rows_by_state(a, state):
+        m = mapping_for(a, "FileState")
+        return {x["productStatus"]: x for x in m.get("rows") or []}.get(state)
+
+    # The closure codes of the body: each stands for a reason and, for inadmissible or abandoned, a basis (INT-052, APP-039).
+    codings = {}
+    for cc in doc.get("closureCodings") or []:
+        if cc.get("adapterCode") not in adapters:
+            fail(where, f"closure code {cc.get('productCode')} names the adapter {cc.get('adapterCode')}, which the example does not declare", "INT-052")
+        if cc.get("closureReason") in BASIS_REASONS and not (cc.get("closureBasis") or {}).get("uri"):
+            fail(where, f"closure code {cc.get('productCode')} stands for {cc.get('closureReason')} with no closureBasis", "INT-052, APP-039")
+        codings[(cc.get("adapterCode"), cc.get("productCode"))] = cc
     for sr in doc.get("submissionReads") or []:
         a = adapters.get(sr["adapterCode"]) or {}
         if not sr.get("receivedAt"):
@@ -648,6 +709,33 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(where, f"submission read {sr['id']} holds a mapped state with no product state beside it", "INT-016, INT-052")
             elif rows and rows.get(sr["productState"], {}).get("fpsotValue") != sr["mappedFileState"]:
                 fail(where, f"submission read {sr['id']} maps {sr['productState']} onto {sr['mappedFileState']}, while the table gives {rows.get(sr['productState'], {}).get('fpsotValue')}", "INT-052")
+            row = rows.get(sr.get("productState")) or {}
+            if sr["mappedFileState"] == "closed":
+                if not sr.get("mappedClosureReason"):
+                    fail(where, f"submission read {sr['id']} maps onto closed with no closure reason", "INT-016, APP-039")
+                elif rows and sr["mappedClosureReason"] not in (row.get("closureReasons") or []):
+                    fail(where, f"submission read {sr['id']} closes for {sr['mappedClosureReason']}, which the row {sr.get('productState')} does not allow", "INT-016, INT-052")
+        if sr.get("mappedClosureReason") and sr.get("mappedFileState") != "closed":
+            fail(where, f"submission read {sr['id']} carries a closure reason with the state {sr.get('mappedFileState')}", "INT-016, APP-039")
+        # The reason and the basis come from the closure code that the body set, never from free text;
+        # without a code the adapter refers the move to staff and records it (INT-016, INT-052, APP-039).
+        srow = (rows_by_state(a, sr.get("productState")) if sr.get("productState") else {}) or {}
+        if sr.get("mappedClosureReason") in BASIS_REASONS and not (sr.get("mappedClosureBasis") or {}).get("uri"):
+            fail(where, f"submission read {sr['id']} closes as {sr['mappedClosureReason']} with no closureBasis", "INT-016, APP-039")
+        if sr.get("referredToStaff") and sr.get("mappedFileState"):
+            fail(where, f"submission read {sr['id']} refers its move to staff and still maps the state {sr['mappedFileState']}", "INT-016")
+        if srow.get("fpsotValue") == "closed" and sr.get("mappedFileState") == "closed":
+            cc = codings.get((sr.get("adapterCode"), sr.get("productClosureCode")))
+            if cc is None:
+                fail(where, f"submission read {sr['id']} closes the file with no closure code of the table of the body: the move goes to staff", "INT-016, INT-052")
+            else:
+                if cc.get("closureReason") != sr.get("mappedClosureReason"):
+                    fail(where, f"submission read {sr['id']} closes as {sr.get('mappedClosureReason')}, while the code {cc['productCode']} stands for {cc.get('closureReason')}", "INT-016, INT-052")
+                if (cc.get("closureBasis") or {}).get("uri") != (sr.get("mappedClosureBasis") or {}).get("uri"):
+                    fail(where, f"submission read {sr['id']} gives a closureBasis other than the one of the code {cc['productCode']}", "INT-016, INT-052")
+        elif srow.get("fpsotValue") == "closed" and not sr.get("mappedFileState") and not sr.get("referredToStaff"):
+            fail(where, f"submission read {sr['id']} maps {sr.get('productState')} onto no state and records no referral to staff", "INT-016")
+        if sr.get("mappedFileState"):
             hints = [e for e in ordered if e["kind"] == "callback-received" and e.get("providerObjectId") == sr.get("productSubmissionId")]
             reads = [e for e in ordered if e["kind"] == "re-read" and e.get("providerObjectId") == sr.get("productSubmissionId")]
             if hints and not reads:

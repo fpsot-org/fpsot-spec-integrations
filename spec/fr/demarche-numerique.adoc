@@ -79,11 +79,14 @@ Un dossier décidé DOIT aussi donner un enregistrement de décision selon DEC-0
 |`en_instruction` |`in-review` |
 |`accepte` |`decided` |Enregistrement de décision avec l’issue accordée.
 |`refuse` |`decided` |Enregistrement de décision avec l’issue refusée.
-|`sans_suite` |`withdrawn` |Plus étroit dans APP : le mot du produit couvre un dossier irrecevable, abandonné, en double ou retiré, alors qu’APP-030 `withdrawn` signifie que le demandeur s’est retiré. L’adaptateur garde `sans_suite` et la `motivation` à côté de l’état.
+|`sans_suite` |`closed` |Avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039 et son `closureBasis`, tirés tous deux du code de fermeture de l’organisme, selon INT-055. L’adaptateur garde `sans_suite` et la `motivation` à côté de l’état.
 |===
 
-Deux lignes donnent à un état APP un sens plus étroit que le mot du produit, `en_construction` et `sans_suite`.
-Les lacunes connues les énumèrent pour les responsables de la spécification sur les demandes.
+La ligne `en_construction` donne à un état APP un sens plus étroit que le mot du produit.
+Les lacunes connues l’énumèrent pour les responsables de la spécification sur les demandes.
+
+Un instructeur classe un dossier `sans_suite` avec une `motivation`, sans décision sur le fond.
+Le dossier de demande se ferme selon APP-039 et INT-055, avec le motif et le fondement d’un code de l’organisme.
 
 [[INT-053]]
 *INT-053.* L’adaptateur DOIT vérifier chaque appel de retour selon le schéma Standard Webhooks de l’épingle.
@@ -115,6 +118,22 @@ Il DOIT calculer une empreinte SHA-256 de chaque pièce jointe qu’il télécha
 Les libellés du produit sont en français.
 L’adaptateur DOIT prendre les libellés anglais dans le catalogue de messages du service de la {abbr-fpsot-first}, selon APP-025 et INT-017.
 
+== Fermetures sans décision
+
+[[INT-055]]
+*INT-055.* L’adaptateur NE DOIT PAS tirer un motif ou un fondement de la `motivation` en texte libre d’un dossier `sans_suite`.
+L’organisme DOIT coder chacune de ces fermetures par une étiquette ou une annotation privée du dossier.
+Le schéma épinglé expose les deux, sous `labels` et `annotations`.
+Sa table des codes, faite d’enregistrements de la classe `ClosureCoding`, DOIT donner le motif de fermeture de chaque code.
+
+Pour `inadmissible` ou `abandoned`, la table DOIT aussi donner le `closureBasis`.
+L’adaptateur DOIT tirer les deux de cette table, avec le code dans `productClosureCode` et le fondement dans `mappedClosureBasis`.
+Il DOIT renvoyer le passage au personnel selon INT-016 quand le dossier ne porte aucun code de la table.
+Un code de doublon ou de retrait va aussi au personnel, qui consigne ce passage selon APP-030.
+
+Un organisme code une fermeture une seule fois, dans les mots de son programme.
+L’exemple `examples/demarche-numerique-read/` contient une table fictive de trois codes.
+
 == Correspondance avec les règles FPSOT
 
 [cols="2,1,3",options="header"]
@@ -123,6 +142,7 @@ L’adaptateur DOIT prendre les libellés anglais dans le catalogue de messages 
 |La définition de formulaire |APP-020 |Descripteurs de révision vers `FormDefinition` avec un schéma 2020-12 généré.
 |Immuabilité des versions |APP-021 |Un dossier garde sa révision.
 |États de dossier |APP-030 |`DossierState` mis en correspondance, état du produit gardé à côté.
+|Fermetures sans décision |APP-039, INT-016 |Motif et fondement tirés du code de fermeture de l’organisme, jamais de la `motivation`; sans code, un renvoi au personnel.
 |Décisions |DEC-040 |`accepte` et `refuse` donnent un enregistrement de décision.
 |Appels de retour (webhooks) |FEE-070, INT-012 |Signature sur le corps brut, fenêtre de cinq minutes, puis la lecture du dossier.
 |Soumission scellée |APP-037, APP-040 à APP-042, LOG-010 |Une version de dossier par mise à jour tant que le dossier est modifiable, un reçu avec l’instant de réception du produit, empreintes SHA-256 selon APP-062.
@@ -156,9 +176,9 @@ Cette page fixe donc un adaptateur en lecture seulement.
 * La déclaration d’accessibilité dit « partiellement conforme », et la recherche n’en a pas extrait le taux.
 * Personne n’a lu si l’interface publique offre l’anglais aux demandeurs.
 Le code tient une locale `en`.
-* La forme française de `sans_suite` et son état APP attendent la révision française et les responsables des demandes.
-Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` rétrécissent le sens du mot du produit.
+* La ligne `en_construction` vers `submitted` rétrécit le sens du mot du produit.
 * Si un jeton de lecture seule peut enregistrer un webhook n’a pas été lu [à vérifier].
+* Si une démarche peut exiger une étiquette avant le classement d’un dossier `sans_suite` n’a pas été lu [à vérifier].
 
 == Références
 
@@ -180,5 +200,6 @@ Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` r
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |2026-12-16 |Fait correspondre `sans_suite` à `closed` avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039, au lieu de `withdrawn`, avec le motif et le fondement tirés d’un code de fermeture de l’organisme (INT-055).
 |0.1.0 |2026-12-14 |Première version.
 |===

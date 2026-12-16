@@ -76,7 +76,7 @@ A `govuk` adapter that sends letters MUST apply the letter rows as well.
 |===
 |Provider status, email and text messages, both profiles |APP-087 value |Note
 |`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Read again later.
-|`sent` |`pending` |Machine status `sent-unconfirmed` beside it. GOV.UK Notify gives it for an international number with no further data.
+|`sent` |`sent` |The carrier accepted the message and no confirmation of delivery comes. GOV.UK Notify gives it for an international number with no further data.
 |`delivered` |`delivered` |
 |`permanent-failure`, `technical-failure`, `virus-scan-failed` |`failed` |Record the failure under APP-087.
 |`temporary-failure` |`pending` |The provider retries. Read again within the retention window.
@@ -86,14 +86,17 @@ A `govuk` adapter that sends letters MUST apply the letter rows as well.
 |===
 |Provider status, letters, `govuk` profile only |APP-087 value |Note
 |`accepted` |`pending` |The provider accepted the letter for printing. Read again later.
-|`received` |`pending` |The printing provider received the letter; the recipient is not confirmed. Machine status `received` beside it.
+|`received` |`sent` |The provider printed and posted the letter. Nobody confirms that a letter arrived, so it stays `sent` and never becomes `delivered`.
 |`cancelled` |`failed` |Cancelled before printing; nothing was posted.
 |`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Record the failure under APP-087.
 |`pending-virus-check` |`pending` |Precompiled letters. Read again later.
 |===
 
-APP-087 has no `sent-unconfirmed` value.
-The machine status keeps the fact beside `pending`, and the known gaps list the request to the applications specification.
+Applications v0.3.0 adds the value `sent` to APP-087.
+It marks a message that the channel or its carrier accepted and whose delivery nobody has confirmed yet.
+Under APP-057, such a contact attempt counts when it went out on another channel than the notice of the request.
+A letter that the post returns to the body MUST become `failed` once the body learns of it, under APP-087.
+It then no longer counts as a contact attempt under APP-057.
 
 [[INT-023]]
 *INT-023.* The adapter MUST NOT put an answer, a file or a {abbr-url-first} in `personalisation`.
@@ -174,12 +177,11 @@ Neither is a target of this release.
 
 == Known gaps
 
-* APP-087 has no `sent-unconfirmed` delivery status.
-This page keeps the machine status beside `pending` and lists the gap for a minor release of the applications specification.
 * The two GC Notify pages disagree on the scheduling horizon, 72 or 96 hours.
 * Whether the `reference` filter of GC Notify is an exact match or a prefix match is not stated.
 * Whether `status_description` strings are stable is not stated, so the adapter never stores them as the status.
 * The sunset notice of Notify.gov and the architecture page of Australia on the retirement were not read [unverified].
+* GOV.UK Notify reports a returned letter outside its status values. Whether its API exposes it was not read [unverified]. The body records the return from its own mail room until then.
 
 == References
 
@@ -208,5 +210,6 @@ This page keeps the machine status beside `pending` and lists the gap for a mino
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |2026-12-16 |Maps the statuses `sent` and `received` onto the value `sent` of APP-087, drops the machine status `sent-unconfirmed`, and makes a returned letter `failed`.
 |0.1.0 |2026-12-14 |First version.
 |===

@@ -6,6 +6,38 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Changed (breaking)
+
+- INT-022: the notify statuses `sent` (both profiles) and `received` (letters of the `govuk` profile) map onto the new value `sent` of APP-087 in applications v0.3.0, instead of `pending` with a machine status beside it. The slot `machineStatus` leaves `StatusMappingRow` and `NotificationStatusRead`, and the property `machineStatus` leaves the event `org.fpsot.integrations.message.status-changed`, whose `mappedStatus` gains `sent`. A mapping, a status read or an event that carries the machine status `sent-unconfirmed` or `received`, which the check accepted, is now refused. A letter never becomes `delivered`.
+- INT-052 and INT-055: the Démarche Numérique state `sans_suite` maps onto `closed` of APP-030 with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn` with a narrower meaning. The reason and the `closureBasis` come from a closure code that the body gives the dossier, as a label or a private annotation, through its table of the new class `ClosureCoding`; the adapter never takes either from the free-text `motivation`, and refers the move to staff when the dossier carries no code. `SubmissionRead` gains `productClosureCode`, `mappedClosureBasis` and `referredToStaff`. A submission read that maps `sans_suite` onto `withdrawn`, or that closes it with no code of the table, which the check accepted, is now refused. Decision 20 of `TERMS-NEEDED.md` records the earlier mapping as it was released.
+- INT-016: a row of a status mapping that maps onto `closed` of APP-030 lists the closure reasons of APP-039 that the product word may mean, in the new slot `StatusMappingRow.closureReasons`. The adapter records the reason that the body coded, in the new slot `SubmissionRead.mappedClosureReason`, and the basis from the same code, never one inferred from free text. When the body coded none, it leaves the record in its state, refers the move to staff and records the referral as a read with no mapped state and `referredToStaff` set to `true`, on a submission read or an exchange. A product word that the pinned product can undo, which a row names in the new slot `reversedBy` or which has an `UN` counterpart in the table, maps onto no final value of its enumeration. A row may now give no FPSOT value when it sets the new `referToStaff` or `reRead`. An adapter of release 0.1.0 that closed a file without a coded reason, or left a referral unrecorded, no longer conforms.
+- INT-076: the OpenCRVS action `ARCHIVE` maps onto no file state: the pinned core can undo it with `UNARCHIVE`, and its `ArchiveAction` carries only an optional free-text reason. The file keeps its state and the adapter refers the move to staff. `MARK_AS_DUPLICATE` maps onto `closed` for `duplicate`, as an act of staff under APP-039, and `UNARCHIVE` onto no move with a re-read. The row `VALIDATE`, which is not an action of the pinned commit, leaves the table. A mapping that gives `VALIDATE` a state, which the check accepted, no longer matches the pin.
+
+### Changed
+
+- INT-022: a letter that the post returns to the body becomes `failed` once the body learns of it, and no longer counts as a contact attempt under APP-057. A known gap notes that GOV.UK Notify reports a returned letter outside its status values.
+- INT-083: the adapter reads a disbursement again while its mapped status stays `submitted`. Fees v0.2.0 leaves disbursements out of its scope under FEE-001, with a note that points at the benefits page, so the mapping table stays on that page and is no longer provisional. It reuses the codes of FEE-042 as a code list only, and no FEE rule, such as FEE-043, binds a disbursement.
+- The open data page says that PRM-100, SRQ-084, REG-080, VOC-035 and DEC-038 point at it, and that an export declaration accepts the refresh values `as-needed`, `irregular` and `not-planned` beside a duration; the crosswalk rows of those values carry no duration.
+- INT-004: the model, the index pages and the check no longer list `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay` as names to avoid, since the data types model holds the shared definitions once (DAT-090 to DAT-098). The model keeps its prefixed class names. The check refuses any name defined twice with a different content, a name of the integrations model that an import also defines, and the bare name `ProfileDefaults`, which each specification prefixes.
+- The model imports release v0.2.0 of the data types model, release v0.3.0 of the applications model and release v0.2.0 of the fees model, with the decisions v0.3.0 and party v0.1.2 copies that they import; their copies replace the files in `model/imports/` unchanged. No fixture needed a change for a rule of those releases.
+- The `examples` job of the continuous integration installs its tools with the action `setup-example-tools` of `fpsot-org/GitHub-Actions`, so `examples/test-examples.sh` validates the examples and the adapters data against the LinkML model, checks the concept schemes with rdflib and validates the DCAT example with pyshacl. With `FPSOT_EXAMPLE_TOOLS=required`, which that action sets, a missing LinkML, rdflib or pyshacl, or shapes that cannot be downloaded, fail the run instead of skipping a step.
+- The pages cite applications v0.3.0, fees v0.2.0, data types v0.2.0, registry v0.2.0, case v0.2.0, appointments v0.2.0, service requests v0.2.0, permits v0.2.0, decisions v0.3.0, data models v0.1.2 and vocabularies v0.1.1.
+- The model is version 0.2.0.
+
+### Added
+
+- Checks of the closure reasons of INT-016 and INT-052, of the `sent` rows of INT-022 and of a model name that an import defines (INT-004), with 11 broken copies and 2 accepted copies in `examples/test-examples.sh`, and a scenario of a dossier classé sans suite in English and French. The broken copy of the shared names now ranges over `ProfileDefaults`.
+- Checks of a product word that the pin can undo, of a row with no value, of the closure codes of INT-055 and of the referral to staff of INT-016, with 8 more broken copies and 1 more accepted copy: `ARCHIVE` onto `closed`, with and without `reversedBy`; a row neither referred nor read again; a `sans_suite` closing with a reason and no basis, with no code, or with the basis of another code; a `sans_suite` read with no state and no referral; a code without its basis; and an uncoded dossier referred to staff. The example `examples/demarche-numerique-read/` holds a synthetic table of three closure codes.
+
+### Fixed
+
+- Known gap 1 is closed: the shared definitions come from the data types model once.
+- Known gap 2 is closed: fees v0.2.0 states that payments to persons are out of its scope and points at the benefits page.
+- Known gap 3 is closed: APP-087 has the value `sent`, and APP-039 the closure reasons that `sans_suite` and `MARK_AS_DUPLICATE` map onto. `ARCHIVE` stays on no file state, since the pinned core can undo it.
+- Known gap 4 is closed: the export rules of the sibling specifications cite the open data page, and their export declarations accept the refresh values without a duration.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
@@ -39,3 +71,7 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 - Unread, marked `[unverified]` on the pages: the request and response schemas of the OpenCRVS search endpoint (the create, read and notify schemas were read from the OpenAPI document embedded in the documentation); the GC Forms element type list; the Démarche Numérique mutations that create a démarche; the status of ODK Web Forms; the federal Directive on Open Government and Policy on Service and Digital (403); the Données Québec general provisions and municipal framework pages (timeouts); whether Données Québec and Montréal accept a free extra; whether a read token of Démarche Numérique can create a webhook; whether OpenCRVS `REJECT` returns a declaration for updates; the 2018 Québec orientations and the Montréal policy PDF; the Statistics Canada papers on the National Routing System (403); which Decidim release introduced API mutations; the openIMIS GraphQL social-protection schema; the GovStack Messaging block.
 - The archived copy of the ODK Central API overview page could not be created on 2026-12-14; the authentication and form management pages have copies. Most archived copies are older than the text read, and each reference says so.
 - The `examples` job installs neither LinkML nor rdflib nor pyshacl, so the continuous integration runs the structural check only; `examples/test-examples.sh` runs the LinkML, scheme and SHACL steps where the tools are installed.
+
+[Unreleased]: https://github.com/fpsot-org/fpsot-spec-integrations/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/fpsot-org/fpsot-spec-integrations/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/fpsot-org/fpsot-spec-integrations/releases/tag/v0.1.0

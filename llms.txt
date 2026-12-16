@@ -9,7 +9,7 @@
 - [Notify](spec/en/notify.adoc): GC Notify and GOV.UK Notify; INT-020 to INT-026.
 - [JSON Forms](spec/en/json-forms.adoc): a renderer profile; INT-030 to INT-033.
 - [GC Forms](spec/en/gc-forms.adoc): INT-040 to INT-045.
-- [Démarche Numérique](spec/en/demarche-numerique.adoc): INT-050 to INT-054.
+- [Démarche Numérique](spec/en/demarche-numerique.adoc): INT-050 to INT-055.
 - [ODK](spec/en/odk.adoc): INT-060 to INT-062.
 - [Civil registration](spec/en/civil-registration.adoc): OpenCRVS and the DCI CRVS interface; INT-070 to INT-076.
 - [Benefits](spec/en/benefits.adoc): DCI and G2P Connect, OpenSPP, OpenG2P, openIMIS; INT-080 to INT-086.

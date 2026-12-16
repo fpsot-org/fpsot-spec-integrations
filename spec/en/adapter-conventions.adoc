@@ -111,6 +111,17 @@ It MUST NOT replace the {abbr-fpsot} value by a product word.
 It MUST NOT store a display text as the status.
 A product word that the table does not know MUST stay a gap of the table, never a new value.
 
+A row onto `closed` of APP-030 MUST list the closure reasons of APP-039 that the product word may mean.
+The adapter MUST record as `closureReason` the reason of that list that the body coded.
+It MUST NOT infer a reason from free text.
+When the body coded none, the adapter MUST leave the file in its state and refer the move to staff.
+It MUST record that referral as a read with no mapped state and `referredToStaff` set to `true`.
+It MUST take the `closureBasis` of APP-039 from the code of the body as well, never from free text.
+
+The pinned product may offer an action or a status that undoes a product word.
+That word MUST NOT map onto a final value of the enumeration, and its row names the inverse in `reversedBy`.
+A row with no FPSOT value MUST set `referToStaff` or `reRead`.
+
 Each page with a status set carries its table as a record of the class `StatusMapping` in `adapters/<target>-status-mapping.yaml`.
 The table maps the product statuses onto one enumeration that a sibling specification owns.
 This release targets four enumerations.
@@ -167,5 +178,6 @@ Question 7 for counsel asks it.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |2026-12-16 |A row that maps onto `closed` lists the closure reasons of APP-039, and the adapter records the one that the body coded, with its basis, or records a referral to staff. A product word that the pin can undo maps onto no final value.
 |0.1.0 |2026-12-14 |First version.
 |===

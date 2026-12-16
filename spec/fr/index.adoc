@@ -90,9 +90,10 @@ Aucune convention ni aucune règle de page n’énonce une telle valeur.
 Le modèle de cette spécification importe les modèles des types de données, des demandes et des frais.
 Il les importe aux versions que cette page énumère.
 
-Les modèles des demandes et des frais définissent chacun `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` et `MonthDay`.
-Le modèle des intégrations ne type jamais un attribut par l’un de ces cinq noms.
-Il ne définit aucun nom qu’une importation définit.
+Les définitions que les modèles importés partagent viennent une seule fois du modèle des types de données.
+DAT-090 à DAT-098 les fixent.
+Le modèle des intégrations ne définit aucun nom qu’une importation définit.
+Il n’emploie jamais le nom nu `ProfileDefaults`, que chaque spécification préfixe de son propre nom.
 Chaque événement de `registry/events/` nomme son acteur par un identifiant opaque, selon OBS-092.
 Il ne tient que des identifiants, des codes et des instants, selon API-103.
 
@@ -105,15 +106,16 @@ Les lacunes connues disent ce que personne n’a lu.
 
 Cette version cite ces versions des autres spécifications.
 
-* Demandes v0.2.0 et frais v0.1.0, que le modèle importe.
-* Registres v0.1.0, affaires v0.1.0, rendez-vous v0.1.0, requêtes de service v0.1.0 et permis v0.1.0.
-* Décisions v0.2.0, types de données v0.1.2 et modèles de données v0.1.1.
-* Vocabulaires v0.1.0, API RESTful v0.2.0, identité v0.1.0 et observabilité v0.1.1.
+* Demandes v0.3.0, frais v0.2.0 et types de données v0.2.0, que le modèle importe.
+* Registres v0.2.0, affaires v0.2.0, rendez-vous v0.2.0, requêtes de service v0.2.0 et permis v0.2.0.
+* Décisions v0.3.0 et modèles de données v0.1.2.
+* Vocabulaires v0.1.1, API RESTful v0.2.0, identité v0.1.0 et observabilité v0.1.1.
 * Enregistrements signés v0.1.1, sécurité v0.1.1 et tests v0.1.1.
 * Accessibilité v0.1.1 et internationalisation v0.1.3.
 * Rédaction v0.2.16, nommage v0.5.2 et documentation v0.3.1.
 
-Le modèle est le premier modèle sœur qui importe la version v0.2.0 des demandes.
+La version 0.3.0 des demandes ajoute l’état de livraison `sent` à APP-087 et les motifs de fermeture d’APP-039.
+Les tables de Notify, de Démarche Numérique et de l’état civil les emploient.
 Les épingles des produits portent la date du 2026-12-12, le jour où la recherche les a lus.
 
 == Exemples
@@ -174,5 +176,6 @@ Les événements suivent les versions que la spécification sur l’API RESTful 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |2026-12-16 |Prend les définitions partagées des modèles dans la spécification sur les types de données et cite les nouvelles versions des autres spécifications.
 |0.1.0 |2026-12-14 |Première version.
 |===

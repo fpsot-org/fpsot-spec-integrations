@@ -9,7 +9,8 @@ Les deux portails québécois demandent un champ de langue et des mots anglais.
 En France, le portail de l’État moissonne les catalogues au lieu de recevoir des poussées.
 
 PRM-100 et SRQ-084 demandent déjà à un organisme de déclarer la licence, la fréquence et la méthode de généralisation.
-Aucune des deux règles ne dit comment l’exprimer en DCAT ni comment le pousser vers un portail.
+Aucune des deux règles ne fixe comment l’exprimer en DCAT ni comment le pousser vers un portail.
+Les deux pointent vers cette page comme référence informative, comme REG-080, VOC-035 et DEC-038.
 Cette page tient ce contrat une fois, pour chaque exportation d’une spécification sœur.
 Elle fixe deux modes : un flux DCAT-AP 3 que le produit sert, et une poussée vers un portail CKAN.
 
@@ -70,6 +71,8 @@ PRM-100 déclare une exportation de permis et SRQ-084 une exportation de requêt
 REG-070 avec REG-080 déclare la vue publique d’un registre.
 Chacune donne les champs de cette règle sous son propre nom.
 La table de correspondance de `adapters/open-data/frequency-crosswalk.yaml` donne le code du portail à côté de l’{abbr-uri}.
+La fréquence d’une déclaration d’exportation est une durée ISO 8601 ou l’une des valeurs `as-needed`, `irregular` et `not-planned`.
+Les lignes de ces trois valeurs ne portent aucune durée dans la table de correspondance.
 
 [[INT-093]]
 *INT-093.* Une série datée d’instantanés DOIT devenir une `dcat:DatasetSeries`, chaque instantané `dcat:inSeries`.
@@ -168,8 +171,6 @@ Un flux qui respecte INT-091 est ce qu’un tel moissonneur lit.
 
 == Lacunes connues
 
-* Aucune règle de la {abbr-fpsot} ne dit encore comment décrire une exportation en DCAT.
-PRM-100, SRQ-084, REG-080, VOC-035 et DEC-038 devraient pointer vers cette page dans leur prochaine version mineure.
 * Si Données Québec et Montréal acceptent un extra libre sur un jeu de données n’a pas été lu [à vérifier].
 * Le code `bimonthly` de Données Québec porte le libellé français « Bimensuel », deux fois par mois.
 La table de correspondance laisse cette cellule vide pour le concept européen de tous les deux mois.
@@ -181,8 +182,6 @@ Celle de la politique-cadre municipale aussi [à vérifier].
 Le PDF de la politique de Montréal non plus [à vérifier].
 * Le registre du portail fédéral, où se font les écritures, n’a pas été lu.
 * La licence de CKAN et de deux extensions n’est pas déclarée par leurs dépôts [à vérifier].
-* Les déclarations d’exportation de PRM-100 portent une durée.
-Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont aucune et attendent une version mineure sœur.
 
 == Références
 
@@ -220,5 +219,6 @@ Les valeurs de fréquence `as-needed`, `irregular` et `not-planned` n’en ont a
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |2026-12-16 |Note que les règles d’exportation des spécifications sœurs pointent vers cette page et qu’une déclaration d’exportation accepte les valeurs de fréquence sans durée.
 |0.1.0 |2026-12-14 |Première version.
 |===

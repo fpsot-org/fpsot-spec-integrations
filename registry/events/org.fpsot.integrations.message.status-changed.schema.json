@@ -59,14 +59,11 @@
       "type": "string",
       "enum": [
         "pending",
+        "sent",
         "delivered",
         "failed"
       ],
       "description": "APP-087."
-    },
-    "machineStatus": {
-      "type": "string",
-      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     },
     "actor": {
       "type": "object",
