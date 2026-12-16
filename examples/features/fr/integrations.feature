@@ -70,7 +70,7 @@ Fonctionnalité: Relier un service FPSOT à un produit externe sans laisser le p
   Scénario: Un adaptateur Notify met l’ensemble d’états du fournisseur en correspondance avec l’état de livraison de la spécification sur les demandes
     Soit la table "notify-delivery" avec les états du produit "permanent-failure", "temporary-failure" et "sent"
     Quand l’adaptateur lit chaque état
-    Alors "permanent-failure" devient "failed", "temporary-failure" devient "pending" avec une relecture ultérieure, et "sent" devient "pending" avec l’état machine "sent-unconfirmed"
+    Alors "permanent-failure" devient "failed", "temporary-failure" devient "pending" avec une relecture ultérieure, et "sent" devient "sent"
 
   @INT-030
   Scénario: Un moteur de rendu injecte le validateur 2020-12 pour un formulaire FPSOT
@@ -89,6 +89,12 @@ Fonctionnalité: Relier un service FPSOT à un produit externe sans laisser le p
     Soit l’appel de retour "019b1000-0000-7000-8000-000000000402" du dossier "dossier-88213" signé sur son corps brut "3" secondes après son horodatage
     Quand l’adaptateur relit le dossier à "2026-12-08T10:15:04Z"
     Alors l’état "en_instruction" devient "in-review" et un appel de retour vieux de "940" secondes est rejeté
+
+  @INT-052
+  Scénario: Un dossier classé sans suite ferme le dossier de demande avec le motif de fermeture que l’organisme a codé
+    Soit le dossier "dossier-88213" que l’instructeur classe "sans_suite" avec une motivation que l’organisme a codée "abandoned"
+    Quand l’adaptateur relit le dossier
+    Alors l’état du dossier de demande est "closed" avec le motif de fermeture "abandoned", et "sans_suite" reste à côté
 
   @INT-061
   Scénario: Une transformation ODK déclare ce qui ne passe pas

@@ -9,7 +9,8 @@ The two Québec portals ask for one language field and for English words.
 In France, the portal of the State harvests catalogs instead of taking pushes.
 
 PRM-100 and SRQ-084 already ask a body to declare the license, the refresh and the generalization method.
-Neither says how to express that as DCAT or how to push it to a portal.
+Neither sets how to express that as DCAT or how to push it to a portal.
+Both point at this page as an informative reference, as REG-080, VOC-035 and DEC-038 do.
 This page holds that contract once, for every export of a sibling specification.
 It sets two modes: a DCAT-AP 3 feed that the product serves, and a push to a CKAN portal.
 
@@ -69,6 +70,8 @@ The property `dct:conformsTo` MUST point at the rule that declares the export.
 PRM-100 declares a permits export, SRQ-084 a service request export and REG-070 with REG-080 the public view of a register.
 Each gives the fields of this rule under its own name.
 The crosswalk of `adapters/open-data/frequency-crosswalk.yaml` gives the portal code beside the {abbr-uri}.
+The refresh of an export declaration is an ISO 8601 duration or one of the values `as-needed`, `irregular` and `not-planned`.
+The rows of those three values carry no duration in the crosswalk.
 
 [[INT-093]]
 *INT-093.* A dated series of snapshots MUST become a `dcat:DatasetSeries`, with each snapshot `dcat:inSeries`.
@@ -164,8 +167,6 @@ A feed that meets INT-091 is what such a harvester reads.
 
 == Known gaps
 
-* No {abbr-fpsot} rule yet says how to describe an export as DCAT.
-PRM-100, SRQ-084, REG-080, VOC-035 and DEC-038 should point at this page in their next minor.
 * Whether Données Québec and Montréal accept a free extra on a dataset was not read [unverified].
 * The Données Québec code `bimonthly` carries the French label « Bimensuel », twice a month.
 The crosswalk leaves that cell empty for the EU concept of every two months.
@@ -174,8 +175,6 @@ The crosswalk leaves that cell empty for the EU concept of every two months.
 * The 2018 orientations of Québec and the policy PDF of Montréal were not read [unverified].
 * The registry of the federal portal, where writes happen, was not read.
 * The license of CKAN core and of two extensions is not asserted by their repositories [unverified].
-* The export declarations of PRM-100 carry a duration.
-The refresh values `as-needed`, `irregular` and `not-planned` have none and wait for a sibling minor.
 
 == References
 
@@ -213,5 +212,6 @@ The refresh values `as-needed`, `irregular` and `not-planned` have none and wait
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |Notes that the export rules of the sibling specifications point at this page, and that an export declaration accepts the refresh values without a duration.
 |0.1.0 |2026-12-14 |First version.
 |===

@@ -111,6 +111,11 @@ It MUST NOT replace the {abbr-fpsot} value by a product word.
 It MUST NOT store a display text as the status.
 A product word that the table does not know MUST stay a gap of the table, never a new value.
 
+A row onto `closed` of APP-030 MUST list the closure reasons of APP-039 that the product word may mean.
+The adapter MUST record as `closureReason` the reason of that list that the body coded.
+It MUST NOT infer a reason from free text.
+When the body coded none, the adapter MUST leave the file in its state and refer the move to staff.
+
 Each page with a status set carries its table as a record of the class `StatusMapping` in `adapters/<target>-status-mapping.yaml`.
 The table maps the product statuses onto one enumeration that a sibling specification owns.
 This release targets four enumerations.
@@ -167,5 +172,6 @@ Question 7 for counsel asks it.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |A row that maps onto `closed` lists the closure reasons of APP-039, and the adapter records the one that the body coded.
 |0.1.0 |2026-12-14 |First version.
 |===

@@ -86,10 +86,11 @@ Each page names the license of its pins and marks a network-use clause where a l
 Eligibility, residency, the legal basis of a publication and the license of a dataset live in `jurisdictions/` with a source.
 No convention and no page rule states such a value.
 The model of this specification imports the data types, applications and fees models at the versions that this page lists.
-The applications and fees models each define `ProfileDefaults`, `ProfileSource`, `Verification`, `JurisdictionCode` and `MonthDay`.
+The definitions that the imported models share come once from the data types model.
+DAT-090 to DAT-098 set them.
 
-The integrations model never ranges a slot over one of those five names.
-It defines no name that an import defines.
+The integrations model defines no name that an import defines.
+It never uses the bare name `ProfileDefaults`, which each specification prefixes with its own name.
 Each event of `registry/events/` names its actor by an opaque id, under OBS-092.
 It holds ids, codes and instants only, under API-103.
 
@@ -102,15 +103,16 @@ The known gaps say what nobody read.
 
 This release cites these versions of the other specifications.
 
-* Applications v0.2.0 and fees v0.1.0, which the model imports.
-* Registry v0.1.0, case v0.1.0, appointments v0.1.0, service requests v0.1.0 and permits v0.1.0.
-* Decisions v0.2.0, data types v0.1.2 and data models v0.1.1.
-* Vocabularies v0.1.0, RESTful API v0.2.0, identity v0.1.0 and observability v0.1.1.
+* Applications v0.3.0, fees v0.2.0 and data types v0.2.0, which the model imports.
+* Registry v0.2.0, case v0.2.0, appointments v0.2.0, service requests v0.2.0 and permits v0.2.0.
+* Decisions v0.3.0 and data models v0.1.2.
+* Vocabularies v0.1.1, RESTful API v0.2.0, identity v0.1.0 and observability v0.1.1.
 * Signed records v0.1.1, security v0.1.1 and testing v0.1.1.
 * Accessibility v0.1.1 and internationalization v0.1.3.
 * Writing v0.2.16, naming v0.5.2 and documentation v0.3.1.
 
-The model is the first sibling model that imports the applications v0.2.0 release.
+Applications v0.3.0 adds the delivery status `sent` to APP-087 and the closure reasons of APP-039.
+The pages on notify, Démarche Numérique and civil registration map onto them.
 The pins of the products carry the date 2026-12-12, the day the research read them.
 
 == Examples
@@ -170,5 +172,6 @@ The events follow the versions that the RESTful API specification pins.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |Takes the shared definitions of the models from the data types specification, and cites the new versions of the other specifications.
 |0.1.0 |2026-12-14 |First version.
 |===

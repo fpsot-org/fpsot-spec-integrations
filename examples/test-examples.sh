@@ -6,6 +6,10 @@
 # the PATH, the examples and the adapters data are also validated against the LinkML model. When
 # pyshacl is importable, the DCAT example is validated against the DCAT-AP 3.0.1 shapes, which the
 # test downloads from the pinned commit; otherwise it says so and skips that step.
+#
+# FPSOT_EXAMPLE_TOOLS=required, which the action setup-example-tools of fpsot-org/GitHub-Actions
+# sets in CI, makes a missing LinkML, rdflib or pyshacl fail the run. Without it, as on a
+# workstation, the steps that need a missing tool are skipped with a note.
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 check="$here/examples/check-examples.py"
@@ -14,6 +18,16 @@ fail=0
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
+missing=""
+command -v linkml-validate >/dev/null 2>&1 || missing="$missing linkml-validate"
+python3 -c 'import rdflib' >/dev/null 2>&1 || missing="$missing rdflib"
+python3 -c 'import pyshacl' >/dev/null 2>&1 || missing="$missing pyshacl"
+if [ -n "$missing" ] && [ "${FPSOT_EXAMPLE_TOOLS:-}" = required ]; then
+  echo "FAIL: FPSOT_EXAMPLE_TOOLS=required, but these tools are missing:$missing"
+  echo "Install them with the action setup-example-tools of fpsot-org/GitHub-Actions, or unset the variable."
+  exit 1
+fi
+
 if ! python3 -I "$check" "$here"; then
   echo "FAIL: the repository itself does not pass check-examples.py"; fail=1
 fi
@@ -21,18 +35,18 @@ if ! python3 -I "$pins" "$here"; then
   echo "FAIL: the repository itself does not pass check-pins.py"; fail=1
 fi
 
+# LinkML validation against the model.
 if command -v linkml-validate >/dev/null 2>&1; then
-  for f in "$here"/examples/*/integrations.json; do
-    if ! out=$(linkml-validate -s "$here/model/integrations.yaml" -C IntegrationsContainer "$f" 2>&1); then
-      echo "FAIL: linkml-validate ${f#"$here"/}:"; echo "$out" | head -5; fail=1
+  lfail=0
+  lv() {
+    local out
+    if ! out=$(linkml-validate -s "$here/model/integrations.yaml" -C "$1" "$2" 2>&1); then
+      echo "FAIL: linkml-validate $1 ${2#"$here"/}:"; echo "$out" | head -5; lfail=1
     fi
-  done
-  for f in "$here"/adapters/*.yaml "$here"/adapters/open-data/*.yaml; do
-    if ! out=$(linkml-validate -s "$here/model/integrations.yaml" -C IntegrationsContainer "$f" 2>&1); then
-      echo "FAIL: linkml-validate ${f#"$here"/}:"; echo "$out" | head -5; fail=1
-    fi
-  done
-  [ $fail -eq 0 ] && echo "ok: linkml-validate accepts the examples and the adapters data"
+  }
+  for f in "$here"/examples/*/integrations.json; do lv IntegrationsContainer "$f"; done
+  for f in "$here"/adapters/*.yaml "$here"/adapters/open-data/*.yaml; do lv IntegrationsContainer "$f"; done
+  if [ $lfail -eq 0 ]; then echo "ok: linkml-validate accepts the examples and the adapters data"; else fail=1; fi
 else
   echo "note: linkml-validate is not installed, so only the structural check runs"
 fi
@@ -79,6 +93,8 @@ if python3 -c 'import pyshacl' >/dev/null 2>&1; then
     else
       echo "FAIL: pyshacl rejects examples/open-data-permits/permits-export.ttl:"; echo "$out" | head -20; fail=1
     fi
+  elif [ "${FPSOT_EXAMPLE_TOOLS:-}" = required ]; then
+    echo "FAIL: the DCAT-AP shapes could not be downloaded, and FPSOT_EXAMPLE_TOOLS=required"; fail=1
   else
     echo "note: the DCAT-AP shapes could not be downloaded, so the SHACL step is skipped"
   fi
@@ -325,8 +341,32 @@ case_fails space-created-by-adapter 'creates a space: the adapter posts proposal
   'd = rj(DC + D); ex(d, 0)["endpoint"] = "createParticipatoryProcess"; wj(DC + D, d)'
 case_fails send-without-idempotency-key 'carries no reference, transaction id or idempotency key \(INT-013\)' \
   'd = rj(NG + D); del ex(d, 0)["idempotencyKey"]; wj(NG + D, d)'
-case_fails model-ranges-shared-name 'ranges over Verification, one of the five shared names \(INT-004\)' \
-  'p = "model/integrations.yaml"; wt(p, rt(p).replace("licenseVerified: {range: boolean,", "licenseVerified: {range: Verification,"))'
+case_fails model-ranges-bare-name 'ranges over ProfileDefaults, a bare name that each specification prefixes \(INT-004\)' \
+  'p = "model/integrations.yaml"; wt(p, rt(p).replace("licenseVerified: {range: boolean,", "licenseVerified: {range: ProfileDefaults,"))'
+case_fails model-redefines-shared-name 'the integrations model defines Verification, a name of an imported model \(INT-004\)' \
+  'p = "model/integrations.yaml"; wt(p, rt(p).replace("\nenums:\n", "\nenums:\n  Verification:\n    permissible_values:\n      read: {}\n      to-be-verified: {}\n", 1))'
+
+# Consolidation round: the sent status and the closure reasons of applications v0.3.0.
+case_fails notify-sent-as-pending 'maps sent onto pending: the carrier accepted the message and no confirmation comes, which is sent under APP-087 \(INT-022, APP-087\)' \
+  'p = "adapters/notify-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "sent"); r["fpsotValue"] = "pending"; wy(p, y)'
+case_fails letter-received-delivered 'maps received onto delivered: the carrier accepted the message and no confirmation comes, which is sent under APP-087 \(INT-022, APP-087\)' \
+  'p = "adapters/notify-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "received"); r["fpsotValue"] = "delivered"; wy(p, y)'
+case_fails machine-status-refused 'machineStatus is not a slot of StatusMappingRow' \
+  'p = "adapters/notify-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "sent"); r["machineStatus"] = "sent-unconfirmed"; wy(p, y)'
+case_fails sans-suite-without-reasons 'maps sans_suite onto closed with no closure reason of APP-039 \(INT-016, APP-039\)' \
+  'p = "adapters/demarche-numerique-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "sans_suite"); del r["closureReasons"]; wy(p, y)'
+case_fails archive-for-no-response 'lets ARCHIVE close a file for no-response, which only a move out of information-requested gives \(INT-016, APP-039\)' \
+  'p = "adapters/civil-registration-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "ARCHIVE"); r["closureReasons"].append("no-response"); wy(p, y)'
+case_fails reasons-on-open-row 'gives closure reasons to en_instruction, which does not map onto closed \(INT-016, APP-039\)' \
+  'p = "adapters/demarche-numerique-status-mapping.yaml"; y = ry(p); r = next(r for r in y["statusMappings"][0]["rows"] if r["productStatus"] == "en_instruction"); r["closureReasons"] = ["abandoned"]; wy(p, y)'
+case_fails sans-suite-read-without-reason 'maps onto closed with no closure reason \(INT-016, APP-039\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; wj(DN + D, d)'
+case_fails sans-suite-read-as-duplicate 'closes for duplicate, which the row sans_suite does not allow \(INT-016, INT-052\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "duplicate"; wj(DN + D, d)'
+case_fails reason-on-open-read 'carries a closure reason with the state in-review \(INT-016, APP-039\)' \
+  'd = rj(DN + D); d["submissionReads"][0]["mappedClosureReason"] = "abandoned"; wj(DN + D, d)'
+case_fails sans-suite-as-withdrawn 'maps sans_suite onto withdrawn, while the table gives closed \(INT-052\)' \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "withdrawn"; wj(DN + D, d)'
 case_fails model-defines-twice 'is defined twice, in this schema and in an import \(INT-004\)' \
   'p = "model/integrations.yaml"; wt(p, rt(p).replace("types:\n  CommitHash:", "types:\n  Uuid:\n    typeof: string\n    pattern: \"^.*$\"\n  CommitHash:"))'
 case_fails crosswalk-code-off-portal 'gives P1D-ish, which is not a frequency code of open-canada \(INT-096\)' \
@@ -341,6 +381,10 @@ case_passes re-read-no-change \
   'd = rj(NG + D); ex(d, 2)["outcome"] = "no-change"; ex(d, 2)["stateChanged"] = False; wj(NG + D, d)'
 case_passes webhook-inside-window \
   'd = rj(DN + D); ex(d, 0)["verificationDetail"]["timestampAgeSeconds"] = 299; wj(DN + D, d)'
+case_passes international-sms-sent \
+  'd = rj(NG + D); r = d["notificationStatusReads"][0]; r["productStatus"] = r["mappedStatus"] = "sent"; d["notifications"][0]["deliveryStatus"] = "sent"; wj(NG + D, d)'
+case_passes dossier-classe-sans-suite-abandoned \
+  'd = rj(DN + D); s = d["submissionReads"][0]; s["productState"] = "sans_suite"; s["mappedFileState"] = "closed"; s["mappedClosureReason"] = "abandoned"; e = ex(d, 1); e["productStatus"] = "sans_suite"; e["mappedValue"] = "closed"; ex(d, 0)["productStatus"] = "sans_suite"; wj(DN + D, d)'
 case_passes portal-push-create-then-patch \
   'd = rj(OD + D); d["datasetPublications"][1]["actions"] = ["scheming_dataset_schema_show", "package_show", "package_create", "package_show", "package_patch"]; wj(OD + D, d)'
 

@@ -123,7 +123,7 @@ Cela respecte INT-017.
 |`DECLARE`, `VALIDATE` |`in-review` |
 |`REGISTER` |`decided` |L’enregistrement est une déclaration et un enregistrement de décision.
 |`REJECT` |`information-requested` |La source épinglée nomme l’action un rejet de la déclaration avec un motif intégré, et les statuts d’événement n’ont aucune valeur de rejet, de sorte que le rejet n’est pas final. Si le produit renvoie la déclaration pour mise à jour, comme la version 1 le faisait, n’a pas été confirmé [à vérifier]. Le lecteur relit l’événement avant qu’une demande de renseignements ne s’ouvre.
-|`ARCHIVE` |aucun |Aucun état d’APP-030 ne convient à un enregistrement archivé; le dossier garde son état et le type d’action à côté. Une lacune de la table.
+|`ARCHIVE` |`closed` |Avec le motif de fermeture `inadmissible`, `duplicate` ou `abandoned` d’APP-039 que l’organisme a codé pour l’archivage, selon INT-016. L’action épinglée ne porte aucun motif codé [à vérifier]; un passage pour `duplicate` reste un acte du personnel.
 |===
 
 Le produit expose un enregistrement courant et ses statuts légaux, non une vue bitemporelle.
@@ -170,7 +170,7 @@ Les documents de Statistique Canada ont répondu 403 et portent la marque [à v�
 
 * La recherche n’a trouvé aucune passerelle DCI CRVS pour le cœur 2.1.
 La passerelle épinglée vise le cœur 1.9 et ne sert que le profil `dci-reader`.
-* `ARCHIVE` n’a aucun état d’APP-030 et reste sans correspondance.
+* L’action épinglée `ARCHIVE` ne porte aucun motif codé [à vérifier]; le motif de la fermeture vient donc de l’organisme.
 * Que `REJECT` renvoie une déclaration pour mise à jour dans la version 2 n’est pas confirmé [à vérifier].
 * Le document OpenAPI de l’{abbr-api} des événements omet `/events/search`, que la source du routeur déclare.
 * Personne n’a lu le schéma de la requête de recherche ni les valeurs d’état de sa réponse [à vérifier].
@@ -206,5 +206,6 @@ La passerelle épinglée vise le cœur 1.9 et ne sert que le profil `dci-reader`
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |Non publiée |Fait correspondre `ARCHIVE` à `closed` avec un motif de fermeture d’APP-039, au lieu de la laisser sans correspondance.
 |0.1.0 |2026-12-14 |Première version.
 |===

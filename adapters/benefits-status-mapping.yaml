@@ -4,8 +4,8 @@
 # status_reason_code), onto the PaymentStatus of FEE-042. The same four words also serve as the
 # acknowledgment status of every DCI and G2P Connect request; an acknowledgment never maps. The
 # adapter stores the product status beside the mapped value and never replaces it. FEE models
-# payee-side attempts; a disbursement is payer-side, so this table is provisional until a FEE minor
-# defines the payer-side outcome (known gap 2). Whether succ at the transaction level means that
+# payee-side attempts, and fees v0.2.0 leaves disbursements out of its scope under FEE-001 with a
+# note that points at the benefits page, so this table stays the mapping of that page. Whether succ at the transaction level means that
 # funds moved is not stated in the pinned file [unverified], so succ stays an unfinished status.
 statusMappings:
   - code: dci-disbursement-status
@@ -17,5 +17,5 @@ statusMappings:
     rows:
       - {productStatus: rcvd, fpsotValue: submitted, reRead: true, note: "The disbursing system received the instruction; the adapter reads the transaction status again."}
       - {productStatus: pdng, fpsotValue: submitted, reRead: true, note: "The instruction is in progress."}
-      - {productStatus: succ, fpsotValue: submitted, reRead: true, note: "The disbursing system reports success for the instruction. Whether that means funds moved is not stated in the pinned file [unverified], so the attempt stays submitted and the adapter reads again until the FEE minor defines the payer-side outcome. Never success."}
+      - {productStatus: succ, fpsotValue: submitted, reRead: true, note: "The disbursing system reports success for the instruction. Whether that means funds moved is not stated in the pinned file [unverified], so the attempt stays submitted and the adapter reads again. Never success."}
       - {productStatus: rjct, fpsotValue: failed, note: "The instruction was rejected, with a reason code such as rjct.payee_fa.invalid; no money moved. A corrected instruction is a new attempt."}

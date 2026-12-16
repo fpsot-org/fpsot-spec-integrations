@@ -77,7 +77,7 @@ Un adaptateur `govuk` qui envoie des lettres DOIT aussi appliquer les lignes des
 |===
 |État du fournisseur, courriels et messages texte, les deux profils |Valeur APP-087 |Note
 |`created`, `sending`, `pending`, `pending-virus-check` |`pending` |Relire plus tard.
-|`sent` |`pending` |État machine `sent-unconfirmed` à côté. GOV.UK Notify le donne pour un numéro international sans autre donnée.
+|`sent` |`sent` |Le transporteur a accepté le message et aucune confirmation de livraison ne vient. GOV.UK Notify le donne pour un numéro international sans autre donnée.
 |`delivered` |`delivered` |
 |`permanent-failure`, `technical-failure`, `virus-scan-failed` |`failed` |Consigner l’échec selon APP-087.
 |`temporary-failure` |`pending` |Le fournisseur réessaie. Relire dans la fenêtre de conservation.
@@ -87,15 +87,15 @@ Un adaptateur `govuk` qui envoie des lettres DOIT aussi appliquer les lignes des
 |===
 |État du fournisseur, lettres, profil `govuk` seulement |Valeur APP-087 |Note
 |`accepted` |`pending` |Le fournisseur a accepté la lettre pour impression. Relire plus tard.
-|`received` |`pending` |L’imprimeur a reçu la lettre; le destinataire n’est pas confirmé. État machine `received` à côté.
+|`received` |`sent` |Le fournisseur a imprimé et posté la lettre. Personne ne confirme qu’une lettre est arrivée; elle reste donc `sent` et ne devient jamais `delivered`.
 |`cancelled` |`failed` |Annulée avant impression; rien n’a été posté.
 |`technical-failure`, `permanent-failure`, `virus-scan-failed`, `validation-failed` |`failed` |Consigner l’échec selon APP-087.
 |`pending-virus-check` |`pending` |Lettres précomposées. Relire plus tard.
 |===
 
-APP-087 n’a pas de valeur `sent-unconfirmed`.
-L’état machine garde le fait à côté de `pending`.
-Les lacunes connues énumèrent la demande à la spécification sur les demandes.
+La version 0.3.0 de la spécification sur les demandes ajoute la valeur `sent` à APP-087.
+Elle marque un message que le canal ou son transporteur a accepté et dont personne n’a encore confirmé la livraison.
+Selon APP-057, une telle tentative compte quand elle part sur un autre canal que l’avis de la demande.
 
 [[INT-023]]
 *INT-023.* L’adaptateur NE DOIT PAS mettre une réponse, un fichier ou une {abbr-url-first} dans `personalisation`.
@@ -179,9 +179,6 @@ Aucun des deux n’est une cible de cette version.
 
 == Lacunes connues
 
-* APP-087 n’a pas d’état de livraison `sent-unconfirmed`.
-Cette page garde l’état machine à côté de `pending`.
-Elle énumère la lacune pour une version mineure de la spécification sur les demandes.
 * Les deux pages de GC Notify se contredisent sur l’horizon de planification, 72 ou 96 heures.
 * Rien ne dit si le filtre `reference` de GC Notify est une correspondance exacte ou par préfixe.
 * Rien ne dit si les chaînes `status_description` sont stables, de sorte que l’adaptateur ne les stocke jamais comme état.
@@ -214,5 +211,6 @@ Elle énumère la lacune pour une version mineure de la spécification sur les d
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |Non publiée |Fait correspondre les états `sent` et `received` à la valeur `sent` d’APP-087 et retire l’état machine `sent-unconfirmed`.
 |0.1.0 |2026-12-14 |Première version.
 |===

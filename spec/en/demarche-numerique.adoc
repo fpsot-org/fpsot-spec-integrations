@@ -76,11 +76,16 @@ A decided dossier MUST also give a decision record under DEC-040 whose outcome t
 |`en_instruction` |`in-review` |
 |`accepte` |`decided` |Decision record with the outcome granted.
 |`refuse` |`decided` |Decision record with the outcome refused.
-|`sans_suite` |`withdrawn` |Narrower in APP: the product word covers an inadmissible, abandoned, duplicate or withdrawn dossier, while APP-030 `withdrawn` means that the applicant withdrew. The adapter keeps `sans_suite` and the `motivation` beside the state.
+|`sans_suite` |`closed` |With the closure reason `inadmissible` or `abandoned` of APP-039 that the body coded for the `motivation`, under INT-016. The adapter keeps `sans_suite` and the `motivation` beside the state.
 |===
 
-Two rows give an APP state a meaning narrower than the product word, `en_construction` and `sans_suite`.
-The known gaps list them for the owners of the applications specification.
+The row `en_construction` gives an APP state a meaning narrower than the product word.
+The known gaps list it for the owners of the applications specification.
+
+An instructor classes a dossier `sans_suite` with a `motivation`, without a decision on the merits.
+The file then closes under APP-039.
+Its `closureBasis` is the provision or program rule that the motivation cites.
+A motivation coded as a duplicate or a withdrawal goes to staff, who record that move under APP-030.
 
 [[INT-053]]
 *INT-053.* The adapter MUST verify each webhook under the Standard Webhooks scheme of the pin.
@@ -152,8 +157,7 @@ Both pin a form version and both key answers by a stable id.
 * The declaration on accessibility says "partiellement conforme", and the research did not extract its share.
 * Nobody read whether the public interface offers English to applicants.
 The code holds an `en` locale.
-* The French form of `sans_suite` and its APP state wait for the French review and the applications owners.
-The rows `en_construction` as `submitted` and `sans_suite` as `withdrawn` give an APP state a narrower meaning than the product word.
+* The row `en_construction` as `submitted` gives an APP state a narrower meaning than the product word.
 * Whether a read-only token may register a webhook was not read [unverified].
 
 == References
@@ -176,5 +180,6 @@ The rows `en_construction` as `submitted` and `sans_suite` as `withdrawn` give a
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |Maps `sans_suite` onto `closed` with the closure reason `inadmissible` or `abandoned` of APP-039, instead of `withdrawn`.
 |0.1.0 |2026-12-14 |First version.
 |===

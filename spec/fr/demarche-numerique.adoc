@@ -79,11 +79,16 @@ Un dossier décidé DOIT aussi donner un enregistrement de décision selon DEC-0
 |`en_instruction` |`in-review` |
 |`accepte` |`decided` |Enregistrement de décision avec l’issue accordée.
 |`refuse` |`decided` |Enregistrement de décision avec l’issue refusée.
-|`sans_suite` |`withdrawn` |Plus étroit dans APP : le mot du produit couvre un dossier irrecevable, abandonné, en double ou retiré, alors qu’APP-030 `withdrawn` signifie que le demandeur s’est retiré. L’adaptateur garde `sans_suite` et la `motivation` à côté de l’état.
+|`sans_suite` |`closed` |Avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039 que l’organisme a codé pour la `motivation`, selon INT-016. L’adaptateur garde `sans_suite` et la `motivation` à côté de l’état.
 |===
 
-Deux lignes donnent à un état APP un sens plus étroit que le mot du produit, `en_construction` et `sans_suite`.
-Les lacunes connues les énumèrent pour les responsables de la spécification sur les demandes.
+La ligne `en_construction` donne à un état APP un sens plus étroit que le mot du produit.
+Les lacunes connues l’énumèrent pour les responsables de la spécification sur les demandes.
+
+Un instructeur classe un dossier `sans_suite` avec une `motivation`, sans décision sur le fond.
+Le dossier de demande se ferme alors selon APP-039.
+Son `closureBasis` est la disposition ou la règle du programme que la motivation cite.
+Une motivation codée comme un doublon ou un retrait va au personnel, qui consigne ce passage selon APP-030.
 
 [[INT-053]]
 *INT-053.* L’adaptateur DOIT vérifier chaque appel de retour selon le schéma Standard Webhooks de l’épingle.
@@ -156,8 +161,7 @@ Cette page fixe donc un adaptateur en lecture seulement.
 * La déclaration d’accessibilité dit « partiellement conforme », et la recherche n’en a pas extrait le taux.
 * Personne n’a lu si l’interface publique offre l’anglais aux demandeurs.
 Le code tient une locale `en`.
-* La forme française de `sans_suite` et son état APP attendent la révision française et les responsables des demandes.
-Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` rétrécissent le sens du mot du produit.
+* La ligne `en_construction` vers `submitted` rétrécit le sens du mot du produit.
 * Si un jeton de lecture seule peut enregistrer un webhook n’a pas été lu [à vérifier].
 
 == Références
@@ -180,5 +184,6 @@ Les lignes `en_construction` vers `submitted` et `sans_suite` vers `withdrawn` r
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |Non publiée |Fait correspondre `sans_suite` à `closed` avec le motif de fermeture `inadmissible` ou `abandoned` d’APP-039, au lieu de `withdrawn`.
 |0.1.0 |2026-12-14 |Première version.
 |===

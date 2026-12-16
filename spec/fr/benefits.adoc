@@ -86,7 +86,7 @@ Cette correspondance DOIT suivre la table de `adapters/benefits-status-mapping.y
 
 L’adaptateur NE DOIT PAS remplacer un état FEE par `succ` ou par tout autre mot du produit, selon INT-016.
 Il NE DOIT PAS mettre `succ` en correspondance avec un état final de FEE-042.
-Il DOIT relire la transaction jusqu’à ce qu’une version mineure de FEE définisse l’issue côté payeur.
+Il DOIT relire la transaction tant que son état mis en correspondance reste `submitted`.
 Une recherche de registre NE DOIT PAS fixer un état de paiement.
 
 [cols="1,1,2",options="header"]
@@ -98,7 +98,9 @@ Une recherche de registre NE DOIT PAS fixer un état de paiement.
 |`rjct` |`failed` |L’instruction a été rejetée avec un code de motif tel que `rjct.payee_fa.invalid`; aucun argent n’a bougé. Une instruction corrigée est une nouvelle tentative.
 |===
 
-La table est provisoire, pour la version mineure de FEE de la lacune connue 2.
+Selon FEE-001, la version 0.2.0 des frais exclut de sa portée les paiements d’un organisme à des personnes.
+Sa note pointe vers cette page.
+La table reste donc la correspondance de cette page.
 Les mêmes quatre mots accusent chaque requête et donnent l’état de chaque versement dans la lecture de transaction.
 La spécification sur les frais couvre les tentatives côté bénéficiaire, et FEE-043 interdit à un état final de bouger.
 Un versement se place côté payeur, et G2P Bridge est un orchestrateur de lots avec sa propre réconciliation.
@@ -209,9 +211,8 @@ Le National Routing System de la page sur l’état civil est l’analogue local
 
 == Lacunes connues
 
-* La spécification sur les frais couvre les adaptateurs côté bénéficiaire.
-Un versement côté payeur est une demande pour une version mineure de FEE, et la table de correspondance l’attend.
-Jusque-là, `succ` reste non fini.
+* La spécification sur les frais couvre l’argent qu’une personne paie à un organisme, selon FEE-001.
+Aucun modèle de la {abbr-fpsot} ne tient l’issue d’un versement, de sorte que `succ` reste non fini.
 * Le fichier G2P Connect épinglé ne dit pas si `succ` signifie que les fonds ont bougé [à vérifier].
 * Les fichiers YAML DCI, le dépôt et la documentation nomment trois licences différentes.
 * Les dates de publication des documents de registre DCI ne sont pas énoncées au-delà de la version GitHub du 2023-11-22.
@@ -256,5 +257,6 @@ La documentation affirme MPL-2.0 [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |Non publiée |Note que la spécification sur les frais exclut les versements de sa portée; la table de correspondance reste donc sur cette page.
 |0.1.0 |2026-12-14 |Première version.
 |===

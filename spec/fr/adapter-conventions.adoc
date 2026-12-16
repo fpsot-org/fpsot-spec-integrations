@@ -114,6 +114,11 @@ Il NE DOIT PAS remplacer la valeur {abbr-fpsot} par un mot du produit.
 Il NE DOIT PAS stocker un texte d’affichage comme état.
 Un mot du produit inconnu de la table DOIT rester une lacune de la table, jamais une nouvelle valeur.
 
+Une ligne vers `closed` d’APP-030 DOIT énumérer les motifs de fermeture d’APP-039 que le mot du produit peut signifier.
+L’adaptateur DOIT consigner comme `closureReason` le motif de cette liste que l’organisme a codé.
+Il NE DOIT PAS déduire un motif d’un texte libre.
+Si l’organisme n’en a codé aucun, l’adaptateur DOIT laisser le dossier dans son état et renvoyer le passage au personnel.
+
 Chaque page dotée d’un ensemble d’états porte sa table comme enregistrement de la classe `StatusMapping` dans `adapters/<target>-status-mapping.yaml`.
 La table met les états du produit en correspondance avec une énumération qu’une spécification sœur possède.
 Cette version vise quatre énumérations.
@@ -170,5 +175,6 @@ La question 7 pour les conseillers juridiques la pose.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.2.0 |Non publiée |Une ligne qui mène à `closed` énumère les motifs de fermeture d’APP-039, et l’adaptateur consigne celui que l’organisme a codé.
 |0.1.0 |2026-12-14 |Première version.
 |===

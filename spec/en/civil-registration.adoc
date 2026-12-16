@@ -120,7 +120,7 @@ That meets INT-017.
 |`DECLARE`, `VALIDATE` |`in-review` |
 |`REGISTER` |`decided` |The registration is a filing and a decision record.
 |`REJECT` |`information-requested` |The pinned source names the action a rejection of the declaration with a built-in reason, and the event statuses hold no rejected value, so the rejection is not final. Whether the product returns the declaration for updates, as version 1 did, was not confirmed [unverified]. The reader reads the event again before a request for information opens.
-|`ARCHIVE` |none |No APP-030 state fits an archived record; the file keeps its state and the action type beside it. A gap of the table.
+|`ARCHIVE` |`closed` |With the closure reason `inadmissible`, `duplicate` or `abandoned` of APP-039 that the body coded for the archival, under INT-016. The pinned action carries no coded reason [unverified]; a move for `duplicate` stays an act of staff.
 |===
 
 The product exposes a current record and its legal statuses, not a bitemporal view.
@@ -166,7 +166,7 @@ The Statistics Canada papers answered 403 and carry the mark [unverified].
 
 * The research found no DCI CRVS bridge for core 2.1.
 The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
-* `ARCHIVE` has no APP-030 state and stays unmapped.
+* The pinned action `ARCHIVE` carries no coded reason [unverified], so the reason of the closure comes from the body.
 * Whether `REJECT` returns a declaration for updates in version 2 was not confirmed in the pinned configuration [unverified].
 * The OpenAPI document of the events {abbr-api} omits `/events/search`, which the router source declares.
 * Nobody read the schema of the search request and the status values of the search response [unverified].
@@ -202,5 +202,6 @@ The pinned bridge targets core 1.9 and serves the `dci-reader` profile only.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |Maps `ARCHIVE` onto `closed` with a closure reason of APP-039, instead of leaving it unmapped.
 |0.1.0 |2026-12-14 |First version.
 |===

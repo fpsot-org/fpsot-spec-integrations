@@ -14,10 +14,10 @@ It runs three kinds of checks, and reports every failure with the rule it breaks
   required slots, ranges, types, patterns, enumerations, lists and inheritance). It is not a LinkML
   validator; examples/test-examples.sh also runs linkml-validate when it is installed. Events are
   checked against the JSON Schemas of their types. The concept schemes in vocabularies/ must hold
-  the same codes as the enumerations of the model. The applications and fees models each define
-  ProfileDefaults, ProfileSource, Verification, JurisdictionCode and MonthDay differently; the check
-  tolerates those five and refuses any other name defined twice, and refuses a slot of the
-  integrations model that ranges over one of them (INT-004).
+  the same codes as the enumerations of the model. The shared definitions of the models come from
+  the data types model once (DAT-090 to DAT-098); the check refuses any name defined twice with a
+  different content, a name of the integrations model that an import also defines, and the bare
+  name ProfileDefaults, which each specification prefixes, defined or ranged over (INT-004).
 - Integrity: no file names MD5 or SHA-1 as an algorithm, and a product field named md5 or checksum
   is kept as an opaque string only (INT-044); links and telephone numbers are synthetic; no event
   holds a name, a status description or a personalization value; an exchange stores the keys and
@@ -70,11 +70,16 @@ HTTP_URL = re.compile(r"https?://([^/\s]+)")
 PHONE = re.compile(r"\b(\+?1[ -]?)?\(?[0-9]{3}\)?[ -]?[0-9]{3}[ -]?[0-9]{4}\b")
 FINISHED_FEE = {"success", "failed", "cancelled", "error"}
 ACK_WORDS = {"rcvd", "pdng", "succ"}
+# Notify words for a message that the carrier accepted with no delivery confirmation to come: an
+# international text message, and a letter printed and posted (INT-022, APP-087).
+CARRIER_ACCEPTED = {"sent", "received"}
 TXN_STATUS = re.compile(r"disburse.*txn/status")
 PERSON_FIELDS = re.compile(r"(?i)^(author|maintainer|contact|contact_name|author_name)$")
 STATUS_DESCRIPTION_WORDS = {"In transit", "Delivered", "Blocked", "No such number", "No such address", "Content or inbox issue",
                             "Carrier issue", "Tech issue", "Attachment has virus", "Pending", "Sent", "Failed", "Created"}
-SHARED_NAMES = {"ProfileDefaults", "ProfileSource", "Verification", "JurisdictionCode", "MonthDay"}
+# A bare spec-specific name that no imported model defines any more; each specification prefixes it,
+# such as ApplicationProfileDefaults or FeeProfileDefaults. A regression check (INT-004).
+BARE_NAMES = {"ProfileDefaults"}
 TARGETS = ("notify", "json-forms", "gc-forms", "demarche-numerique", "odk", "civil-registration", "benefits",
            "open-data", "consultations")
 HOLD_STATE = ("callback-received", "trigger-received", "poll")
@@ -121,6 +126,7 @@ class Model:
         self.types, self.classes, self.enums = {}, {}, {}
         self.seen = set()
         self.own = set()
+        self.imported = set()
         self.own_path = os.path.normpath(path)
         self._read(path)
 
@@ -137,22 +143,26 @@ class Model:
             for name, spec in (schema.get(key) or {}).items():
                 if path == self.own_path:
                     self.own.add(name)
+                else:
+                    self.imported.add(name)
                 if name in store:
                     old, new = dict(store[name] or {}), dict(spec or {})
                     old.pop("description", None)
                     new.pop("description", None)
-                    if old != new and name not in SHARED_NAMES:
+                    if old != new:
                         fail(os.path.relpath(path), f"{name} is defined twice, in this schema and in an import", "INT-004")
                 store.setdefault(name, spec)
 
     def check_own(self, where):
-        for name in self.own & SHARED_NAMES:
+        for name in sorted(self.own & self.imported):
             fail(where, f"the integrations model defines {name}, a name of an imported model", "INT-004")
+        for name in sorted(self.own & BARE_NAMES):
+            fail(where, f"the integrations model defines {name}, a bare name that each specification prefixes", "INT-004")
         for cls in self.own:
             spec = self.classes.get(cls) or {}
             for sname, slot in (spec.get("attributes") or {}).items():
-                if (slot or {}).get("range") in SHARED_NAMES:
-                    fail(where, f"{cls}.{sname} ranges over {slot['range']}, one of the five shared names", "INT-004")
+                if (slot or {}).get("range") in BARE_NAMES:
+                    fail(where, f"{cls}.{sname} ranges over {slot['range']}, a bare name that each specification prefixes", "INT-004")
 
     def attrs(self, cls):
         chain, c = [], cls
@@ -221,6 +231,9 @@ class Model:
                 self.check(v, rng, where, rule, path)
             else:
                 self.value(v, ident, where, rule, path)
+            return
+        if rng not in BUILTIN and rng not in self.types:
+            fail(where, f"{path} ranges over {rng}, which no model defines", rule)
             return
         base, patterns = self.base(rng)
         if slot.get("pattern"):
@@ -302,6 +315,16 @@ def check_adapters(model, root):
                 seen.add(row.get("productStatus"))
                 if row.get("productStatus") in STATUS_DESCRIPTION_WORDS:
                     fail(where, f"mapping {m.get('code')} maps the display text {row.get('productStatus')!r}: status_description is never the status", "INT-022")
+                reasons = row.get("closureReasons") or []
+                if m.get("fpsotEnumeration") == "FileState" and row.get("fpsotValue") == "closed":
+                    if not reasons:
+                        fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} onto closed with no closure reason of APP-039", "INT-016, APP-039")
+                    if "no-response" in reasons:
+                        fail(where, f"mapping {m.get('code')} lets {row.get('productStatus')} close a file for no-response, which only a move out of information-requested gives", "INT-016, APP-039")
+                elif reasons:
+                    fail(where, f"mapping {m.get('code')} gives closure reasons to {row.get('productStatus')}, which does not map onto closed", "INT-016, APP-039")
+                if m.get("fpsotEnumeration") == "DeliveryStatus" and row.get("productStatus") in CARRIER_ACCEPTED and row.get("fpsotValue") != "sent":
+                    fail(where, f"mapping {m.get('code')} maps {row.get('productStatus')} onto {row.get('fpsotValue')}: the carrier accepted the message and no confirmation comes, which is sent under APP-087", "INT-022, APP-087")
                 if m.get("fpsotEnumeration") == "PaymentStatus" and row.get("productStatus") in ACK_WORDS and row.get("fpsotValue") in FINISHED_FEE:
                     fail(where, f"mapping {m.get('code')} maps the acknowledgment word {row.get('productStatus')} onto the finished FEE status {row.get('fpsotValue')}: an acknowledgment is not a payment outcome", "INT-083, FEE-042")
             mappings[m.get("code")] = m
@@ -648,6 +671,15 @@ def check_example(model, folder, root, pins, mappings, portals, crosswalk, schem
                 fail(where, f"submission read {sr['id']} holds a mapped state with no product state beside it", "INT-016, INT-052")
             elif rows and rows.get(sr["productState"], {}).get("fpsotValue") != sr["mappedFileState"]:
                 fail(where, f"submission read {sr['id']} maps {sr['productState']} onto {sr['mappedFileState']}, while the table gives {rows.get(sr['productState'], {}).get('fpsotValue')}", "INT-052")
+            row = rows.get(sr.get("productState")) or {}
+            if sr["mappedFileState"] == "closed":
+                if not sr.get("mappedClosureReason"):
+                    fail(where, f"submission read {sr['id']} maps onto closed with no closure reason", "INT-016, APP-039")
+                elif rows and sr["mappedClosureReason"] not in (row.get("closureReasons") or []):
+                    fail(where, f"submission read {sr['id']} closes for {sr['mappedClosureReason']}, which the row {sr.get('productState')} does not allow", "INT-016, INT-052")
+        if sr.get("mappedClosureReason") and sr.get("mappedFileState") != "closed":
+            fail(where, f"submission read {sr['id']} carries a closure reason with the state {sr.get('mappedFileState')}", "INT-016, APP-039")
+        if sr.get("mappedFileState"):
             hints = [e for e in ordered if e["kind"] == "callback-received" and e.get("providerObjectId") == sr.get("productSubmissionId")]
             reads = [e for e in ordered if e["kind"] == "re-read" and e.get("providerObjectId") == sr.get("productSubmissionId")]
             if hints and not reads:

@@ -69,7 +69,7 @@ Feature: Connect an FPSOT service to an outside product without letting the prod
   Scenario: A Notify adapter maps the status set of the provider onto the delivery status of the applications specification
     Given the mapping "notify-delivery" with the product statuses "permanent-failure", "temporary-failure" and "sent"
     When the adapter reads each status
-    Then "permanent-failure" maps onto "failed", "temporary-failure" onto "pending" with a later re-read, and "sent" onto "pending" with the machine status "sent-unconfirmed"
+    Then "permanent-failure" maps onto "failed", "temporary-failure" onto "pending" with a later re-read, and "sent" onto "sent"
 
   @INT-030
   Scenario: A renderer injects the 2020-12 validator for an FPSOT form
@@ -88,6 +88,12 @@ Feature: Connect an FPSOT service to an outside product without letting the prod
     Given the webhook "019b1000-0000-7000-8000-000000000402" for the dossier "dossier-88213" signed over its raw body "3" seconds after its timestamp
     When the adapter reads the dossier at "2026-12-08T10:15:04Z"
     Then the state "en_instruction" maps onto "in-review" and a webhook "940" seconds old is rejected
+
+  @INT-052
+  Scenario: A dossier classé sans suite closes the application file with the closure reason that the body coded
+    Given the dossier "dossier-88213" that the instructor classes "sans_suite" with a motivation that the body coded "abandoned"
+    When the adapter reads the dossier
+    Then the file state is "closed" with the closure reason "abandoned", and "sans_suite" stays beside it
 
   @INT-061
   Scenario: An ODK transform declares what does not cross

@@ -80,7 +80,7 @@ That mapping MUST follow the table of `adapters/benefits-status-mapping.yaml`.
 
 The adapter MUST NOT replace a FEE status by `succ` or any other product word, under INT-016.
 It MUST NOT map `succ` onto a finished status of FEE-042.
-It MUST read the transaction again until a FEE minor defines the payer-side outcome.
+It MUST read the transaction again while its mapped status stays `submitted`.
 A registry search MUST NOT set any payment status.
 
 [cols="1,1,2",options="header"]
@@ -92,7 +92,9 @@ A registry search MUST NOT set any payment status.
 |`rjct` |`failed` |The instruction was rejected with a reason code such as `rjct.payee_fa.invalid`; no money moved. A corrected instruction is a new attempt.
 |===
 
-The table is provisional, for the FEE minor of known gap 2.
+Under FEE-001, fees v0.2.0 leaves the payments of a body to persons out of its scope.
+Its note points at this page.
+The table therefore stays the mapping of this page.
 The same four words acknowledge every request and give the status of each disbursement in the transaction read.
 The fees specification covers attempts on the payee side, and FEE-043 forbids a finished status to move.
 A disbursement sits on the payer side, and G2P Bridge is a batch orchestrator with its own reconciliation.
@@ -200,9 +202,8 @@ The National Routing System of the civil registration page is the local analogue
 
 == Known gaps
 
-* The fees specification covers adapters on the payee side.
-A disbursement on the payer side is a request for a FEE minor, and the mapping table waits for it.
-Until then `succ` stays unfinished.
+* The fees specification covers money that a person pays to a body, under FEE-001.
+No {abbr-fpsot} model holds the outcome of a disbursement, so `succ` stays unfinished.
 * The pinned G2P Connect file does not say whether `succ` in the transaction read means that funds moved [unverified].
 * The DCI YAML files, the repository and the documentation name three different licenses.
 * The release dates of the DCI registry documents are not stated beyond the GitHub release of 2023-11-22.
@@ -246,5 +247,6 @@ Until then `succ` stays unfinished.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.2.0 |Unreleased |Notes that the fees specification leaves disbursements out of its scope, so the mapping table stays on this page.
 |0.1.0 |2026-12-14 |First version.
 |===
